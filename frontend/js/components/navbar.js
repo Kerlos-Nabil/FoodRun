@@ -1,0 +1,170 @@
+/**
+ * FoodRun — Reusable Navbar Component
+ * Renders and enhances consistent navigation across root and nested pages,
+ * with real-time cart badge synchronization, auth role detection, and mobile drawer controls.
+ */
+
+import { resolvePath } from '../utils/helpers.js';
+import { cartService } from '../services/cart-service.js';
+import { authService } from '../services/auth-service.js';
+import { initAdminBar } from './admin-bar.js';
+
+export function initNavbar(activeKey = 'home') {
+  const container = document.querySelector('.navbar');
+  if (!container) return;
+
+  const user = authService.getCurrentUser();
+  const cartCount = cartService.getTotalCount();
+
+  // If container is empty or requested to be dynamically injected:
+  if (container.dataset.dynamic === 'true' || container.innerHTML.trim() === '') {
+    container.innerHTML = `
+      <div class="container-narrow nav-container">
+        <!-- Brand Logo -->
+        <a href="${resolvePath('index.html')}" class="brand" aria-label="FoodRun Home">
+          <div class="brand-symbol">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <span class="brand-text">Food<span>Run</span></span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav aria-label="Main Navigation">
+          <ul class="nav-links">
+            <li class="nav-link ${activeKey === 'home' ? 'active' : ''}"><a href="${resolvePath('index.html')}">Home</a></li>
+            <li class="nav-link ${activeKey === 'restaurants' ? 'active' : ''}"><a href="${resolvePath('pages/restaurants/index.html')}">Restaurants</a></li>
+            <li class="nav-link ${activeKey === 'search' ? 'active' : ''}"><a href="${resolvePath('pages/food/search.html')}">Search</a></li>
+            <li class="nav-link ${activeKey === 'cart' ? 'active' : ''}"><a href="${resolvePath('pages/cart/index.html')}">Order Bag</a></li>
+            <li class="nav-link nav-admin-link" style="display: ${user && user.role === 'admin' ? 'block' : 'none'};"><a href="${resolvePath('pages/admin/index.html')}" style="color: var(--color-accent-highlight); font-weight: 700;">Admin Portal</a></li>
+          </ul>
+        </nav>
+
+        <!-- Nav Controls -->
+        <div class="nav-actions">
+          <!-- Search Link -->
+          <a href="${resolvePath('pages/food/search.html')}" class="btn-icon" aria-label="Search dishes and kitchens" title="Search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </a>
+
+          <!-- Cart Button -->
+          <a href="${resolvePath('pages/cart/index.html')}" class="cart-btn" id="cartBtn" aria-label="Shopping Cart" title="View Cart">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span class="cart-badge" id="cartBadge">${cartCount}</span>
+          </a>
+
+          <!-- User / Auth -->
+          <a href="${resolvePath('pages/auth/login.html')}" id="navAuthBtn" class="btn-secondary" style="padding: 8px 16px; font-size: 0.88rem;">Sign In</a>
+
+          <!-- Mobile Menu Toggle -->
+          <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // Update Auth State on Navbar Elements
+  function syncAuthState() {
+    const currentUser = authService.getCurrentUser();
+    const navAuthBtn = document.getElementById('navAuthBtn');
+    const adminLinks = document.querySelectorAll('.nav-admin-link, .mobile-admin-item');
+
+    if (currentUser) {
+      if (navAuthBtn) {
+        navAuthBtn.href = currentUser.role === 'admin' ? resolvePath('pages/admin/index.html') : resolvePath('pages/account/profile.html');
+        navAuthBtn.innerHTML = `
+          <span style="display: flex; align-items: center; gap: 6px;">
+            <span>${currentUser.role === 'admin' ? '⚡' : '👤'}</span>
+            <span>${currentUser.fullName ? currentUser.fullName.split(' ')[0] : 'Account'}</span>
+          </span>
+        `;
+      }
+      if (currentUser.role === 'admin') {
+        adminLinks.forEach(el => { el.style.display = 'block'; });
+      }
+    } else {
+      if (navAuthBtn) {
+        navAuthBtn.href = resolvePath('pages/auth/login.html');
+        navAuthBtn.textContent = 'Sign In';
+      }
+      adminLinks.forEach(el => { el.style.display = 'none'; });
+    }
+
+    // Synchronize sticky admin bar and badges across all pages
+    initAdminBar();
+  }
+
+  syncAuthState();
+  window.addEventListener('foodrun:auth-changed', syncAuthState);
+
+  // Bind live cart badge updates
+  const updateBadge = (count) => {
+    const badge = document.getElementById('cartBadge');
+    if (badge) {
+      badge.textContent = count;
+      badge.classList.remove('bump');
+      void badge.offsetWidth;
+      badge.classList.add('bump');
+    }
+  };
+
+  updateBadge(cartService.getTotalCount());
+
+  window.addEventListener('foodrun:cart-updated', (e) => {
+    let count = 0;
+    if (e.detail && e.detail.totals && typeof e.detail.totals.itemCount === 'number') {
+      count = e.detail.totals.itemCount;
+    } else if (e.detail && Array.isArray(e.detail.items)) {
+      count = e.detail.items.reduce((sum, item) => sum + (item.quantity || 1), 0);
+    } else {
+      count = cartService.getTotalCount();
+    }
+    updateBadge(count);
+  });
+
+  // Mobile menu interactions
+  const mobileToggle = document.getElementById('mobileToggle');
+  const mobileNav = document.getElementById('mobileNav');
+  const mobileNavClose = document.getElementById('mobileNavClose');
+  const mobileNavOverlay = document.getElementById('mobileNavOverlay');
+
+  if (mobileToggle && mobileNav && mobileNavOverlay) {
+    const openMenu = () => {
+      mobileNav.classList.add('active');
+      mobileNavOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeMenu = () => {
+      mobileNav.classList.remove('active');
+      mobileNavOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    };
+
+    mobileToggle.addEventListener('click', openMenu);
+    if (mobileNavClose) mobileNavClose.addEventListener('click', closeMenu);
+    mobileNavOverlay.addEventListener('click', closeMenu);
+
+    document.querySelectorAll('.mobile-nav-links a').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+  }
+}
