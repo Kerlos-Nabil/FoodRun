@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="app-root-depth" content="../../">
+  <title>Restaurant Menu — FoodRun</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF7043'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5v-7l6 3.5-6 3.5z'/></svg>">
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+
+    <!-- Persistent Shared Navbar (Guaranteed Visible on All Pages) -->
+  <header class="navbar">
+    <div class="container-narrow nav-container">
+      <!-- Brand Logo -->
+      <a href="../../index.html" class="brand" aria-label="FoodRun Home">
+        <div class="brand-symbol">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span class="brand-text">Food<span>Run</span></span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li class="nav-link "><a href="../../index.html">Home</a></li>
+          <li class="nav-link active"><a href="../../pages/restaurants/index.html">Restaurants</a></li>
+          <li class="nav-link "><a href="../../pages/food/search.html">Search</a></li>
+          <li class="nav-link "><a href="../../pages/cart/index.html">Order Bag</a></li>
+          <li class="nav-link nav-admin-link" style="display: none;"><a href="../../pages/admin/index.html" style="color: var(--color-accent-highlight); font-weight: 700;">Admin Portal</a></li>
+        </ul>
+      </nav>
+
+      <!-- Nav Controls -->
+      <div class="nav-actions">
+        <!-- Search Trigger / Button -->
+        <a href="../../pages/food/search.html" class="btn-icon" aria-label="Search dishes and kitchens" title="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </a>
+
+        <!-- Cart Button -->
+        <a href="../../pages/cart/index.html" class="cart-btn" id="cartBtn" aria-label="Shopping Cart" title="View Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge">1</span>
+        </a>
+
+        <!-- User / Auth Button -->
+        <a href="../../pages/auth/login.html" id="navAuthBtn" class="btn-secondary" style="padding: 8px 16px; font-size: 0.88rem;">Sign In</a>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
+  <aside class="mobile-nav" id="mobileNav" aria-label="Mobile Menu">
+    <div class="mobile-nav-header">
+      <div class="brand">
+        <div class="brand-symbol">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span class="brand-text">Food<span>Run</span></span>
+      </div>
+      <button class="mobile-nav-close" id="mobileNavClose" aria-label="Close menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <ul class="mobile-nav-links">
+      <li><a href="../../index.html">Home</a></li>
+      <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
+      <li><a href="../../pages/food/search.html">Search Food</a></li>
+      <li><a href="../../pages/cart/index.html">Order Bag</a></li>
+      <li><a href="../../pages/auth/login.html">Sign In / Account</a></li>
+      <li class="mobile-admin-item" style="display: none;"><a href="../../pages/admin/index.html" style="color: var(--color-accent-highlight); font-weight: 700;">Admin Control Center</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <!-- Restaurant Header Stage -->
+    <section id="restaurantHeader" class="page-banner" style="padding-top: var(--space-xl);">
+      <div class="container-narrow">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a>
+          <span class="breadcrumb-separator">/</span>
+          <a href="index.html">Restaurants</a>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-current" id="breadcrumbName">Loading...</span>
+        </nav>
+
+        <div id="restaurantHeroWrap" style="display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-xl); align-items: center;">
+          <!-- Left details -->
+          <div>
+            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+              <span id="restBadge" class="status-pill status-delivered">Verified Kitchen</span>
+              <span id="restRating" class="rating-badge" style="background: rgba(255, 192, 120, 0.15); padding: 3px 8px; border-radius: var(--radius-xs);">★ 4.9 (1.2k+ reviews)</span>
+            </div>
+            <h1 id="restName" class="page-banner-title" style="margin-bottom: 8px;">Loading Restaurant...</h1>
+            <p id="restCuisine" style="font-size: 1.05rem; color: var(--color-accent-highlight); font-weight: 600; margin-bottom: 8px;"></p>
+            <p id="restDesc" class="page-banner-desc" style="margin-bottom: var(--space-lg);"></p>
+            
+            <div style="display: flex; gap: var(--space-lg); flex-wrap: wrap; padding: var(--space-md); background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
+              <div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Delivery Time</div>
+                <div id="restDeliveryTime" style="font-weight: 700; color: var(--text-primary);">20–30 min</div>
+              </div>
+              <div style="border-left: 1px solid var(--border-subtle); padding-left: var(--space-md);">
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Delivery Fee</div>
+                <div id="restDeliveryFee" style="font-weight: 700; color: var(--color-success);">$1.99</div>
+              </div>
+              <div style="border-left: 1px solid var(--border-subtle); padding-left: var(--space-md);">
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Min. Order</div>
+                <div id="restMinOrder" style="font-weight: 700; color: var(--text-primary);">$15.00</div>
+              </div>
+              <div style="border-left: 1px solid var(--border-subtle); padding-left: var(--space-md);">
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Location</div>
+                <div id="restAddress" style="font-weight: 600; color: var(--text-secondary); font-size: 0.85rem;">SoHo, NY</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Image Banner -->
+          <div style="border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-subtle); aspect-ratio: 16/11; box-shadow: var(--shadow-modal);">
+            <img id="restImage" src="../../assets/images/hero-dish.jpg" alt="Restaurant Interior" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section class="section-spacing">
+      <div class="container-narrow">
+        
+        <div class="section-header-row" style="margin-bottom: var(--space-lg);">
+          <div>
+            <span class="section-tag">Chef's Menu</span>
+            <h2 class="section-title">Signature Offerings</h2>
+          </div>
+          <a href="../cart/index.html" class="btn-primary" style="font-size: 0.88rem; padding: 8px 18px;">View Order Bag</a>
+        </div>
+
+        <div id="dishesLoading" class="loading-spinner-wrap">
+          <div class="spinner"></div>
+          <div class="loading-text">Preparing restaurant menu...</div>
+        </div>
+
+        <div id="dishesGrid" class="dishes-grid" style="display: none;"></div>
+
+        <div id="dishesEmpty" class="empty-state" style="display: none;">
+          <div class="empty-state-icon">🍲</div>
+          <h3 class="empty-state-title">No menu items currently listed</h3>
+          <p class="empty-state-desc">This kitchen is currently updating their daily menu. Check back shortly.</p>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+    <!-- Persistent Shared Footer -->
+  <footer class="footer">
+    <div class="container-narrow">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <div class="brand">
+            <div class="brand-symbol">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <span class="brand-text">Food<span>Run</span></span>
+          </div>
+          <p class="footer-brand-desc">Curated food delivery connecting discerning diners with the city's finest independent kitchens.</p>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="../../pages/restaurants/index.html">Popular Restaurants</a></li>
+            <li><a href="../../pages/food/search.html">Signature Dishes</a></li>
+            <li><a href="../../pages/cart/index.html">Shopping Bag</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Company</h4>
+          <ul class="footer-links">
+            <li><a href="../../index.html#hero">About FoodRun</a></li>
+            <li><a href="../../pages/account/profile.html">My Account</a></li>
+            <li><a href="../../pages/admin/index.html">Admin Portal</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Support</h4>
+          <ul class="footer-links">
+            <li><a href="../../pages/account/order-tracking.html">Live Order Tracking</a></li>
+            <li><a href="../../pages/account/orders.html">Order History</a></li>
+            <li><a href="../../pages/auth/login.html">Sign In / Switch Role</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 FoodRun Technologies Inc. All rights reserved.</div>
+        <div style="display: flex; gap: var(--space-md);">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { initNavbar } from '../../js/components/navbar.js';
+    import { initFooter } from '../../js/components/footer.js';
+    import { restaurantService } from '../../js/services/restaurant-service.js';
+    import { foodService } from '../../js/services/food-service.js';
+    import { cartService } from '../../js/services/cart-service.js';
+    import { showToast } from '../../js/components/toast.js';
+    import { resolvePath, getQueryParams } from '../../js/utils/helpers.js';
+    import { formatCurrency } from '../../js/utils/formatters.js';
+
+    initNavbar('restaurants');
+    initFooter();
+
+    const params = getQueryParams();
+    const restaurantId = params.id || 'rest-1';
+
+    const restName = document.getElementById('restName');
+    const restCuisine = document.getElementById('restCuisine');
+    const restDesc = document.getElementById('restDesc');
+    const restImage = document.getElementById('restImage');
+    const restRating = document.getElementById('restRating');
+    const restDeliveryTime = document.getElementById('restDeliveryTime');
+    const restDeliveryFee = document.getElementById('restDeliveryFee');
+    const restMinOrder = document.getElementById('restMinOrder');
+    const restAddress = document.getElementById('restAddress');
+    const breadcrumbName = document.getElementById('breadcrumbName');
+    const dishesGrid = document.getElementById('dishesGrid');
+    const dishesLoading = document.getElementById('dishesLoading');
+    const dishesEmpty = document.getElementById('dishesEmpty');
+
+    async function loadRestaurantDetails() {
+      try {
+        const restaurant = await restaurantService.getById(restaurantId);
+
+        if (!restaurant) {
+          restName.textContent = 'Restaurant Not Found';
+          dishesLoading.style.display = 'none';
+          dishesEmpty.style.display = 'block';
+          return;
+        }
+
+        // Populate header
+        document.title = `${restaurant.name} — Menu | FoodRun`;
+        breadcrumbName.textContent = restaurant.name;
+        restName.textContent = restaurant.name;
+        restCuisine.textContent = restaurant.cuisine;
+        restDesc.textContent = restaurant.description;
+        restImage.src = resolvePath(restaurant.image);
+        restRating.textContent = `★ ${restaurant.rating} (${restaurant.reviewCount || 400}+ reviews)`;
+        restDeliveryTime.textContent = `${restaurant.deliveryTime}–${restaurant.deliveryTime + 10} min`;
+        restDeliveryFee.textContent = restaurant.deliveryFee === 0 ? 'FREE' : formatCurrency(restaurant.deliveryFee);
+        restMinOrder.textContent = formatCurrency(restaurant.minimumOrder);
+        restAddress.textContent = restaurant.address || 'New York, NY';
+
+        // Load dishes
+        const dishes = await foodService.getByRestaurant(restaurant.id);
+        dishesLoading.style.display = 'none';
+
+        if (!dishes || dishes.length === 0) {
+          dishesEmpty.style.display = 'block';
+          return;
+        }
+
+        dishesGrid.innerHTML = dishes.map(dish => `
+          <article class="dish-card" data-id="${dish.id}">
+            <div class="dish-thumb-wrap">
+              <img src="${resolvePath(dish.image)}" alt="${dish.name}" class="dish-thumb" loading="lazy">
+              ${dish.dietary ? `<span class="dish-dietary-badge" style="position: absolute; top: 10px; left: 10px; background: rgba(14,20,32,0.85); color: #FFF; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: var(--radius-full); border: 1px solid rgba(255,255,255,0.1);">${dish.dietary}</span>` : ''}
+            </div>
+            <div class="dish-content">
+              <h3 class="dish-title">
+                <a href="../food/details.html?id=${dish.id}">${dish.name}</a>
+              </h3>
+              <p class="dish-desc">${dish.description}</p>
+              <div class="dish-footer-row">
+                <span class="dish-price">${formatCurrency(dish.price)}</span>
+                <button class="btn-add" data-id="${dish.id}" type="button" aria-label="Add ${dish.name} to order bag">+ Add</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        dishesGrid.style.display = 'grid';
+
+        // Attach add to cart handlers
+        dishesGrid.querySelectorAll('.btn-add').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            const dish = dishes.find(d => d.id === id);
+            if (dish) {
+              cartService.addItem({
+                ...dish,
+                restaurantName: restaurant.name
+              }, 1);
+
+              btn.classList.add('added');
+              btn.textContent = '✓ Added';
+              showToast(`Added ${dish.name} to your bag`, 'success');
+
+              setTimeout(() => {
+                btn.classList.remove('added');
+                btn.textContent = '+ Add';
+              }, 1200);
+            }
+          });
+        });
+
+      } catch (err) {
+        console.error('Failed to load restaurant details:', err);
+        dishesLoading.style.display = 'none';
+        dishesEmpty.style.display = 'block';
+      }
+    }
+
+    loadRestaurantDetails();
+  </script>
+</body>
+</html>
