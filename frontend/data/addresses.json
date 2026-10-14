@@ -1,0 +1,58 @@
+[
+  {
+    "id": "addr-1",
+    "userId": "user-1",
+    "label": "Home (SoHo)",
+    "recipientName": "Elena Rostova",
+    "phone": "+1 (212) 555-0199",
+    "city": "New York",
+    "area": "SoHo / Lower Manhattan",
+    "street": "244 Madison Ave",
+    "building": "The Madison Loft",
+    "apartment": "Suite 8B",
+    "deliveryNotes": "Dial #0812 on intercom. Leave with concierge if unattended.",
+    "isDefault": true
+  },
+  {
+    "id": "addr-2",
+    "userId": "user-1",
+    "label": "Design Studio",
+    "recipientName": "Elena Rostova",
+    "phone": "+1 (212) 555-0199",
+    "city": "New York",
+    "area": "Tribeca",
+    "street": "88 Greenwich St",
+    "building": "Greenwich Tech Tower",
+    "apartment": "Floor 4, Desk 12",
+    "deliveryNotes": "Call upon arrival in lobby.",
+    "isDefault": false
+  },
+  {
+    "id": "addr-3",
+    "userId": "user-2",
+    "label": "Headquarters",
+    "recipientName": "Marcus Chen",
+    "phone": "+1 (212) 555-0144",
+    "city": "New York",
+    "area": "Chelsea",
+    "street": "520 Broadway",
+    "building": "Omni Innovation Center",
+    "apartment": "Suite 1400",
+    "deliveryNotes": "Security desk will badge courier up to floor 14.",
+    "isDefault": true
+  },
+  {
+    "id": "addr-4",
+    "userId": "user-3",
+    "label": "Apartment",
+    "recipientName": "Sarah Jenkins",
+    "phone": "+1 (212) 555-0177",
+    "city": "New York",
+    "area": "Upper East Side",
+    "street": "1040 5th Ave",
+    "building": "The Caravel",
+    "apartment": "Apt 4C",
+    "deliveryNotes": "Leave at front doorman.",
+    "isDefault": true
+  }
+]

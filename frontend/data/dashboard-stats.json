@@ -1,0 +1,94 @@
+{
+  "totalOrders": 1284,
+  "totalRevenue": 48920.50,
+  "totalUsers": 2150,
+  "totalRestaurants": 6,
+  "pendingOrders": 2,
+  "activeDeliveries": 1,
+  "averageOrderValue": 38.10,
+  "onTimeDeliveryRate": 98.4,
+  "recentOrders": [
+    {
+      "id": "ord-1004",
+      "orderNumber": "FR-98217",
+      "customer": "Marcus Chen",
+      "restaurant": "Firebird Yard",
+      "itemsCount": 3,
+      "total": 51.29,
+      "status": "pending",
+      "createdAt": "12:42 PM"
+    },
+    {
+      "id": "ord-1003",
+      "orderNumber": "FR-98216",
+      "customer": "Sarah Jenkins",
+      "restaurant": "Nonna's Hearth",
+      "itemsCount": 3,
+      "total": 51.70,
+      "status": "preparing",
+      "createdAt": "12:35 PM"
+    },
+    {
+      "id": "ord-1002",
+      "orderNumber": "FR-98215",
+      "customer": "Elena Rostova",
+      "restaurant": "Sakura Izakaya",
+      "itemsCount": 2,
+      "total": 31.18,
+      "status": "out_for_delivery",
+      "createdAt": "12:20 PM"
+    },
+    {
+      "id": "ord-1001",
+      "orderNumber": "FR-98214",
+      "customer": "Elena Rostova",
+      "restaurant": "The Truffle Room",
+      "itemsCount": 3,
+      "total": 44.67,
+      "status": "delivered",
+      "createdAt": "Yesterday"
+    }
+  ],
+  "popularFoods": [
+    {
+      "id": "dish-1",
+      "name": "Wagyu Truffle Smash",
+      "restaurant": "The Truffle Room",
+      "ordersCount": 420,
+      "revenue": 6930.00,
+      "rating": 4.9
+    },
+    {
+      "id": "dish-5",
+      "name": "Hot Honey Chicken",
+      "restaurant": "Firebird Yard",
+      "ordersCount": 490,
+      "revenue": 7546.00,
+      "rating": 4.9
+    },
+    {
+      "id": "dish-2",
+      "name": "Margherita D.O.C.",
+      "restaurant": "Nonna's Hearth",
+      "ordersCount": 380,
+      "revenue": 5320.00,
+      "rating": 4.9
+    },
+    {
+      "id": "dish-3",
+      "name": "Dragon Flame Salmon Roll",
+      "restaurant": "Sakura Izakaya",
+      "ordersCount": 310,
+      "revenue": 5859.00,
+      "rating": 4.9
+    },
+    {
+      "id": "dish-7",
+      "name": "Ahi Tuna Poke Bowl",
+      "restaurant": "Verde Botanica",
+      "ordersCount": 340,
+      "revenue": 5746.00,
+      "rating": 4.8
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "user-1",
+    "fullName": "Elena Rostova",
+    "email": "elena.rostova@example.com",
+    "password": "Customer@123",
+    "phone": "+1 (212) 555-0199",
+    "role": "customer",
+    "avatar": "assets/images/avatar-1.jpg",
+    "isActive": true,
+    "createdAt": "2025-11-12T10:30:00Z",
+    "addressesCount": 2,
+    "ordersCount": 14
+  },
+  {
+    "id": "admin-master",
+    "fullName": "Administrator",
+    "email": "admin@gmail.com",
+    "password": "Admin@123",
+    "phone": "+1 (212) 555-0100",
+    "role": "admin",
+    "avatar": "assets/images/avatar-2.jpg",
+    "isActive": true,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "addressesCount": 3,
+    "ordersCount": 42
+  },
+  {
+    "id": "user-2",
+    "fullName": "Marcus Chen",
+    "email": "admin@foodrun.com",
+    "password": "Admin@123",
+    "phone": "+1 (212) 555-0144",
+    "role": "admin",
+    "avatar": "assets/images/avatar-2.jpg",
+    "isActive": true,
+    "createdAt": "2025-08-01T08:00:00Z",
+    "addressesCount": 1,
+    "ordersCount": 8
+  },
+  {
+    "id": "user-3",
+    "fullName": "Sarah Jenkins",
+    "email": "sarah.j@example.com",
+    "phone": "+1 (212) 555-0177",
+    "role": "customer",
+    "avatar": "assets/images/avatar-3.jpg",
+    "isActive": true,
+    "createdAt": "2026-01-15T14:20:00Z",
+    "addressesCount": 1,
+    "ordersCount": 5
+  },
+  {
+    "id": "user-4",
+    "fullName": "David Kim",
+    "email": "david.kim@example.com",
+    "phone": "+1 (212) 555-0182",
+    "role": "courier",
+    "avatar": "assets/images/avatar-4.jpg",
+    "isActive": true,
+    "createdAt": "2026-02-10T11:45:00Z",
+    "addressesCount": 1,
+    "ordersCount": 0
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "cat-1",
+    "slug": "burgers",
+    "name": "Burgers",
+    "description": "Gourmet smash burgers, wagyu patties, and artisan buns",
+    "image": "assets/images/cat-burgers.jpg",
+    "icon": "🍔",
+    "count": 42
+  },
+  {
+    "id": "cat-2",
+    "slug": "pizza",
+    "name": "Pizza",
+    "description": "Wood-fired Neapolitan sourdough and Roman artisan pies",
+    "image": "assets/images/cat-pizza.jpg",
+    "icon": "🍕",
+    "count": 38
+  },
+  {
+    "id": "cat-3",
+    "slug": "sushi",
+    "name": "Sushi",
+    "description": "Sashimi-grade salmon, torched nigiri, and signature rolls",
+    "image": "assets/images/cat-sushi.jpg",
+    "icon": "🍣",
+    "count": 29
+  },
+  {
+    "id": "cat-4",
+    "slug": "pasta",
+    "name": "Pasta",
+    "description": "Bronze-die handmade pasta with slow-braised Italian ragù",
+    "image": "assets/images/cat-pasta.jpg",
+    "icon": "🍝",
+    "count": 34
+  },
+  {
+    "id": "cat-5",
+    "slug": "chicken",
+    "name": "Hot Chicken",
+    "description": "Nashville spiced crispy buttermilk fried chicken and wings",
+    "image": "assets/images/cat-chicken.jpg",
+    "icon": "🍗",
+    "count": 26
+  },
+  {
+    "id": "cat-6",
+    "slug": "desserts",
+    "name": "Desserts",
+    "description": "French laminated pastries, pistachios, and artisan gelato",
+    "image": "assets/images/cat-desserts.jpg",
+    "icon": "🥐",
+    "count": 31
+  },
+  {
+    "id": "cat-7",
+    "slug": "healthy",
+    "name": "Healthy Bowls",
+    "description": "Wild-caught ahi tuna poke, organic superfoods, and greens",
+    "image": "assets/images/cat-healthy.jpg",
+    "icon": "🥗",
+    "count": 27
+  },
+  {
+    "id": "cat-8",
+    "slug": "drinks",
+    "name": "Beverages",
+    "description": "Cold brew roasts, salted foam lattes, and fresh presses",
+    "image": "assets/images/cat-drinks.jpg",
+    "icon": "☕",
+    "count": 22
+  }
+]
