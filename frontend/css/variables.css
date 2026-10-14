@@ -1,0 +1,117 @@
+/* ==========================================================================
+   FoodRun Design Tokens & Variables — Rich Midnight Navy & Charcoal Dark Theme
+   Palette:
+     Canvas:      #0E1420 (Deep Midnight Navy)
+     Secondary:   #161F30 (Dark Blue-Gray Section Surface)
+     Elevated:    #1D283E (Elevated Controls & Floating Drawers)
+     Card:        #202C44 (Layered Card Surface)
+     Card Hover:  #283754 (Interactive Lift)
+     Input:       #121927 (Recessed Field Surface)
+     Input Focus: #182236 (Active Focus Field)
+     Overlay:     rgba(10, 16, 28, 0.82) (Midnight Scrim)
+   Accents:
+     Primary:     #FF7043 (Warm Coral Flame)
+     Secondary:   #FF9A5A (Tuscan Amber)
+     Highlight:   #FFC078 (Warm Golden Highlight)
+     Burgundy:    #B83356 (Muted Wine Accent for Atmospheric Depth)
+   Text:
+     Primary:     #F8FAFC (Crisp Platinum White)
+     Secondary:   #94A3B8 (Slate Blue-Gray)
+     Muted:       #64748B (Refined Muted Slate)
+   ========================================================================== */
+
+:root {
+  /* --- Layered Rich Dark Surfaces (No Flat Pure Black) --- */
+  --bg-main: #0E1420;
+  --bg-secondary: #161F30;
+  --bg-elevated: #1D283E;
+  --bg-card: #202C44;
+  --bg-card-hover: #283754;
+  --bg-input: #121927;
+  --bg-input-focus: #182236;
+  --bg-overlay: rgba(10, 16, 28, 0.82);
+
+  /* --- Multi-Tonal Atmospheric Gradients --- */
+  --grad-primary: linear-gradient(135deg, #FF7043 0%, #FF9A5A 100%);
+  --grad-primary-hover: linear-gradient(135deg, #FF8054 0%, #FFA86E 100%);
+  --grad-accent-text: linear-gradient(135deg, #FF7043 15%, #FFC078 85%);
+  --grad-card: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.005) 55%, rgba(0, 0, 0, 0.12) 100%);
+  
+  /* Hero atmospheric background & ambient glow: midnight navy blending with burgundy & warm coral */
+  --grad-hero-bg: linear-gradient(180deg, #131A2B 0%, #0E1420 100%);
+  --grad-hero-ambient: radial-gradient(circle at 65% 45%, rgba(255, 112, 67, 0.18) 0%, rgba(184, 51, 86, 0.11) 28%, rgba(42, 67, 115, 0.18) 55%, transparent 75%);
+  
+  /* Categories strip subtle atmospheric gradient */
+  --grad-categories: linear-gradient(180deg, #141D2D 0%, #172235 50%, #141D2D 100%);
+  
+  /* Promo box: midnight navy -> dark charcoal-slate -> rich muted burgundy -> warm espresso */
+  --grad-promo: linear-gradient(135deg, #182338 0%, #201D2D 38%, #2D1A22 75%, #251619 100%);
+
+  /* --- Accent Colors --- */
+  --color-accent: #FF7043;
+  --color-accent-hover: #FF855D;
+  --color-accent-secondary: #FF9A5A;
+  --color-accent-highlight: #FFC078;
+  --color-accent-subtle: rgba(255, 112, 67, 0.14);
+  --color-accent-glow: rgba(255, 112, 67, 0.25);
+  --color-burgundy-tint: rgba(184, 51, 86, 0.12);
+
+  /* --- Text Typography Colors --- */
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --text-inverse: #0E1420;
+
+  /* --- Subtle Borders & Highlights --- */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.17);
+  --border-accent: rgba(255, 112, 67, 0.4);
+  --border-card-highlight: rgba(255, 255, 255, 0.07);
+
+  /* --- Functional Accents --- */
+  --color-star: #FFC078;
+  --color-success: #10B981;
+  --color-success-bg: rgba(16, 185, 129, 0.14);
+
+  /* --- Typography --- */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* --- Spacing Scale --- */
+  --space-xs: 0.25rem;  /* 4px */
+  --space-sm: 0.5rem;   /* 8px */
+  --space-md: 1rem;     /* 16px */
+  --space-lg: 1.5rem;   /* 24px */
+  --space-xl: 2rem;     /* 32px */
+  --space-2xl: 3rem;    /* 48px */
+  --space-3xl: 5rem;    /* 80px */
+
+  /* --- Border Radii --- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* --- Tinted Shadows & Atmospheric Elevation --- */
+  --shadow-sm: 0 2px 8px rgba(6, 10, 18, 0.35);
+  --shadow-card: 0 6px 20px rgba(6, 10, 18, 0.45), 0 1px 2px rgba(6, 10, 18, 0.25);
+  --shadow-card-hover: 0 14px 36px rgba(6, 10, 18, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --shadow-cta: 0 4px 14px rgba(255, 112, 67, 0.28);
+  --shadow-cta-hover: 0 6px 22px rgba(255, 112, 67, 0.42);
+  --shadow-modal: 0 24px 60px rgba(4, 7, 14, 0.8);
+
+  /* --- Timing & Motion Tokens --- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 150ms var(--ease-out-expo);
+  --transition-base: 240ms var(--ease-out-expo);
+  --transition-smooth: 350ms var(--ease-out-expo);
+
+  /* --- Layout & Dimensions --- */
+  --container-max-width: 1200px;
+  --navbar-height: 72px;
+  --z-navbar: 1000;
+  --z-drawer: 1050;
+  --z-modal: 1100;
+  --z-toast: 1200;
+}
