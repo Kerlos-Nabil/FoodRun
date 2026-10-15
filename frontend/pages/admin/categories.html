@@ -138,7 +138,7 @@
           </button>
         </div>
 
-        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card);">
+        <div class="admin-card" style="overflow: hidden; padding: 0;">
           <div class="table-responsive">
             <table class="admin-table">
               <thead>
@@ -165,31 +165,31 @@
   </div>
 
   <!-- Category Add/Edit Dialog -->
-  <dialog id="categoryDialog" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); color: var(--text-primary); max-width: 480px; width: 100%; box-shadow: var(--shadow-card);">
+  <dialog id="categoryDialog" class="admin-modal">
     <h3 id="catModalTitle" style="font-size: 1.25rem; font-weight: 700; margin-bottom: var(--space-md);">Add Category</h3>
     
     <form id="categoryForm">
       <input type="hidden" id="catEditId">
       
-      <div style="margin-bottom: var(--space-md);">
-        <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Category Name *</label>
-        <input type="text" id="catName" class="form-input" required placeholder="e.g. Seafood & Raw Bar" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+      <div class="form-group">
+        <label for="catName" class="form-label">Category Name *</label>
+        <input type="text" id="catName" class="form-input" required placeholder="e.g. Seafood & Raw Bar">
       </div>
 
-      <div class="form-row" style="margin-bottom: var(--space-md);">
-        <div>
-          <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Icon (Emoji) *</label>
-          <input type="text" id="catIcon" class="form-input" required value="🦞" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); text-align: center; font-size: 1.2rem;">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="catIcon" class="form-label">Icon (Emoji) *</label>
+          <input type="text" id="catIcon" class="form-input" required value="🦞" style="text-align: center; font-size: 1.2rem;">
         </div>
-        <div>
-          <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">URL Slug</label>
-          <input type="text" id="catSlug" class="form-input" placeholder="seafood-raw-bar" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+        <div class="form-group">
+          <label for="catSlug" class="form-label">URL Slug</label>
+          <input type="text" id="catSlug" class="form-input" placeholder="seafood-raw-bar">
         </div>
       </div>
 
-      <div style="margin-bottom: var(--space-xl);">
-        <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Description</label>
-        <textarea id="catDesc" rows="3" class="form-input" placeholder="Summary of this culinary classification..." style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);"></textarea>
+      <div class="form-group" style="margin-bottom: var(--space-xl);">
+        <label for="catDesc" class="form-label">Description</label>
+        <textarea id="catDesc" rows="3" class="form-textarea" placeholder="Summary of this culinary classification..."></textarea>
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 10px;">

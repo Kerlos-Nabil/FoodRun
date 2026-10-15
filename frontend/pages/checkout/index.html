@@ -132,7 +132,7 @@
         <form id="checkoutForm" class="content-sidebar-grid">
           
           <!-- Delivery Info Form -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl);">
+          <div class="card-surface">
             <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-lg);">
               1. Delivery Address
             </h3>
@@ -187,32 +187,33 @@
           </div>
 
           <!-- Order Summary Sidebar -->
-          <div style="background: var(--bg-card); background-image: var(--grad-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-card);">
-            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: var(--space-md); color: var(--text-primary);">
+          <div class="summary-card">
+            <h3 class="summary-title" style="margin-bottom: var(--space-md); font-size: 1.15rem;">
               Your Order Items
             </h3>
             
             <div id="checkoutItemsList" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--space-lg); max-height: 260px; overflow-y: auto;">
-              <!-- items -->
+              <!-- items dynamically loaded -->
             </div>
 
-            <div style="border-top: 1px solid var(--border-subtle); padding-top: var(--space-md); display: flex; flex-direction: column; gap: 8px;">
-              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-secondary);">
+            <div class="summary-list">
+              <div class="summary-row">
                 <span>Subtotal</span>
                 <span id="chSubtotal">$0.00</span>
               </div>
-              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-secondary);">
+              <div class="summary-row">
                 <span>Delivery</span>
-                <span id="chDelivery" style="color: var(--color-success);">FREE</span>
+                <span id="chDelivery" class="delivery-free">FREE</span>
               </div>
-              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-secondary);">
+              <div class="summary-row">
                 <span>Estimated Tax</span>
                 <span id="chTax">$0.00</span>
               </div>
-              <div style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 800; color: var(--color-accent); border-top: 1px dashed var(--border-subtle); padding-top: 8px; margin-top: 4px;">
-                <span>Total</span>
-                <span id="chTotal">$0.00</span>
-              </div>
+            </div>
+
+            <div class="summary-row-total" style="margin-bottom: 0;">
+              <span>Total</span>
+              <span id="chTotal">$0.00</span>
             </div>
           </div>
 

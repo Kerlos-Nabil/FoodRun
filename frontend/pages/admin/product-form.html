@@ -85,8 +85,8 @@
         </a>
       </nav>
 
-      <div style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
-        <img src="../../assets/images/avatar-2.jpg" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent);">
+      <div class="admin-sidebar-profile">
+        <img src="../../assets/images/avatar-2.jpg" alt="Admin" class="admin-sidebar-avatar">
         <div style="flex-grow: 1; overflow: hidden;">
           <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">Administrator</div>
           <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">admin@gmail.com</div>
@@ -140,47 +140,37 @@
           <p class="admin-subtitle">Enter details, pricing, ingredients, and kitchen assignment for this culinary item.</p>
         </div>
 
-        <form id="productForm" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-2xl); box-shadow: var(--shadow-card);">
+        <form id="productForm" class="admin-card" style="padding: var(--space-2xl);">
           
           <!-- Dish Name -->
-          <div style="margin-bottom: var(--space-md);">
-            <label for="prodName" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
-              Dish Name *
-            </label>
-            <input type="text" id="prodName" class="form-input" placeholder="e.g. Saffron Risotto with Seared Scallops" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+          <div class="form-group">
+            <label for="prodName" class="form-label">Dish Name *</label>
+            <input type="text" id="prodName" class="form-input" placeholder="e.g. Saffron Risotto with Seared Scallops" required>
           </div>
 
           <!-- Description -->
-          <div style="margin-bottom: var(--space-md);">
-            <label for="prodDesc" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
-              Description *
-            </label>
-            <textarea id="prodDesc" rows="3" class="form-input" placeholder="Describe flavor profile, preparation style, and culinary notes..." required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;"></textarea>
+          <div class="form-group">
+            <label for="prodDesc" class="form-label">Description *</label>
+            <textarea id="prodDesc" rows="3" class="form-textarea" placeholder="Describe flavor profile, preparation style, and culinary notes..." required></textarea>
           </div>
 
           <!-- Price & Prep Time -->
           <div class="form-row" style="margin-bottom: var(--space-md);">
-            <div>
-              <label for="prodPrice" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
-                Price (USD $) *
-              </label>
-              <input type="number" id="prodPrice" step="0.50" min="1" placeholder="28.00" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+            <div class="form-group" style="flex: 1;">
+              <label for="prodPrice" class="form-label">Price (USD $) *</label>
+              <input type="number" id="prodPrice" class="form-input" step="0.50" min="1" placeholder="28.00" required>
             </div>
-            <div>
-              <label for="prodPrepTime" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
-                Preparation Time (Mins)
-              </label>
-              <input type="number" id="prodPrepTime" min="5" value="25" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+            <div class="form-group" style="flex: 1;">
+              <label for="prodPrepTime" class="form-label">Preparation Time (Mins)</label>
+              <input type="number" id="prodPrepTime" class="form-input" min="5" value="25">
             </div>
           </div>
 
           <!-- Category & Restaurant Selection -->
           <div class="form-row" style="margin-bottom: var(--space-md);">
-            <div>
-              <label for="prodCategory" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
-                Category *
-              </label>
-              <select id="prodCategory" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+            <div class="form-group" style="flex: 1;">
+              <label for="prodCategory" class="form-label">Category *</label>
+              <select id="prodCategory" class="form-select" required>
                 <option value="cat-1">Burgers</option>
                 <option value="cat-2">Pizza</option>
                 <option value="cat-3">Sushi</option>
@@ -191,11 +181,9 @@
                 <option value="cat-8">Drinks & Brews</option>
               </select>
             </div>
-            <div>
-              <label for="prodRestaurant" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
-                Assigned Kitchen *
-              </label>
-              <select id="prodRestaurant" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+            <div class="form-group" style="flex: 1;">
+              <label for="prodRestaurant" class="form-label">Assigned Kitchen *</label>
+              <select id="prodRestaurant" class="form-select" required>
                 <option value="rest-1">The Truffle Room</option>
                 <option value="rest-2">Sakura Izakaya</option>
                 <option value="rest-3">Nonna's Hearth</option>
@@ -207,19 +195,15 @@
           </div>
 
           <!-- Ingredients -->
-          <div style="margin-bottom: var(--space-md);">
-            <label for="prodIngredients" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
-              Ingredients (Comma-Separated)
-            </label>
-            <input type="text" id="prodIngredients" placeholder="e.g. Carnaroli Rice, Saffron Threads, Day-Boat Scallops, Parmigiano Reggiano" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+          <div class="form-group">
+            <label for="prodIngredients" class="form-label">Ingredients (Comma-Separated)</label>
+            <input type="text" id="prodIngredients" class="form-input" placeholder="e.g. Carnaroli Rice, Saffron Threads, Day-Boat Scallops, Parmigiano Reggiano">
           </div>
 
           <!-- Image Selection / URL -->
-          <div style="margin-bottom: var(--space-md);">
-            <label for="prodImage" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
-              Food Photography Asset *
-            </label>
-            <select id="prodImage" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+          <div class="form-group">
+            <label for="prodImage" class="form-label">Food Photography Asset *</label>
+            <select id="prodImage" class="form-select">
               <option value="assets/images/dish-1.jpg">Wagyu Smash Dish (dish-1.jpg)</option>
               <option value="assets/images/dish-2.jpg">Margherita Pizza Dish (dish-2.jpg)</option>
               <option value="assets/images/dish-3.jpg">Salmon Omakase Dish (dish-3.jpg)</option>

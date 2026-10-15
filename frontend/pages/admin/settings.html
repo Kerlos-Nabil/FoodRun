@@ -81,8 +81,8 @@
         </a>
       </nav>
 
-      <div style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
-        <img src="../../assets/images/avatar-2.jpg" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent);">
+      <div class="admin-sidebar-profile">
+        <img src="../../assets/images/avatar-2.jpg" alt="Admin" class="admin-sidebar-avatar">
         <div style="flex-grow: 1; overflow: hidden;">
           <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">Administrator</div>
           <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">admin@gmail.com</div>
@@ -143,7 +143,7 @@
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-xl);">
           
           <!-- Section 1: Environment & API Switching -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-card);">
+          <div class="admin-card">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-md);">
               <div>
                 <h2 style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary); margin: 0;">Environment & API Mode</h2>
@@ -180,7 +180,7 @@
                   PHP REST API Base URL
                 </label>
                 <div style="display: flex; gap: 8px;">
-                  <input type="url" id="apiUrlInput" class="form-input" style="flex: 1; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-family: monospace; font-size: 0.88rem;" value="http://localhost/foodrun-api/api" placeholder="http://localhost/foodrun-api/api">
+                  <input type="url" id="apiUrlInput" class="form-input" style="flex: 1; font-family: monospace;" value="http://localhost/foodrun-api/api" placeholder="http://localhost/foodrun-api/api">
                   <button type="button" id="btnTestApi" class="btn-secondary" style="padding: 10px 16px; font-size: 0.84rem; white-space: nowrap;">
                     Ping Test
                   </button>
@@ -202,7 +202,7 @@
           </div>
 
           <!-- Section 2: Store & Commercial Parameters -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-card);">
+          <div class="admin-card">
             <div style="margin-bottom: var(--space-lg); border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-md);">
               <h2 style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary); margin: 0;">Store & Delivery Parameters</h2>
               <div style="font-size: 0.78rem; color: var(--text-muted);">Commercial rules, currency configuration, and dispatch limits</div>
@@ -210,39 +210,39 @@
 
             <form id="storeSettingsForm">
               <div class="form-row" style="margin-bottom: var(--space-md);">
-                <div>
-                  <label class="form-label" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Platform Name</label>
-                  <input type="text" id="settingPlatformName" class="form-input" value="FoodRun" style="width: 100%; padding: 9px 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                <div class="form-group" style="flex: 1;">
+                  <label class="form-label">Platform Name</label>
+                  <input type="text" id="settingPlatformName" class="form-input" value="FoodRun">
                 </div>
-                <div>
-                  <label class="form-label" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Support Email</label>
-                  <input type="email" id="settingSupportEmail" class="form-input" value="concierge@foodrun.internal" style="width: 100%; padding: 9px 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                <div class="form-group" style="flex: 1;">
+                  <label class="form-label">Support Email</label>
+                  <input type="email" id="settingSupportEmail" class="form-input" value="concierge@foodrun.internal">
                 </div>
               </div>
 
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: var(--space-md);">
-                <div>
-                  <label class="form-label" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Default Fee ($)</label>
-                  <input type="number" id="settingDefaultFee" step="0.5" class="form-input" value="0.00" style="width: 100%; padding: 9px 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                <div class="form-group">
+                  <label class="form-label">Default Fee ($)</label>
+                  <input type="number" id="settingDefaultFee" step="0.5" class="form-input" value="0.00">
                 </div>
-                <div>
-                  <label class="form-label" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Min Order ($)</label>
-                  <input type="number" id="settingMinOrder" class="form-input" value="20.00" style="width: 100%; padding: 9px 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                <div class="form-group">
+                  <label class="form-label">Min Order ($)</label>
+                  <input type="number" id="settingMinOrder" class="form-input" value="20.00">
                 </div>
-                <div>
-                  <label class="form-label" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Tax Rate (%)</label>
-                  <input type="number" id="settingTaxRate" step="0.1" class="form-input" value="8.8" style="width: 100%; padding: 9px 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                <div class="form-group">
+                  <label class="form-label">Tax Rate (%)</label>
+                  <input type="number" id="settingTaxRate" step="0.1" class="form-input" value="8.8">
                 </div>
               </div>
 
               <div class="form-row" style="margin-bottom: var(--space-lg);">
-                <div>
-                  <label class="form-label" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Delivery Radius (Miles)</label>
-                  <input type="number" id="settingRadius" class="form-input" value="12" style="width: 100%; padding: 9px 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                <div class="form-group" style="flex: 1;">
+                  <label class="form-label">Delivery Radius (Miles)</label>
+                  <input type="number" id="settingRadius" class="form-input" value="12">
                 </div>
-                <div>
-                  <label class="form-label" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Average Prep Time (Min)</label>
-                  <input type="number" id="settingPrepTime" class="form-input" value="25" style="width: 100%; padding: 9px 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+                <div class="form-group" style="flex: 1;">
+                  <label class="form-label">Average Prep Time (Min)</label>
+                  <input type="number" id="settingPrepTime" class="form-input" value="25">
                 </div>
               </div>
 
@@ -257,7 +257,7 @@
         </div>
 
         <!-- Section 3: Static Endpoints Inspector -->
-        <div style="margin-top: var(--space-xl); background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-card);">
+        <div class="admin-card" style="margin-top: var(--space-xl);">
           <h2 style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary); margin: 0 0 6px 0;">Centralized Data Endpoint Specifications</h2>
           <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: var(--space-md);">All frontend service calls route dynamically based on the central configuration:</div>
           

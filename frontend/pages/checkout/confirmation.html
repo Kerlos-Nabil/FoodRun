@@ -123,10 +123,10 @@
         </div>
 
         <!-- Order Success Card -->
-        <div id="confirmationCard" style="display: none; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-2xl); box-shadow: var(--shadow-card); text-align: center;">
+        <div id="confirmationCard" class="card-surface" style="display: none; text-align: center;">
           
           <!-- Animated Success Circle -->
-          <div style="width: 72px; height: 72px; margin: 0 auto var(--space-lg); border-radius: 50%; background: rgba(52, 211, 153, 0.12); border: 2px solid rgba(52, 211, 153, 0.4); display: flex; align-items: center; justify-content: center; color: var(--color-success); font-size: 2rem;">
+          <div class="success-icon-circle">
             ✓
           </div>
 
@@ -137,7 +137,7 @@
           </p>
 
           <!-- Order Summary Meta Grid -->
-          <div style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-lg); display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-md); text-align: left; margin-bottom: var(--space-xl);">
+          <div class="order-meta-grid">
             <div>
               <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Order Number</div>
               <div id="orderNumber" style="font-size: 1rem; font-weight: 700; color: var(--color-accent); font-family: monospace;">FR-00000</div>
@@ -157,7 +157,7 @@
           </div>
 
           <!-- Courier Card (if available) -->
-          <div id="courierBox" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md); display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-xl); text-align: left;">
+          <div id="courierBox" class="courier-info-box">
             <div style="display: flex; align-items: center; gap: 12px;">
               <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--bg-card); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; border: 1px solid var(--border-subtle);">
                 🛵
@@ -182,7 +182,7 @@
           </div>
 
           <!-- Price Calculations Breakdown -->
-          <div style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md); text-align: left; margin-bottom: var(--space-xl);">
+          <div class="breakdown-card">
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-secondary);">
               <span>Subtotal</span>
               <span id="subtotalVal">$0.00</span>
@@ -202,7 +202,7 @@
           </div>
 
           <!-- Shipping Destination -->
-          <div style="text-align: left; margin-bottom: var(--space-xl); background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md);">
+          <div class="delivery-dest-box">
             <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">Delivery Destination</div>
             <div id="shippingAddress" style="font-size: 0.92rem; color: var(--text-primary); line-height: 1.5;">
               244 Madison Ave, New York, NY 10016

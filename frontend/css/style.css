@@ -1338,3 +1338,65 @@ body.has-admin-bar .navbar {
   transform: translateY(0);
   opacity: 1;
 }
+
+/* --------------------------------------------------------------------------
+   Layout & Common Section Utilities
+   -------------------------------------------------------------------------- */
+.section-alt {
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.promo-terms {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-align: right;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-legal {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.delivery-free {
+  color: var(--color-success);
+  font-size: 0.95rem;
+}
+
+.cart-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.cart-actions .btn-secondary,
+.cart-actions .btn-primary {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.nav-admin-link,
+.mobile-admin-item {
+  display: none;
+}
+
+.nav-admin-link a,
+.mobile-admin-item a {
+  color: #34D399;
+  font-weight: 700;
+}
+
+.nav-demo-link a,
+.mobile-demo-link a {
+  color: var(--color-accent-highlight, #FFC078);
+  font-weight: 700;
+}

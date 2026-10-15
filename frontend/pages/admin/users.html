@@ -85,8 +85,8 @@
         </a>
       </nav>
 
-      <div style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
-        <img src="../../assets/images/avatar-2.jpg" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent);">
+      <div class="admin-sidebar-profile">
+        <img src="../../assets/images/avatar-2.jpg" alt="Admin" class="admin-sidebar-avatar">
         <div style="flex-grow: 1; overflow: hidden;">
           <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">Administrator</div>
           <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">admin@gmail.com</div>
@@ -128,10 +128,10 @@
       <!-- Users Content -->
       <div class="admin-content">
         
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-xl); flex-wrap: wrap; gap: var(--space-md);">
+        <div class="admin-page-header">
           <div>
-            <h1 class="admin-title">User Accounts Directory</h1>
-            <p class="admin-subtitle">Directory of platform customers, couriers, and kitchen administrators.</p>
+            <h1 class="admin-page-title">User Accounts Directory</h1>
+            <p class="admin-page-subtitle">Directory of platform customers, couriers, and kitchen administrators.</p>
           </div>
           <div style="background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.78rem; color: #34D399;">
             🔒 Encrypted authentication records. Passwords are salted and hashed.
@@ -139,10 +139,10 @@
         </div>
 
         <!-- Toolbar -->
-        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-lg); display: flex; gap: var(--space-md); flex-wrap: wrap; align-items: center; justify-content: space-between;">
+        <div class="admin-toolbar">
           <div style="display: flex; gap: var(--space-md); flex-grow: 1; max-width: 600px; flex-wrap: wrap;">
-            <input type="text" id="userSearch" class="form-input" placeholder="Search by name, email, or phone..." style="flex: 1 1 200px; padding: 9px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
-            <select id="roleFilter" style="flex: 1 1 140px; padding: 9px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); min-height: 40px;">
+            <input type="text" id="userSearch" class="form-input" placeholder="Search by name, email, or phone..." style="flex: 1 1 200px;">
+            <select id="roleFilter" class="form-input" style="flex: 1 1 140px; min-height: 40px;">
               <option value="all">All Roles</option>
               <option value="customer">Customers</option>
               <option value="admin">Administrators</option>
@@ -154,7 +154,7 @@
         </div>
 
         <!-- Users Table -->
-        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card);">
+        <div class="admin-card" style="padding: 0; overflow: hidden;">
           <div class="table-responsive">
             <table class="admin-table">
               <thead>

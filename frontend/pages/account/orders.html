@@ -128,13 +128,13 @@
     </section>
 
     <!-- Account Navigation Tabs -->
-    <section style="background: var(--bg-secondary); border-bottom: 1px solid var(--border-subtle); position: sticky; top: var(--navbar-height); z-index: 40;">
-      <div class="container-narrow" style="display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; white-space: nowrap; -webkit-overflow-scrolling: touch;">
-        <a href="profile.html" class="btn-secondary" style="padding: 7px 16px; font-size: 0.86rem; border-radius: var(--radius-full);">👤 Profile</a>
-        <a href="orders.html" class="btn-primary" style="padding: 7px 16px; font-size: 0.86rem; border-radius: var(--radius-full);">📦 Orders</a>
-        <a href="addresses.html" class="btn-secondary" style="padding: 7px 16px; font-size: 0.86rem; border-radius: var(--radius-full);">📍 Addresses</a>
-        <a href="wishlist.html" class="btn-secondary" style="padding: 7px 16px; font-size: 0.86rem; border-radius: var(--radius-full);">❤️ Favorites</a>
-        <a href="notifications.html" class="btn-secondary" style="padding: 7px 16px; font-size: 0.86rem; border-radius: var(--radius-full);">🔔 Notifications</a>
+    <section class="account-nav-bar">
+      <div class="container-narrow account-nav-container">
+        <a href="profile.html" class="btn-secondary account-nav-link">👤 Profile</a>
+        <a href="orders.html" class="btn-primary account-nav-link">📦 Orders</a>
+        <a href="addresses.html" class="btn-secondary account-nav-link">📍 Addresses</a>
+        <a href="wishlist.html" class="btn-secondary account-nav-link">❤️ Favorites</a>
+        <a href="notifications.html" class="btn-secondary account-nav-link">🔔 Notifications</a>
       </div>
     </section>
 
@@ -264,10 +264,10 @@
         const isActive = ['pending', 'confirmed', 'preparing', 'out_for_delivery'].includes(order.status);
 
         return `
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); margin-bottom: var(--space-lg); box-shadow: var(--shadow-card); transition: transform var(--transition-fast);">
+          <div class="order-history-card">
             
             <!-- Order Header -->
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: var(--space-md); border-bottom: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 10px;">
+            <div class="order-history-header">
               <div>
                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
                   <span style="font-weight: 800; color: var(--text-primary); font-size: 1.1rem;">
@@ -288,7 +288,7 @@
             </div>
 
             <!-- Items Preview -->
-            <div style="padding: var(--space-md) 0; display: flex; flex-direction: column; gap: 8px;">
+            <div class="order-history-items">
               ${(order.items || []).map(item => `
                 <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-secondary);">
                   <div>
@@ -301,7 +301,7 @@
             </div>
 
             <!-- Order Actions Footer -->
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-md); border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: var(--space-md);">
+            <div class="order-history-footer">
               <div style="font-size: 0.84rem; color: var(--text-muted);">
                 Destination: <span style="color: var(--text-secondary);">${order.shippingAddress?.street || '244 Madison Ave'}</span>
               </div>

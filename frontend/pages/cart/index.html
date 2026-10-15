@@ -143,8 +143,8 @@
           </div>
 
           <!-- Right: Summary Card -->
-          <div class="cart-summary-card" style="background: var(--bg-card); background-image: var(--grad-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-card);">
-            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: var(--space-lg); color: var(--text-primary);">Order Summary</h3>
+          <div class="summary-card">
+            <h3 class="summary-title">Order Summary</h3>
 
             <!-- Promo Input -->
             <div style="display: flex; gap: 8px; margin-bottom: var(--space-lg);">
@@ -154,32 +154,32 @@
             <div id="couponStatus" style="font-size: 0.8rem; margin-top: -12px; margin-bottom: var(--space-md);"></div>
 
             <!-- Totals Breakdown -->
-            <div style="display: flex; flex-direction: column; gap: 10px; padding-bottom: var(--space-md); border-bottom: 1px solid var(--border-subtle); margin-bottom: var(--space-md);">
-              <div style="display: flex; justify-content: space-between; font-size: 0.92rem; color: var(--text-secondary);">
+            <div class="summary-list">
+              <div class="summary-row">
                 <span>Subtotal</span>
-                <span id="summarySubtotal" style="color: var(--text-primary); font-weight: 600;">$0.00</span>
+                <span id="summarySubtotal">$0.00</span>
               </div>
-              <div id="discountRow" style="display: none; justify-content: space-between; font-size: 0.92rem; color: var(--color-success);">
+              <div id="discountRow" class="summary-row" style="display: none; color: var(--color-success);">
                 <span>Discount (FOODRUN20)</span>
                 <span id="summaryDiscount">-$0.00</span>
               </div>
-              <div style="display: flex; justify-content: space-between; font-size: 0.92rem; color: var(--text-secondary);">
+              <div class="summary-row">
                 <span>Delivery (Thermal HotBox)</span>
-                <span id="summaryDelivery" style="color: var(--color-success); font-weight: 600;">FREE</span>
+                <span id="summaryDelivery" class="delivery-free">FREE</span>
               </div>
-              <div style="display: flex; justify-content: space-between; font-size: 0.92rem; color: var(--text-secondary);">
+              <div class="summary-row">
                 <span>Estimated Tax (NYC ~8.8%)</span>
-                <span id="summaryTax" style="color: var(--text-primary); font-weight: 600;">$0.00</span>
+                <span id="summaryTax">$0.00</span>
               </div>
             </div>
 
             <!-- Grand Total -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl);">
+            <div class="summary-row-total">
               <div>
                 <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary);">Total Amount</div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">Includes courier dispatch & seal</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 400;">Includes courier dispatch & seal</div>
               </div>
-              <div id="summaryTotal" style="font-size: 1.7rem; font-weight: 800; color: var(--color-accent);">$0.00</div>
+              <div id="summaryTotal">$0.00</div>
             </div>
 
             <a href="../checkout/index.html" class="btn-primary" style="width: 100%; text-align: center; justify-content: center; padding: 14px; font-size: 1rem;">
