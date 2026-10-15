@@ -99,6 +99,35 @@
       50% { box-shadow: 0 0 0 10px rgba(255, 112, 67, 0); }
     }
 
+    @media (max-width: 540px) {
+      .tracking-status-card {
+        padding: var(--space-md) 14px !important;
+      }
+      .step-node {
+        width: auto !important;
+        flex: 1 1 0 !important;
+        min-width: 50px !important;
+      }
+      .step-circle {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 0.85rem !important;
+        border-width: 2px !important;
+      }
+      .step-title {
+        font-size: 0.65rem !important;
+      }
+      .tracking-stepper::before,
+      .tracking-stepper-progress {
+        top: 17px !important;
+        left: 16px !important;
+        right: 16px !important;
+      }
+      .live-dispatch-radar {
+        height: 180px !important;
+      }
+    }
+
     /* Live Dispatch Radar Map */
     .live-dispatch-radar {
       height: 260px;
@@ -256,7 +285,7 @@
       <div class="container-narrow" style="max-width: 820px;">
         
         <!-- Live Status Card -->
-        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-2xl); box-shadow: var(--shadow-card); margin-bottom: var(--space-xl);">
+        <div class="tracking-status-card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-2xl); box-shadow: var(--shadow-card); margin-bottom: var(--space-xl);">
           
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-lg);">
             <div>

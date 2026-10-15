@@ -127,7 +127,7 @@
 
     <!-- Account Navigation Tabs -->
     <section style="background: var(--bg-secondary); border-bottom: 1px solid var(--border-subtle); position: sticky; top: var(--navbar-height); z-index: 40;">
-      <div class="container-narrow" style="display: flex; gap: var(--space-md); overflow-x: auto; padding: 10px 0;">
+      <div class="container-narrow" style="display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; white-space: nowrap; -webkit-overflow-scrolling: touch;">
         <a href="profile.html" class="btn-primary" style="padding: 7px 16px; font-size: 0.86rem; border-radius: var(--radius-full);">👤 Profile</a>
         <a href="orders.html" class="btn-secondary" style="padding: 7px 16px; font-size: 0.86rem; border-radius: var(--radius-full);">📦 Orders</a>
         <a href="addresses.html" class="btn-secondary" style="padding: 7px 16px; font-size: 0.86rem; border-radius: var(--radius-full);">📍 Addresses</a>
@@ -139,7 +139,7 @@
     <section class="section-spacing">
       <div class="container-narrow">
         
-        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-2xl); align-items: start;">
+        <div class="profile-layout-grid">
           
           <!-- User Summary Card -->
           <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); text-align: center; box-shadow: var(--shadow-card);">
@@ -149,7 +149,7 @@
             </div>
 
             <h2 id="userNameDisplay" style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">Elena Rostova</h2>
-            <p id="userEmailDisplay" style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: var(--space-lg);">elena.rostova@example.com</p>
+            <p id="userEmailDisplay" style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: var(--space-lg); word-break: break-all;">elena.rostova@example.com</p>
 
             <div style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-lg); text-align: left; font-size: 0.85rem;">
               <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--text-secondary);">
@@ -172,7 +172,7 @@
           </div>
 
           <!-- Edit Profile Form -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-2xl); box-shadow: var(--shadow-card);">
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-card);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border-subtle);">
               <div>
                 <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">Personal Details</h3>
@@ -181,7 +181,7 @@
             </div>
 
             <form id="profileForm">
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-md);">
+              <div class="form-row" style="margin-bottom: var(--space-md);">
                 <div>
                   <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Full Name</label>
                   <input type="text" id="inputFullName" class="form-input" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
@@ -192,7 +192,7 @@
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-md);">
+              <div class="form-row" style="margin-bottom: var(--space-md);">
                 <div>
                   <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Phone Number</label>
                   <input type="tel" id="inputPhone" class="form-input" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">

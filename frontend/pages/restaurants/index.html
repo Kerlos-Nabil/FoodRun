@@ -135,8 +135,8 @@
         
         <!-- Controls Bar -->
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-xl);">
-          <!-- Cuisine Pills -->
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="cuisineFilters">
+          <!-- Cuisine Pills (Fluid & Touch Scrollable) -->
+          <div style="display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding: 2px 0 6px 0; -webkit-overflow-scrolling: touch;" id="cuisineFilters">
             <button class="filter-pill-btn active" data-cuisine="all">All Cuisines</button>
             <button class="filter-pill-btn" data-cuisine="burgers">Burgers</button>
             <button class="filter-pill-btn" data-cuisine="japanese">Japanese</button>
@@ -147,13 +147,13 @@
           </div>
 
           <!-- Sort and Free Delivery Toggle -->
-          <div style="display: flex; align-items: center; gap: var(--space-md);">
+          <div style="display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
             <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text-secondary); cursor: pointer; user-select: none;">
               <input type="checkbox" id="freeDeliveryToggle" style="accent-color: var(--color-accent); width: 16px; height: 16px;">
               <span>Free Delivery Only</span>
             </label>
 
-            <select id="sortSelect" class="form-select" style="width: auto; padding: 8px 12px; font-size: 0.86rem;" aria-label="Sort restaurants">
+            <select id="sortSelect" class="form-select" style="width: auto; padding: 8px 12px; font-size: 0.86rem; min-height: 38px;" aria-label="Sort restaurants">
               <option value="rating">Top Rated (4.8+)</option>
               <option value="fastest">Fastest Delivery</option>
               <option value="fee">Lowest Delivery Fee</option>

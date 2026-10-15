@@ -332,3 +332,159 @@
   line-height: 1.55;
   margin-bottom: 0;
 }
+
+/* --------------------------------------------------------------------------
+   Filter Pills & Tags (Responsive, Touch-Friendly)
+   -------------------------------------------------------------------------- */
+.filter-pill-btn,
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+  min-height: 38px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.filter-pill-btn:hover,
+.filter-pill:hover {
+  background-color: var(--bg-card-hover);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.filter-pill-btn.active,
+.filter-pill.active {
+  background: linear-gradient(135deg, rgba(255, 112, 67, 0.22) 0%, rgba(255, 154, 90, 0.12) 100%);
+  border-color: var(--color-accent);
+  color: var(--color-accent-highlight);
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(255, 112, 67, 0.25);
+}
+
+.filter-pill-btn.quick-tag {
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  min-height: 34px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Grid & Section Helpers
+   -------------------------------------------------------------------------- */
+.content-sidebar-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.hero-details-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--space-xl);
+  align-items: center;
+}
+
+.dish-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2xl);
+  align-items: start;
+  margin-bottom: var(--space-3xl);
+}
+
+.profile-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.addresses-layout-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.admin-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.8fr 1.2fr;
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: var(--space-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.stats-strip-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-strip-item:not(:first-child) {
+  border-left: 1px solid var(--border-subtle);
+  padding-left: var(--space-md);
+}
+
+@media (max-width: 900px) {
+  .content-sidebar-grid,
+  .hero-details-grid,
+  .dish-details-grid,
+  .profile-layout-grid,
+  .addresses-layout-grid,
+  .admin-dashboard-grid {
+    grid-template-columns: 1fr !important;
+    gap: var(--space-xl) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-banner {
+    padding: var(--space-xl) 0 var(--space-lg) 0;
+  }
+
+  .page-banner-title {
+    font-size: 1.85rem;
+  }
+
+  .stats-strip {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+  }
+
+  .stats-strip-item:not(:first-child) {
+    border-left: none;
+    padding-left: 0;
+  }
+}
+

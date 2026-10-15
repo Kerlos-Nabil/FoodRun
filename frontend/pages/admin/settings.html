@@ -140,7 +140,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: var(--space-xl);">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-xl);">
           
           <!-- Section 1: Environment & API Switching -->
           <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-card);">
@@ -157,7 +157,7 @@
                 <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px;">
                   Active Data Source Mode
                 </label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-row" style="gap: 12px;">
                   <label style="display: flex; align-items: flex-start; gap: 10px; padding: 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); cursor: pointer;">
                     <input type="radio" name="appMode" value="demo" id="radioModeDemo" style="margin-top: 3px;" checked>
                     <div>
@@ -209,7 +209,7 @@
             </div>
 
             <form id="storeSettingsForm">
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: var(--space-md);">
+              <div class="form-row" style="margin-bottom: var(--space-md);">
                 <div>
                   <label class="form-label" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Platform Name</label>
                   <input type="text" id="settingPlatformName" class="form-input" value="FoodRun" style="width: 100%; padding: 9px 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
@@ -220,7 +220,7 @@
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: var(--space-md);">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: var(--space-md);">
                 <div>
                   <label class="form-label" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Default Fee ($)</label>
                   <input type="number" id="settingDefaultFee" step="0.5" class="form-input" value="0.00" style="width: 100%; padding: 9px 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
@@ -235,7 +235,7 @@
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: var(--space-lg);">
+              <div class="form-row" style="margin-bottom: var(--space-lg);">
                 <div>
                   <label class="form-label" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Delivery Radius (Miles)</label>
                   <input type="number" id="settingRadius" class="form-input" value="12" style="width: 100%; padding: 9px 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
