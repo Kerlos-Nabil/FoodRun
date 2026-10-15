@@ -26,7 +26,11 @@ class ApiClient {
       headers = {}
     } = options;
 
-    if (this.config.dataSource === 'mock') {
+    const isDemoMode = (typeof this.config.isDemo === 'function')
+      ? this.config.isDemo()
+      : (this.config.MODE === 'demo' || this.config.dataSource === 'mock');
+
+    if (isDemoMode) {
       return this.fetchMock(resource, { method, query, body });
     } else {
       return this.fetchRest(resource, { method, query, body, headers });
@@ -70,8 +74,9 @@ class ApiClient {
    * Future REST API Adapter
    */
   async fetchRest(resource, { method, query = {}, body = null, headers = {} }) {
+    const baseUrl = (this.config.API_BASE_URL || this.config.apiBaseUrl || '').replace(/\/$/, '');
     const endpoint = this.config.restEndpoints[resource] || `/${resource}`;
-    let url = `${this.config.apiBaseUrl}${endpoint}`;
+    let url = `${baseUrl}${endpoint}`;
 
     // Append query params if present
     const queryParams = new URLSearchParams(query).toString();
@@ -79,9 +84,12 @@ class ApiClient {
       url += `?${queryParams}`;
     }
 
+    const token = (typeof localStorage !== 'undefined') ? (localStorage.getItem('foodrun_auth_token') || localStorage.getItem('token')) : null;
+
     const requestHeaders = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
       ...headers
     };
 

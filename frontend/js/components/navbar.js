@@ -8,10 +8,14 @@ import { resolvePath } from '../utils/helpers.js';
 import { cartService } from '../services/cart-service.js';
 import { authService } from '../services/auth-service.js';
 import { initAdminBar } from './admin-bar.js';
+import { initDemoBadge } from './demo-badge.js';
 
 export function initNavbar(activeKey = 'home') {
   const container = document.querySelector('.navbar');
   if (!container) return;
+
+  // Mount universal Demo Mode Indicator
+  initDemoBadge();
 
   const user = authService.getCurrentUser();
   const cartCount = cartService.getTotalCount();
@@ -37,7 +41,8 @@ export function initNavbar(activeKey = 'home') {
             <li class="nav-link ${activeKey === 'restaurants' ? 'active' : ''}"><a href="${resolvePath('pages/restaurants/index.html')}">Restaurants</a></li>
             <li class="nav-link ${activeKey === 'search' ? 'active' : ''}"><a href="${resolvePath('pages/food/search.html')}">Search</a></li>
             <li class="nav-link ${activeKey === 'cart' ? 'active' : ''}"><a href="${resolvePath('pages/cart/index.html')}">Order Bag</a></li>
-            <li class="nav-link nav-admin-link" style="display: ${user && user.role === 'admin' ? 'block' : 'none'};"><a href="${resolvePath('pages/admin/index.html')}" style="color: var(--color-accent-highlight); font-weight: 700;">Admin Portal</a></li>
+            <li class="nav-link ${activeKey === 'demo' ? 'active' : ''}"><a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight); font-weight: 700;">⚡ Demo Hub</a></li>
+            <li class="nav-link nav-admin-link" style="display: ${user && user.role === 'admin' ? 'block' : 'none'};"><a href="${resolvePath('pages/admin/index.html')}" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
           </ul>
         </nav>
 
@@ -108,6 +113,33 @@ export function initNavbar(activeKey = 'home') {
     initAdminBar();
   }
 
+  // Ensure Demo Hub link is present in both desktop and mobile navs
+  const navLinksUl = container.querySelector('.nav-links');
+  if (navLinksUl && !navLinksUl.querySelector('.nav-demo-link')) {
+    const demoLi = document.createElement('li');
+    demoLi.className = `nav-link nav-demo-link ${activeKey === 'demo' ? 'active' : ''}`;
+    demoLi.innerHTML = `<a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight, #FF8A65); font-weight: 700;">⚡ Demo Hub</a>`;
+    const adminLink = navLinksUl.querySelector('.nav-admin-link');
+    if (adminLink) {
+      navLinksUl.insertBefore(demoLi, adminLink);
+    } else {
+      navLinksUl.appendChild(demoLi);
+    }
+  }
+
+  const mobileNavUl = document.querySelector('.mobile-nav-links');
+  if (mobileNavUl && !mobileNavUl.querySelector('.mobile-demo-link')) {
+    const mobileLi = document.createElement('li');
+    mobileLi.className = 'mobile-demo-link';
+    mobileLi.innerHTML = `<a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight, #FF8A65); font-weight: 700;">⚡ Demo Hub & Pages Directory</a>`;
+    const mobileAdmin = mobileNavUl.querySelector('.mobile-admin-item') || mobileNavUl.querySelector('#mobileAdminLink');
+    if (mobileAdmin) {
+      mobileNavUl.insertBefore(mobileLi, mobileAdmin);
+    } else {
+      mobileNavUl.appendChild(mobileLi);
+    }
+  }
+
   // Synchronize active link on navigation items
   if (activeKey) {
     container.querySelectorAll('.nav-links .nav-link').forEach(link => {
@@ -120,6 +152,7 @@ export function initNavbar(activeKey = 'home') {
                         (activeKey === 'search' && href.includes('/food/search.html')) ||
                         (activeKey === 'food' && (href.includes('/food/search.html') || href.includes('/food/'))) ||
                         (activeKey === 'cart' && href.includes('/cart/')) ||
+                        (activeKey === 'demo' && href.includes('/demo.html')) ||
                         (activeKey === 'account' && (href.includes('/account/') || href.includes('/auth/')));
         if (isMatch) {
           link.classList.add('active');

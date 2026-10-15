@@ -5,18 +5,56 @@
 
 import { storage } from '../utils/storage.js';
 import { apiClient } from './api-client.js';
+import { APP_CONFIG } from '../config/app-config.js';
 
 class AuthService {
   constructor() {
     this.userKey = 'active_user';
   }
 
-  _saveUser(user) {
+  _saveUser(user, token = null) {
     storage.set(this.userKey, user);
     try {
       localStorage.setItem('active_user', JSON.stringify(user));
       localStorage.setItem('foodrun_active_user', JSON.stringify(user));
+      if (token) {
+        localStorage.setItem('foodrun_auth_token', token);
+      }
     } catch(e) {}
+  }
+
+  /**
+   * One-click demo login as master administrator (simulated session only)
+   */
+  loginAsDemoAdmin() {
+    const adminUser = {
+      id: 'admin-master',
+      fullName: 'Demo Administrator',
+      email: 'admin@gmail.com',
+      role: 'admin',
+      avatar: 'assets/images/avatar-2.jpg',
+      phone: '+1 (212) 555-0100'
+    };
+    this._saveUser(adminUser, 'demo-admin-token');
+    this._notify();
+    return adminUser;
+  }
+
+  /**
+   * One-click demo login as verified customer (simulated session only)
+   */
+  loginAsDemoCustomer() {
+    const customerUser = {
+      id: 'user-1',
+      fullName: 'Elena Rostova',
+      email: 'elena.rostova@example.com',
+      role: 'customer',
+      avatar: 'assets/images/avatar-1.jpg',
+      phone: '+1 (212) 555-0144'
+    };
+    this._saveUser(customerUser, 'demo-customer-token');
+    this._notify();
+    return customerUser;
   }
 
   getCurrentUser() {
@@ -41,17 +79,35 @@ class AuthService {
     const cleanEmail = (email || '').trim().toLowerCase();
     const cleanPass = (password || '').trim();
 
+    // In API mode, attempt authentication through the future PHP backend
+    if (APP_CONFIG.isApi()) {
+      try {
+        const response = await apiClient.fetchRest('auth/login', {
+          method: 'POST',
+          body: { email: cleanEmail, password: cleanPass }
+        });
+        if (response && (response.user || response.data)) {
+          const user = response.user || response.data;
+          this._saveUser(user, response.token);
+          this._notify();
+          return { success: true, user };
+        }
+      } catch (apiErr) {
+        console.warn('[AuthService] Real PHP API login failed or server unreachable, falling back to simulated check:', apiErr.message);
+      }
+    }
+
     // Direct check for master administrator credentials
     if (cleanEmail === 'admin@gmail.com' && (cleanPass === 'Admin@123' || cleanPass === 'admin@123')) {
       const adminUser = {
         id: 'admin-master',
-        fullName: 'Administrator',
+        fullName: 'Demo Administrator',
         email: 'admin@gmail.com',
         role: 'admin',
         avatar: 'assets/images/avatar-2.jpg',
         phone: '+1 (212) 555-0100'
       };
-      this._saveUser(adminUser);
+      this._saveUser(adminUser, 'demo-admin-token');
       this._notify();
       return { success: true, user: adminUser };
     }
@@ -65,7 +121,7 @@ class AuthService {
       if (matchedUser.password && matchedUser.password !== cleanPass) {
         return { success: false, message: 'Incorrect password for this account.' };
       }
-      this._saveUser(matchedUser);
+      this._saveUser(matchedUser, 'demo-user-token');
       this._notify();
       return { success: true, user: matchedUser };
     }
@@ -79,7 +135,7 @@ class AuthService {
         role: cleanEmail.includes('admin') ? 'admin' : 'customer',
         avatar: 'assets/images/avatar-1.jpg'
       };
-      this._saveUser(customUser);
+      this._saveUser(customUser, 'demo-custom-token');
       this._notify();
       return { success: true, user: customUser };
     }
@@ -92,6 +148,25 @@ class AuthService {
 
   async register(userData) {
     const cleanEmail = (userData.email || '').trim().toLowerCase();
+
+    // In API mode, attempt registration through PHP backend
+    if (APP_CONFIG.isApi()) {
+      try {
+        const response = await apiClient.fetchRest('auth/register', {
+          method: 'POST',
+          body: userData
+        });
+        if (response && (response.user || response.data)) {
+          const user = response.user || response.data;
+          this._saveUser(user, response.token);
+          this._notify();
+          return { success: true, user };
+        }
+      } catch (err) {
+        console.warn('[AuthService] Real PHP API register failed, falling back to simulated session:', err.message);
+      }
+    }
+
     const newUser = {
       id: `user-${Date.now()}`,
       fullName: userData.fullName || 'FoodRun Diner',
@@ -101,7 +176,7 @@ class AuthService {
       avatar: 'assets/images/avatar-1.jpg'
     };
 
-    this._saveUser(newUser);
+    this._saveUser(newUser, 'demo-registered-token');
     this._notify();
     return { success: true, user: newUser };
   }
@@ -111,6 +186,8 @@ class AuthService {
     try {
       localStorage.removeItem('active_user');
       localStorage.removeItem('foodrun_active_user');
+      localStorage.removeItem('foodrun_auth_token');
+      localStorage.removeItem('token');
     } catch(e) {}
     this._notify();
   }

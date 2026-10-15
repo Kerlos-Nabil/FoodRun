@@ -1,13 +1,24 @@
 /**
  * FoodRun — Premium Dark Interactions & Motion
  * Lightweight, resilient, accessible, performance-focused Vanilla JavaScript
- * Operates flawlessly across both local static servers and direct file navigation.
+ * Powered by ES Modules, centralized services, and demo state layer.
  */
+
+import { foodService } from './services/food-service.js';
+import { restaurantService } from './services/restaurant-service.js';
+import { cartService } from './services/cart-service.js';
+import { authService } from './services/auth-service.js';
+import { APP_CONFIG } from './config/app-config.js';
+import { initDemoBadge } from './components/demo-badge.js';
+import { initAdminBar } from './components/admin-bar.js';
+import { formatCurrency } from './utils/formatters.js';
 
 (function () {
   'use strict';
 
   function init() {
+    // Mount universal demo indicator
+    initDemoBadge();
     // --------------------------------------------------------------------------
     // DOM References
     // --------------------------------------------------------------------------
@@ -691,22 +702,8 @@
     });
 
     // --------------------------------------------------------------------------
-    // Dynamic JSON Data Loading (Supports Backend REST API Switching)
+    // Centralized Data Access (Delegates to foodService & restaurantService)
     // --------------------------------------------------------------------------
-    const API_CONFIG = {
-      dataSource: 'mock', // 'mock' = load local JSON; 'rest' = load from backend REST API
-      apiBaseUrl: 'http://localhost:5000/api',
-      endpoints: {
-        foods: 'data/foods.json',
-        restaurants: 'data/restaurants.json'
-      },
-      restEndpoints: {
-        foods: '/foods',
-        restaurants: '/restaurants'
-      }
-    };
-    window.FoodRunApiConfig = API_CONFIG;
-
     function bindDishInteractions(parent) {
       parent.querySelectorAll('.btn-add').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -753,77 +750,64 @@
 
     async function loadHomepageData() {
       try {
-        const foodsUrl = API_CONFIG.dataSource === 'rest' 
-          ? `${API_CONFIG.apiBaseUrl}${API_CONFIG.restEndpoints.foods}` 
-          : API_CONFIG.endpoints.foods;
-        const restUrl = API_CONFIG.dataSource === 'rest' 
-          ? `${API_CONFIG.apiBaseUrl}${API_CONFIG.restEndpoints.restaurants}` 
-          : API_CONFIG.endpoints.restaurants;
-
-        const [foodsRes, restsRes] = await Promise.all([
-          fetch(foodsUrl),
-          fetch(restUrl)
+        const [foods, rests] = await Promise.all([
+          foodService.getAll(),
+          restaurantService.getAll()
         ]);
 
-        if (foodsRes.ok) {
-          const foods = await foodsRes.json();
-          if (Array.isArray(foods) && foods.length > 0) {
-            const dishesWrap = document.querySelector('.dishes-grid');
-            if (dishesWrap) {
-              dishesWrap.innerHTML = foods.slice(0, 8).map(dish => `
-                <article class="dish-card" data-id="${dish.id}" data-category="${dish.categorySlug || 'burgers'}" data-name="${dish.name}" data-price="${dish.price}" data-image="${dish.image}">
-                  <div class="dish-thumb-wrap">
-                    <img src="${dish.image}" alt="${dish.name}" class="dish-thumb" loading="lazy">
+        if (Array.isArray(foods) && foods.length > 0) {
+          const dishesWrap = document.querySelector('.dishes-grid');
+          if (dishesWrap) {
+            dishesWrap.innerHTML = foods.slice(0, 8).map(dish => `
+              <article class="dish-card" data-id="${dish.id}" data-category="${dish.categorySlug || 'burgers'}" data-name="${dish.name}" data-price="${dish.price}" data-image="${dish.image}">
+                <div class="dish-thumb-wrap">
+                  <img src="${dish.image}" alt="${dish.name}" class="dish-thumb" loading="lazy">
+                </div>
+                <div class="dish-content">
+                  <h3 class="dish-title">${dish.name}</h3>
+                  <p class="dish-desc">${dish.description}</p>
+                  <div class="dish-footer-row">
+                    <span class="dish-price">$${dish.price.toFixed(2)}</span>
+                    <button class="btn-add" type="button" aria-label="Add ${dish.name} to cart">+ Add</button>
                   </div>
-                  <div class="dish-content">
-                    <h3 class="dish-title">${dish.name}</h3>
-                    <p class="dish-desc">${dish.description}</p>
-                    <div class="dish-footer-row">
-                      <span class="dish-price">$${dish.price.toFixed(2)}</span>
-                      <button class="btn-add" type="button" aria-label="Add ${dish.name} to cart">+ Add</button>
-                    </div>
-                  </div>
-                </article>
-              `).join('');
-              bindDishInteractions(dishesWrap);
-            }
+                </div>
+              </article>
+            `).join('');
+            bindDishInteractions(dishesWrap);
           }
         }
 
-        if (restsRes.ok) {
-          const rests = await restsRes.json();
-          if (Array.isArray(rests) && rests.length > 0) {
-            const restWrap = document.querySelector('.restaurants-grid');
-            if (restWrap) {
-              restWrap.innerHTML = rests.slice(0, 6).map(r => `
-                <article class="restaurant-card" data-id="${r.id}">
-                  <div class="restaurant-thumb-wrap">
-                    <img src="${r.image}" alt="${r.name}" class="restaurant-thumb" loading="lazy">
+        if (Array.isArray(rests) && rests.length > 0) {
+          const restWrap = document.querySelector('.restaurants-grid');
+          if (restWrap) {
+            restWrap.innerHTML = rests.slice(0, 6).map(r => `
+              <article class="restaurant-card" data-id="${r.id}">
+                <div class="restaurant-thumb-wrap">
+                  <img src="${r.image}" alt="${r.name}" class="restaurant-thumb" loading="lazy">
+                </div>
+                <div class="restaurant-body">
+                  <div class="restaurant-header-row">
+                    <h3 class="restaurant-name">${r.name}</h3>
+                    <span class="rating-badge">★ ${r.rating}</span>
                   </div>
-                  <div class="restaurant-body">
-                    <div class="restaurant-header-row">
-                      <h3 class="restaurant-name">${r.name}</h3>
-                      <span class="rating-badge">★ ${r.rating}</span>
-                    </div>
-                    <div class="restaurant-cuisine">${r.cuisine}</div>
-                    <div class="restaurant-meta">
-                      <span>${r.deliveryTime}–${r.deliveryTime + 10} min</span>
-                      <span class="fee-tag ${r.deliveryFee === 0 ? 'free' : ''}">
-                        ${r.deliveryFee === 0 ? 'Free Delivery' : `$${r.deliveryFee.toFixed(2)} Delivery`}
-                      </span>
-                    </div>
+                  <div class="restaurant-cuisine">${r.cuisine}</div>
+                  <div class="restaurant-meta">
+                    <span>${r.deliveryTime}–${r.deliveryTime + 10} min</span>
+                    <span class="fee-tag ${r.deliveryFee === 0 ? 'free' : ''}">
+                      ${r.deliveryFee === 0 ? 'Free Delivery' : `$${r.deliveryFee.toFixed(2)} Delivery`}
+                    </span>
                   </div>
-                </article>
-              `).join('');
+                </div>
+              </article>
+            `).join('');
 
-              restWrap.querySelectorAll('.restaurant-card').forEach(card => {
-                card.style.cursor = 'pointer';
-                card.addEventListener('click', () => {
-                  const id = card.getAttribute('data-id');
-                  window.location.href = `pages/restaurants/details.html?id=${id}`;
-                });
+            restWrap.querySelectorAll('.restaurant-card').forEach(card => {
+              card.style.cursor = 'pointer';
+              card.addEventListener('click', () => {
+                const id = card.getAttribute('data-id');
+                window.location.href = `pages/restaurants/details.html?id=${id}`;
               });
-            }
+            });
           }
         }
 
@@ -831,7 +815,7 @@
         attachAdminBadges();
         updateNavScrollSpy();
       } catch (err) {
-        // Fallback: static cards already in HTML remain fully functional
+        console.warn('[main.js] Fallback: static cards already in HTML remain fully functional.', err);
       }
     }
 

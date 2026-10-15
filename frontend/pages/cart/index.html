@@ -192,7 +192,12 @@
           <div class="empty-state-icon">🛍️</div>
           <h3 class="empty-state-title">Your order bag is empty</h3>
           <p class="empty-state-desc">Explore our signature menus, discover artisan kitchens, and add your favorite dishes.</p>
-          <a href="../restaurants/index.html" class="btn-primary">Explore Restaurants</a>
+          <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <a href="../restaurants/index.html" class="btn-primary">Explore Restaurants</a>
+            <button id="btnQuickAddSample" type="button" class="btn-secondary" style="color: var(--color-accent-highlight); border-color: rgba(255,112,67,0.4);">
+              + Quick-Add Sample Dish
+            </button>
+          </div>
         </div>
 
       </div>
@@ -378,6 +383,19 @@
         cartService.clearCart();
         renderCartPage();
       }
+    });
+
+    document.getElementById('btnQuickAddSample')?.addEventListener('click', () => {
+      cartService.addItem({
+        id: 'dish-1',
+        name: 'Truffle Wagyu Burger',
+        price: 24.50,
+        image: 'assets/images/dish-1.jpg',
+        restaurantId: 'rest-1',
+        restaurantName: 'The Truffle Room'
+      }, 1);
+      showToast('Added Truffle Wagyu Burger to order bag!', 'success');
+      renderCartPage();
     });
 
     renderCartPage();

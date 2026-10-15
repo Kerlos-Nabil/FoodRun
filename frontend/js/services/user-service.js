@@ -30,7 +30,9 @@ class UserService {
   async getAddresses(userId = 'user-1') {
     const staticAddresses = await apiClient.request('addresses');
     const customAddresses = storage.get(`user_addresses_${userId}`, []);
-    return [...customAddresses, ...staticAddresses.filter(a => a.userId === userId)];
+    const deletedIds = storage.get(`user_deleted_addresses_${userId}`, []);
+    const combined = [...customAddresses, ...staticAddresses.filter(a => a.userId === userId)];
+    return combined.filter(a => !deletedIds.includes(a.id));
   }
 
   async addAddress(userId, address) {
@@ -44,6 +46,19 @@ class UserService {
     customAddresses.unshift(newAddr);
     storage.set(`user_addresses_${userId}`, customAddresses);
     return newAddr;
+  }
+
+  async deleteAddress(userId, addressId) {
+    let customAddresses = storage.get(`user_addresses_${userId}`, []);
+    customAddresses = customAddresses.filter(a => a.id !== addressId);
+    storage.set(`user_addresses_${userId}`, customAddresses);
+
+    const deletedIds = storage.get(`user_deleted_addresses_${userId}`, []);
+    if (!deletedIds.includes(addressId)) {
+      deletedIds.push(addressId);
+      storage.set(`user_deleted_addresses_${userId}`, deletedIds);
+    }
+    return true;
   }
 
   async getNotifications(userId = 'user-1') {

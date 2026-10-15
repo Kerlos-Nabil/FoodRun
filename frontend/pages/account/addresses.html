@@ -320,9 +320,13 @@
       `).join('');
 
       document.querySelectorAll('.btn-delete-addr').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          showToast('Address removed successfully', 'info');
-          e.target.closest('div[style*="border: 1px solid"]').remove();
+        btn.addEventListener('click', async (e) => {
+          const id = e.currentTarget.dataset.id;
+          if (id) {
+            await userService.deleteAddress(user.id, id);
+            showToast('Address removed successfully', 'info');
+            loadAddresses();
+          }
         });
       });
     }

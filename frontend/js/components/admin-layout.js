@@ -6,16 +6,66 @@
 
 import { resolvePath } from '../utils/helpers.js';
 import { authService } from '../services/auth-service.js';
+import { APP_CONFIG } from '../config/app-config.js';
+import { initDemoBadge } from './demo-badge.js';
 
 export function initAdminLayout(activeKey = 'dashboard') {
-  const user = authService.getCurrentUser();
-  if (!user || user.role !== 'admin') {
+  let user = authService.getCurrentUser();
+  const isDemo = APP_CONFIG.isDemo();
+
+  // In API mode, enforce real authentication and authorization
+  if (!isDemo && (!user || user.role !== 'admin')) {
     window.location.href = resolvePath('pages/auth/login.html');
     return;
   }
 
+  // In Demo mode, allow open evaluation with simulated admin persona if not already signed in
+  if (!user || user.role !== 'admin') {
+    user = {
+      id: 'admin-master',
+      fullName: 'Demo Administrator',
+      email: 'admin@gmail.com',
+      role: 'admin',
+      avatar: 'assets/images/avatar-2.jpg'
+    };
+  }
+
+  // Mount universal demo indicator
+  initDemoBadge();
+
   const sidebar = document.querySelector('.admin-sidebar');
   const topbar = document.querySelector('.admin-topbar');
+  const adminMain = document.querySelector('.admin-main');
+
+  // Insert demo notification banner inside admin workspace if in demo mode
+  if (isDemo && adminMain && !document.getElementById('adminDemoModeBanner')) {
+    const demoBanner = document.createElement('div');
+    demoBanner.id = 'adminDemoModeBanner';
+    demoBanner.style.cssText = `
+      background: linear-gradient(90deg, rgba(255,112,67,0.18) 0%, rgba(22,31,48,0.95) 100%);
+      border-bottom: 1px solid rgba(255,112,67,0.35);
+      padding: 7px 24px;
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #F8FAFC;
+      z-index: 50;
+      flex-wrap: wrap;
+      gap: 8px;
+    `;
+    demoBanner.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="background: var(--color-accent, #FF7043); color: #FFF; font-weight: 800; padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; letter-spacing: 0.04em;">DEMO MODE ACTIVE</span>
+        <span style="color: var(--text-secondary, #94A3B8);">Admin operations use mock data and browser storage. No real database or PHP backend is connected.</span>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <a href="${resolvePath('pages/admin/settings.html')}" style="color: var(--color-accent-highlight, #FF8A65); text-decoration: none; font-weight: 700;">API Settings ⚙️</a>
+        <a href="${resolvePath('pages/demo.html')}" style="color: #FFF; text-decoration: underline; font-weight: 600;">Demo Hub ↗</a>
+      </div>
+    `;
+    adminMain.prepend(demoBanner);
+  }
 
   const navItems = [
     { key: 'dashboard', label: 'Dashboard', url: 'index.html', icon: '📊' },
@@ -23,7 +73,8 @@ export function initAdminLayout(activeKey = 'dashboard') {
     { key: 'categories', label: 'Categories', url: 'categories.html', icon: '🏷️' },
     { key: 'orders', label: 'Orders', url: 'orders.html', icon: '📦' },
     { key: 'restaurants', label: 'Restaurants', url: 'restaurants.html', icon: '🏪' },
-    { key: 'users', label: 'Users & Access', url: 'users.html', icon: '👥' }
+    { key: 'users', label: 'Users & Access', url: 'users.html', icon: '👥' },
+    { key: 'settings', label: 'Settings', url: 'settings.html', icon: '⚙️' }
   ];
 
   // Only inject if container was dynamically mounted or empty

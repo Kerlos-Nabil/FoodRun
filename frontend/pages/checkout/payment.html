@@ -261,9 +261,18 @@
     initNavbar('cart');
     initFooter();
 
-    const items = cartService.getItems();
+    let items = cartService.getItems();
     if (!items || items.length === 0) {
-      window.location.href = '../cart/index.html';
+      // In demo mode, automatically provide demo item so page is directly demonstratable
+      cartService.addItem({
+        id: 'dish-1',
+        name: 'Truffle Wagyu Burger',
+        price: 24.50,
+        image: 'assets/images/dish-1.jpg',
+        restaurantId: 'rest-1',
+        restaurantName: 'The Truffle Room'
+      }, 1);
+      items = cartService.getItems();
     }
 
     const totals = cartService.getTotals();

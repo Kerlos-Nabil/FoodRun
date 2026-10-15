@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="app-root-depth" content="../">
+  <title>FoodRun — Complete Presentation Demo Hub</title>
+  <meta name="description" content="Centralized demonstration directory, persona switcher, and feature tour for FoodRun frontend prototype.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF7043'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5v-7l6 3.5-6 3.5z'/></svg>">
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+
+  <style>
+    .demo-hero-banner {
+      background: linear-gradient(135deg, rgba(22, 31, 48, 0.95) 0%, rgba(29, 40, 62, 0.95) 50%, rgba(255, 112, 67, 0.12) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: var(--space-2xl) 0;
+    }
+    .demo-grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: var(--space-xl);
+    }
+    .demo-section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+    .demo-page-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+      text-decoration: none;
+    }
+    .demo-page-row:hover {
+      border-color: var(--color-accent);
+      transform: translateX(3px);
+    }
+    .persona-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color var(--transition-fast);
+    }
+    .persona-card:hover {
+      border-color: var(--color-accent);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Persistent Shared Navbar -->
+  <header class="navbar">
+    <div class="container-narrow nav-container">
+      <a href="../index.html" class="brand" aria-label="FoodRun Home">
+        <div class="brand-symbol">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span class="brand-text">Food<span>Run</span></span>
+      </a>
+
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li class="nav-link"><a href="../index.html">Home</a></li>
+          <li class="nav-link"><a href="restaurants/index.html">Restaurants</a></li>
+          <li class="nav-link"><a href="food/search.html">Search</a></li>
+          <li class="nav-link"><a href="cart/index.html">Order Bag</a></li>
+          <li class="nav-link active"><a href="demo.html" style="color: var(--color-accent-highlight); font-weight: 700;">⚡ Demo Hub</a></li>
+          <li class="nav-link nav-admin-link" style="display: none;"><a href="admin/index.html" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="food/search.html" class="btn-icon" aria-label="Search dishes and kitchens" title="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </a>
+
+        <a href="cart/index.html" class="cart-btn" id="cartBtn" aria-label="Shopping Cart" title="View Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </a>
+
+        <a href="auth/login.html" id="navAuthBtn" class="btn-secondary" style="padding: 8px 16px; font-size: 0.88rem;">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Demo Hub Hero Banner -->
+    <section class="demo-hero-banner">
+      <div class="container-narrow">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <span class="badge badge-warning" id="heroModeBadge" style="font-weight: 800; font-size: 0.74rem; letter-spacing: 0.04em;">DEMO MODE ACTIVE</span>
+          <span style="color: var(--text-muted); font-size: 0.82rem;">• Standalone Static Presentation Mode</span>
+        </div>
+        <h1 style="font-size: 2.3rem; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; letter-spacing: -0.02em;">
+          FoodRun <span class="accent-gradient">Presentation Demo Hub</span>
+        </h1>
+        <p style="font-size: 1.05rem; color: var(--text-secondary); max-width: 780px; line-height: 1.6; margin-bottom: var(--space-xl);">
+          Welcome to the presentation command center. FoodRun is fully decoupled and ready for client demonstration 
+          using realistic mock data and temporary browser storage, with zero requirement for a real backend or database.
+        </p>
+
+        <!-- Mode & Status Bar -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-lg); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); box-shadow: var(--shadow-card);">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(255,112,67,0.15); border: 1px solid var(--color-accent); display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+              ⚡
+            </div>
+            <div>
+              <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Active Architecture</div>
+              <div id="statusModeDesc" style="font-weight: 800; color: var(--text-primary); font-size: 0.95rem;">
+                Frontend Demo Mode (Read-Only JSON Seed + localStorage Mutations)
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button id="btnToggleMode" type="button" class="btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">
+              Switch to API Mode
+            </button>
+            <button id="btnResetState" type="button" class="btn-secondary" style="padding: 8px 16px; font-size: 0.85rem; color: var(--color-danger); border-color: rgba(248,113,113,0.3);">
+              Reset Demo Data ↺
+            </button>
+            <a href="admin/index.html" class="btn-primary" style="padding: 8px 18px; font-size: 0.85rem; text-decoration: none;">
+              Open Admin Dashboard ↗
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 1-Click Persona Switcher -->
+    <section class="section-spacing" style="padding-top: var(--space-xl); padding-bottom: var(--space-lg);">
+      <div class="container-narrow">
+        <div class="section-header" style="text-align: left; margin-bottom: var(--space-lg);">
+          <span class="section-subtitle">Simulated Demo Roles</span>
+          <h2 class="section-title">One-Click Persona Switcher</h2>
+          <p class="section-desc">Instantly test role-specific interfaces without manual credential typing.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-lg);">
+          
+          <!-- Master Admin Persona -->
+          <div class="persona-card" style="border-top: 3px solid var(--color-accent);">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span class="badge badge-warning" style="font-size: 0.72rem;">ADMINISTRATOR</span>
+                <span style="font-size: 1.3rem;">⚡</span>
+              </div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">Master Administrator</h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
+                Full management rights across operations dashboard, menu products, restaurants, categories, orders dispatch, and users.
+              </p>
+              <div style="font-family: monospace; font-size: 0.78rem; background: var(--bg-elevated); padding: 8px; border-radius: 6px; color: var(--text-muted); margin-bottom: var(--space-md);">
+                admin@gmail.com / Admin@123
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button id="btnSetAdminPersona" type="button" class="btn-primary" style="width: 100%; padding: 9px; font-size: 0.85rem;">
+                Sign In as Admin
+              </button>
+            </div>
+          </div>
+
+          <!-- Verified Customer Persona -->
+          <div class="persona-card" style="border-top: 3px solid #38BDF8;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span class="badge badge-primary" style="font-size: 0.72rem;">CUSTOMER</span>
+                <span style="font-size: 1.3rem;">👤</span>
+              </div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">Elena Rostova</h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
+                Verified customer profile with pre-populated order history, saved Manhattan delivery places, culinary wishlist, and notifications.
+              </p>
+              <div style="font-family: monospace; font-size: 0.78rem; background: var(--bg-elevated); padding: 8px; border-radius: 6px; color: var(--text-muted); margin-bottom: var(--space-md);">
+                elena.rostova@example.com / Customer@123
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button id="btnSetCustomerPersona" type="button" class="btn-secondary" style="width: 100%; padding: 9px; font-size: 0.85rem; border-color: rgba(56,189,248,0.4); color: #38BDF8;">
+                Sign In as Customer
+              </button>
+            </div>
+          </div>
+
+          <!-- Anonymous Guest Persona -->
+          <div class="persona-card" style="border-top: 3px solid var(--border-subtle);">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span class="badge badge-secondary" style="font-size: 0.72rem;">GUEST</span>
+                <span style="font-size: 1.3rem;">🌐</span>
+              </div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">Anonymous Visitor</h3>
+              <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
+                Explore dishes, add meals to the thermal bag, test coupons (<strong>FOODRUN20</strong>), and view checkout without a signed-in session.
+              </p>
+              <div style="font-family: monospace; font-size: 0.78rem; background: var(--bg-elevated); padding: 8px; border-radius: 6px; color: var(--text-muted); margin-bottom: var(--space-md);">
+                Session cleared / Unauthenticated
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button id="btnClearPersona" type="button" class="btn-secondary" style="width: 100%; padding: 9px; font-size: 0.85rem;">
+                Browse as Guest
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete 25-Page Navigation Directory -->
+    <section class="section-spacing">
+      <div class="container-narrow">
+        
+        <div class="section-header" style="text-align: left; margin-bottom: var(--space-xl);">
+          <span class="section-subtitle">Comprehensive Navigation</span>
+          <h2 class="section-title">Complete 25-Page Interactive Directory</h2>
+          <p class="section-desc">Click any destination to demonstrate that specific screen. All links use relative paths verified for static hosting.</p>
+        </div>
+
+        <div class="demo-grid-cards">
+          
+          <!-- Flow 1: Food Discovery & Menus -->
+          <div class="demo-section-card">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-md);">
+              <span style="font-size: 1.5rem;">🍽️</span>
+              <div>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin: 0;">1. Food Discovery & Menus</h3>
+                <div style="font-size: 0.76rem; color: var(--text-muted);">Customer catalog & kitchen exploration</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <a href="../index.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Homepage (Storefront)</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Hero search, categories, featured kitchens, dishes, live cart drawer</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="restaurants/index.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Kitchens Directory</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Cuisine filters, free delivery filter, sort by rating/time</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="restaurants/details.html?id=rest-1" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Kitchen Menu Details</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Chef heritage, minimum order, ratings, direct dish ordering</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="food/search.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Dishes & Kitchens Search</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Instant debounced live search, quick cuisine tags, dietary filters</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="food/details.html?id=dish-1" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Dish Customization & Details</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Ingredient tags, dietary badges, calorie metrics, quantity selector</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Flow 2: Cart, Checkout & Live Radar Tracking -->
+          <div class="demo-section-card">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-md);">
+              <span style="font-size: 1.5rem;">🛍️</span>
+              <div>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin: 0;">2. Bag, Checkout & Tracking</h3>
+                <div style="font-size: 0.76rem; color: var(--text-muted);">E-commerce order placement & live dispatch tracking</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <a href="cart/index.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Order Bag (Cart)</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Quantity adjustment, coupon engine (<strong>FOODRUN20</strong>), subtotal & tax</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="checkout/index.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Checkout Step 1: Address</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Delivery destination, saved place selector, courier notes</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="checkout/payment.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Checkout Step 2: Payment</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Simulated card/Apple Pay, zero real payment processing notice</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="checkout/confirmation.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Order Confirmation Receipt</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Official order receipt, courier assignment, item breakdown</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="account/order-tracking.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Live Radar Order Tracker</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Animated radar, moving courier pin, advance stage simulation button</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Flow 3: Customer Account & Authentication -->
+          <div class="demo-section-card">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-md);">
+              <span style="font-size: 1.5rem;">👤</span>
+              <div>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin: 0;">3. Customer Account & Auth</h3>
+                <div style="font-size: 0.76rem; color: var(--text-muted);">Customer profile management, saved places, and wishlist</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <a href="account/profile.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">My Profile & Editing</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Edit full name, email, phone, dietary preferences, cuisine choices</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="account/orders.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Order History</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Past & active customer orders, status filter, 1-click reorder</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="account/addresses.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Saved Delivery Addresses</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Add new places, delete address, default indicator</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="account/wishlist.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Wishlist & Favorites</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Saved culinary favorites, 1-click add to bag, delete bookmark</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="account/notifications.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Notifications Center</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Order updates, courier alerts, promo notices, mark all read</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="auth/login.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Sign In (Quick-Fills)</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Quick-fill buttons for Elena Rostova and Master Administrator</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="auth/register.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Registration Interface</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Interactive simulated signup form</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="auth/forgot-password.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Password Recovery</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Simulated password recovery notification with reset timer</div>
+                </div>
+                <span style="color: var(--color-accent); font-weight: 700;">Open &rarr;</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Flow 4: Admin Control Center -->
+          <div class="demo-section-card" style="border-top: 3px solid #34D399;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-md);">
+              <span style="font-size: 1.5rem;">⚡</span>
+              <div>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: #34D399; margin: 0;">4. Admin Control Center</h3>
+                <div style="font-size: 0.76rem; color: var(--text-muted);">Complete management dashboard & catalog control</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <a href="admin/index.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Admin Dashboard (KPIs)</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Live revenue, total orders, pending orders, recent orders table</div>
+                </div>
+                <span style="color: #34D399; font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="admin/products.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Product Management</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Dishes catalog, category filter, availability toggle, delete dialog</div>
+                </div>
+                <span style="color: #34D399; font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="admin/product-form.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Add / Edit Dish Form</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Form validation, price calculation, image selection, ingredients</div>
+                </div>
+                <span style="color: #34D399; font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="admin/categories.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Category Management</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Classification manager, add/edit modal, dish count metrics</div>
+                </div>
+                <span style="color: #34D399; font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="admin/orders.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Orders Dispatch & Status</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Interactive status dropdown (Pending &rarr; Delivered), order inspector modal</div>
+                </div>
+                <span style="color: #34D399; font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="admin/restaurants.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Restaurant Management</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Partner kitchens, open/closed order availability toggle, add kitchen modal</div>
+                </div>
+                <span style="color: #34D399; font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="admin/users.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">User & Access Management</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Customer & admin accounts, role inspection, filter by role</div>
+                </div>
+                <span style="color: #34D399; font-weight: 700;">Open &rarr;</span>
+              </a>
+
+              <a href="admin/settings.html" class="demo-page-row">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Admin Settings & API Config</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Switch data mode, update API base URL, test server ping, reset state</div>
+                </div>
+                <span style="color: #34D399; font-weight: 700;">Open &rarr;</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Architecture & Static Hosting Instructions -->
+    <section class="section-spacing" style="padding-top: 0;">
+      <div class="container-narrow">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-card);">
+          <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); margin-bottom: var(--space-md);">
+            Hosting & Architecture Architecture Guide
+          </h2>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-lg); font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
+            <div>
+              <h4 style="color: var(--color-accent-highlight); font-weight: 700; margin-bottom: 6px;">Static Hosting Compatibility</h4>
+              <p style="margin: 0;">
+                All assets, JSON datasets, CSS, and ES Modules use verified relative paths. The project can be deployed instantly to static hosts (GitHub Pages, Vercel, Netlify, Cloudflare Pages, S3/CloudFront) without requiring PHP or MySQL.
+              </p>
+            </div>
+
+            <div>
+              <h4 style="color: var(--color-accent-highlight); font-weight: 700; margin-bottom: 6px;">HTTP/HTTPS Requirement</h4>
+              <p style="margin: 0;">
+                Because modern web browsers block ES Modules and Fetch API requests over the <code style="color: var(--color-accent);">file://</code> protocol, run locally via:
+                <code style="color: var(--text-primary); background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px;">npx serve frontend</code> or Python HTTP server.
+              </p>
+            </div>
+
+            <div>
+              <h4 style="color: #F87171; font-weight: 700; margin-bottom: 6px;">Security Disclaimer</h4>
+              <p style="margin: 0;">
+                In Demo Mode, the admin portal is intentionally unlocked for client demonstration. Role checks in <code style="color: var(--color-accent);">localStorage</code> do not constitute authorization. Real cryptographic JWT tokens and RBAC must be enforced by the PHP REST backend in API Mode.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent Shared Footer -->
+  <footer class="footer">
+    <div class="container-narrow">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <div class="brand">
+            <div class="brand-symbol">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <span class="brand-text">Food<span>Run</span></span>
+          </div>
+          <p class="footer-brand-desc">Curated food delivery connecting discerning diners with the city's finest independent kitchens.</p>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="restaurants/index.html">Popular Restaurants</a></li>
+            <li><a href="food/search.html">Signature Dishes</a></li>
+            <li><a href="cart/index.html">Shopping Bag</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Company</h4>
+          <ul class="footer-links">
+            <li><a href="../index.html#hero">About FoodRun</a></li>
+            <li><a href="account/profile.html">My Account</a></li>
+            <li><a href="admin/index.html">Admin Portal</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Support</h4>
+          <ul class="footer-links">
+            <li><a href="account/order-tracking.html">Live Order Tracking</a></li>
+            <li><a href="account/orders.html">Order History</a></li>
+            <li><a href="auth/login.html">Sign In / Switch Role</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 FoodRun Technologies Inc. All rights reserved.</div>
+        <div style="display: flex; gap: var(--space-md);">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { initNavbar } from '../js/components/navbar.js';
+    import { initFooter } from '../js/components/footer.js';
+    import { authService } from '../services/auth-service.js';
+    import { APP_CONFIG } from '../config/app-config.js';
+    import { showToast } from '../js/components/toast.js';
+
+    initNavbar('demo');
+    initFooter();
+
+    const heroModeBadge = document.getElementById('heroModeBadge');
+    const statusModeDesc = document.getElementById('statusModeDesc');
+    const btnToggleMode = document.getElementById('btnToggleMode');
+    const btnResetState = document.getElementById('btnResetState');
+
+    function syncStateUI() {
+      const isDemo = APP_CONFIG.isDemo();
+      if (isDemo) {
+        heroModeBadge.textContent = 'DEMO MODE ACTIVE';
+        heroModeBadge.className = 'badge badge-warning';
+        statusModeDesc.textContent = 'Frontend Demo Mode (Read-Only JSON Seed + localStorage Mutations)';
+        btnToggleMode.textContent = 'Switch to API Mode';
+      } else {
+        heroModeBadge.textContent = 'PHP API MODE ACTIVE';
+        heroModeBadge.className = 'badge badge-success';
+        statusModeDesc.textContent = `Live REST API Mode (Targeting: ${APP_CONFIG.API_BASE_URL})`;
+        btnToggleMode.textContent = 'Switch to Demo Mode';
+      }
+    }
+
+    syncStateUI();
+
+    // Persona buttons
+    document.getElementById('btnSetAdminPersona').addEventListener('click', () => {
+      authService.loginAsDemoAdmin();
+      showToast('Switched persona to Master Administrator', 'success');
+      setTimeout(() => {
+        window.location.href = 'admin/index.html';
+      }, 500);
+    });
+
+    document.getElementById('btnSetCustomerPersona').addEventListener('click', () => {
+      authService.loginAsDemoCustomer();
+      showToast('Switched persona to Elena Rostova (Customer)', 'success');
+      setTimeout(() => {
+        window.location.href = 'account/profile.html';
+      }, 500);
+    });
+
+    document.getElementById('btnClearPersona').addEventListener('click', () => {
+      authService.logout();
+      showToast('Signed out of session (Guest mode active)', 'info');
+      setTimeout(() => {
+        window.location.href = '../index.html';
+      }, 500);
+    });
+
+    // Toggle Mode
+    btnToggleMode.addEventListener('click', () => {
+      const nextMode = APP_CONFIG.isDemo() ? 'api' : 'demo';
+      APP_CONFIG.setMode(nextMode);
+      syncStateUI();
+      showToast(`Switched to ${nextMode.toUpperCase()} Mode!`, 'success');
+    });
+
+    // Reset Demo State
+    btnResetState.addEventListener('click', () => {
+      if (confirm('Reset all demo additions, order statuses, and addresses back to fresh seed data?')) {
+        APP_CONFIG.resetDemoData();
+        showToast('Demo state successfully reset to initial mock data.', 'success');
+      }
+    });
+  </script>
+</body>
+</html>

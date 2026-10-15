@@ -6,8 +6,10 @@
 
 import { authService } from '../services/auth-service.js';
 import { resolvePath } from '../utils/helpers.js';
+import { initDemoBadge } from './demo-badge.js';
 
 export function initAdminBar() {
+  initDemoBadge();
   const user = authService.getCurrentUser();
   const isAdmin = user && user.role === 'admin';
 
@@ -70,6 +72,12 @@ export function initAdminBar() {
         </a>
         <a href="${resolvePath('pages/admin/users.html')}" style="color: var(--text-primary); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 4px;">
           <span>👥</span> <span>Users</span>
+        </a>
+        <a href="${resolvePath('pages/admin/settings.html')}" style="color: var(--text-primary); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 4px;">
+          <span>⚙️</span> <span>Settings</span>
+        </a>
+        <a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight); font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 4px;">
+          <span>⚡</span> <span>Demo Hub</span>
         </a>
         <button id="adminQuickLogoutBtn" type="button" style="background: rgba(248,113,113,0.15); border: 1px solid rgba(248,113,113,0.4); color: #F87171; border-radius: var(--radius-sm); padding: 4px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.2s;">
           Log Out
