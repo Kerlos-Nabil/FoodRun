@@ -82,9 +82,6 @@ export function initAdminBar() {
         <a href="${resolvePath('pages/admin/users.html')}" style="color: var(--text-primary); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 4px;">
           <span>👥</span> <span>Users</span>
         </a>
-        <a href="${resolvePath('pages/admin/settings.html')}" style="color: var(--text-primary); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-          <span>⚙️</span> <span>Settings</span>
-        </a>
         <a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight); font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 4px;">
           <span>⚡</span> <span>Demo Hub</span>
         </a>

@@ -51,8 +51,7 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
     { key: 'categories', label: 'Categories', url: 'categories.html', icon: '🏷️' },
     { key: 'orders', label: 'Orders', url: 'orders.html', icon: '📦' },
     { key: 'restaurants', label: 'Restaurants', url: 'restaurants.html', icon: '🏪' },
-    { key: 'users', label: 'Users & Access', url: 'users.html', icon: '👥' },
-    { key: 'settings', label: 'Settings', url: 'settings.html', icon: '⚙️' }
+    { key: 'users', label: 'Users & Access', url: 'users.html', icon: '👥' }
   ];
 
   // Dynamically inject sidebar HTML if empty
@@ -78,16 +77,6 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
             <span>${item.label}</span>
           </a>
         `).join('')}
-
-        <div class="admin-nav-heading" style="margin-top: 18px;">Customer Store</div>
-        <a href="${resolvePath('index.html')}" class="admin-nav-link" target="_blank">
-          <span>🌐</span>
-          <span>Open Live Site ↗</span>
-        </a>
-        <a href="${resolvePath('pages/restaurants/index.html')}" class="admin-nav-link">
-          <span>🍽️</span>
-          <span>Browse Restaurants</span>
-        </a>
       </nav>
 
       <div style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">

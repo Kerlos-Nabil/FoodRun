@@ -64,8 +64,7 @@ FoodRun/
 │   │       ├── categories.html            # Category Manager
 │   │       ├── orders.html                # Orders Dispatch with Live Status Dropdown
 │   │       ├── restaurants.html           # Partner Kitchens & Hours Manager
-│   │       ├── users.html                 # Accounts Directory & Role Inspection
-│   │       └── settings.html              # Admin Platform Settings & API Gateway Config
+│   │       └── users.html                 # Accounts Directory & Role Inspection
 │   │
 │   ├── assets/
 │   │   └── images/                        # High-quality photography (dishes, kitchens, avatars)
@@ -184,7 +183,7 @@ const APP_CONFIG = {
 You can switch modes dynamically at any time without editing code:
 1. Click the floating **`[⚡ DEMO MODE | Mock Data ▾]`** pill in the lower-left corner of any page.
 2. Click **"Switch to API Mode"** or **"Switch to Demo Mode"**.
-3. Or navigate to **Admin Settings** (`pages/admin/settings.html`) to toggle the radio button and configure your PHP API Base URL.
+3. Or configure your PHP API Base URL in `frontend/js/config/app-config.js`.
 
 ---
 
@@ -205,7 +204,7 @@ This dedicated presentation dashboard groups all pages into 4 functional flows:
 1. **Discovery & Menus:** Home, Kitchens, Kitchen Details, Food Search, Dish Customization.
 2. **Order & Checkout:** Shopping Bag, Checkout Step 1 (Address), Checkout Step 2 (Demo Payment), Order Receipt, Live Radar Tracker.
 3. **Account & Portal:** Profile & Editing, Orders History, Saved Places, Favorites/Wishlist, Notifications, Sign In, Registration, Password Recovery.
-4. **Admin Operations:** Dashboard KPIs, Product Inventory, Add/Edit Dish, Category Manager, Live Orders Dispatch, Partner Kitchens, User Management, Admin Platform Settings.
+4. **Admin Operations:** Dashboard KPIs, Product Inventory, Add/Edit Dish, Category Manager, Live Orders Dispatch, Partner Kitchens, User Management.
 
 ---
 
@@ -231,7 +230,7 @@ This dedicated presentation dashboard groups all pages into 4 functional flows:
 When the PHP REST backend is ready:
 
 ### Step 1: Update Configuration
-Open `frontend/js/config/app-config.js` (or use the Admin Settings page at `pages/admin/settings.html`):
+Open `frontend/js/config/app-config.js`:
 ```javascript
 export const APP_CONFIG = {
   // 1. Change MODE to 'api'
