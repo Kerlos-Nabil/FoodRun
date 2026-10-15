@@ -111,7 +111,7 @@ export function initAdminLayout(activeKey = 'dashboard') {
       const href = link.getAttribute('href') || '';
       link.classList.remove('active');
       const isMatch = (activeKey === 'dashboard' && (href === 'index.html' || href.endsWith('/admin/index.html') || href.endsWith('/admin/'))) ||
-                      (activeKey !== 'dashboard' && activeKey && href.includes(activeKey));
+        (activeKey !== 'dashboard' && activeKey && href.includes(activeKey));
       if (isMatch) {
         link.classList.add('active');
       }

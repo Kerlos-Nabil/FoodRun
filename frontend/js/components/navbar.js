@@ -157,12 +157,12 @@ export function initNavbar(activeKey = 'home') {
       if (a) {
         const href = a.getAttribute('href') || '';
         const isMatch = (activeKey === 'home' && href.endsWith('index.html') && !href.includes('/pages/') && !href.includes('/admin/')) ||
-                        (activeKey === 'restaurants' && href.includes('/restaurants/')) ||
-                        (activeKey === 'search' && href.includes('/food/search.html')) ||
-                        (activeKey === 'food' && (href.includes('/food/search.html') || href.includes('/food/'))) ||
-                        (activeKey === 'cart' && href.includes('/cart/')) ||
-                        (activeKey === 'demo' && href.includes('/demo.html')) ||
-                        (activeKey === 'account' && (href.includes('/account/') || href.includes('/auth/')));
+          (activeKey === 'restaurants' && href.includes('/restaurants/')) ||
+          (activeKey === 'search' && href.includes('/food/search.html')) ||
+          (activeKey === 'food' && (href.includes('/food/search.html') || href.includes('/food/'))) ||
+          (activeKey === 'cart' && href.includes('/cart/')) ||
+          (activeKey === 'demo' && href.includes('/demo.html')) ||
+          (activeKey === 'account' && (href.includes('/account/') || href.includes('/auth/')));
         if (isMatch) {
           link.classList.add('active');
         }
@@ -225,7 +225,7 @@ export function initNavbar(activeKey = 'home') {
     };
 
     mobileToggle.addEventListener('click', openMenu);
-    
+
     const navClose = document.getElementById('mobileNavClose');
     const navOverlay = document.getElementById('mobileNavOverlay');
     if (navClose) navClose.addEventListener('click', closeMenu);
