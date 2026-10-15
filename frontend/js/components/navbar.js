@@ -39,17 +39,17 @@ export function initNavbar(activeKey = 'home') {
           <ul class="nav-links">
             <li class="nav-link ${activeKey === 'home' ? 'active' : ''}"><a href="${resolvePath('index.html')}">Home</a></li>
             <li class="nav-link ${activeKey === 'restaurants' ? 'active' : ''}"><a href="${resolvePath('pages/restaurants/index.html')}">Restaurants</a></li>
-            <li class="nav-link ${activeKey === 'search' ? 'active' : ''}"><a href="${resolvePath('pages/food/search.html')}">Search</a></li>
+            <li class="nav-link ${activeKey === 'search' || activeKey === 'food' ? 'active' : ''}"><a href="${resolvePath('pages/food/search.html')}">Search Food</a></li>
             <li class="nav-link ${activeKey === 'cart' ? 'active' : ''}"><a href="${resolvePath('pages/cart/index.html')}">Order Bag</a></li>
-            <li class="nav-link ${activeKey === 'demo' ? 'active' : ''}"><a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight); font-weight: 700;">⚡ Demo Hub</a></li>
-            <li class="nav-link nav-admin-link" style="display: ${user && user.role === 'admin' ? 'block' : 'none'};"><a href="${resolvePath('pages/admin/index.html')}" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
+            <li class="nav-link nav-demo-link ${activeKey === 'demo' ? 'active' : ''}"><a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub</a></li>
+            <li class="nav-link nav-admin-link" id="navAdminLink" style="display: ${user && user.role === 'admin' ? 'block' : 'none'};"><a href="${resolvePath('pages/admin/index.html')}" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
           </ul>
         </nav>
 
         <!-- Nav Controls -->
         <div class="nav-actions">
           <!-- Search Link -->
-          <a href="${resolvePath('pages/food/search.html')}" class="btn-icon" aria-label="Search dishes and kitchens" title="Search">
+          <a href="${resolvePath('pages/food/search.html')}" class="btn-icon" id="navSearchTrigger" aria-label="Search dishes and kitchens" title="Search">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -86,7 +86,8 @@ export function initNavbar(activeKey = 'home') {
   function syncAuthState() {
     const currentUser = authService.getCurrentUser();
     const navAuthBtn = document.getElementById('navAuthBtn');
-    const adminLinks = document.querySelectorAll('.nav-admin-link, .mobile-admin-item');
+    const mobileAuthLink = document.getElementById('mobileAuthLink');
+    const adminLinks = document.querySelectorAll('.nav-admin-link, #navAdminLink, .mobile-admin-item, #mobileAdminLink');
 
     if (currentUser) {
       if (navAuthBtn) {
@@ -98,6 +99,10 @@ export function initNavbar(activeKey = 'home') {
           </span>
         `;
       }
+      if (mobileAuthLink) {
+        mobileAuthLink.href = currentUser.role === 'admin' ? resolvePath('pages/admin/index.html') : resolvePath('pages/account/profile.html');
+        mobileAuthLink.textContent = currentUser.role === 'admin' ? '⚡ Admin Dashboard' : `👤 ${currentUser.fullName || 'My Account'}`;
+      }
       if (currentUser.role === 'admin') {
         adminLinks.forEach(el => { el.style.display = 'block'; });
       }
@@ -105,6 +110,10 @@ export function initNavbar(activeKey = 'home') {
       if (navAuthBtn) {
         navAuthBtn.href = resolvePath('pages/auth/login.html');
         navAuthBtn.textContent = 'Sign In';
+      }
+      if (mobileAuthLink) {
+        mobileAuthLink.href = resolvePath('pages/auth/login.html');
+        mobileAuthLink.textContent = 'Sign In / Account';
       }
       adminLinks.forEach(el => { el.style.display = 'none'; });
     }
@@ -118,7 +127,7 @@ export function initNavbar(activeKey = 'home') {
   if (navLinksUl && !navLinksUl.querySelector('.nav-demo-link')) {
     const demoLi = document.createElement('li');
     demoLi.className = `nav-link nav-demo-link ${activeKey === 'demo' ? 'active' : ''}`;
-    demoLi.innerHTML = `<a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight, #FF8A65); font-weight: 700;">⚡ Demo Hub</a>`;
+    demoLi.innerHTML = `<a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub</a>`;
     const adminLink = navLinksUl.querySelector('.nav-admin-link');
     if (adminLink) {
       navLinksUl.insertBefore(demoLi, adminLink);
@@ -131,7 +140,7 @@ export function initNavbar(activeKey = 'home') {
   if (mobileNavUl && !mobileNavUl.querySelector('.mobile-demo-link')) {
     const mobileLi = document.createElement('li');
     mobileLi.className = 'mobile-demo-link';
-    mobileLi.innerHTML = `<a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight, #FF8A65); font-weight: 700;">⚡ Demo Hub & Pages Directory</a>`;
+    mobileLi.innerHTML = `<a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub & Pages Directory</a>`;
     const mobileAdmin = mobileNavUl.querySelector('.mobile-admin-item') || mobileNavUl.querySelector('#mobileAdminLink');
     if (mobileAdmin) {
       mobileNavUl.insertBefore(mobileLi, mobileAdmin);
@@ -147,7 +156,7 @@ export function initNavbar(activeKey = 'home') {
       const a = link.querySelector('a');
       if (a) {
         const href = a.getAttribute('href') || '';
-        const isMatch = (activeKey === 'home' && href.endsWith('index.html') && !href.includes('/pages/')) ||
+        const isMatch = (activeKey === 'home' && href.endsWith('index.html') && !href.includes('/pages/') && !href.includes('/admin/')) ||
                         (activeKey === 'restaurants' && href.includes('/restaurants/')) ||
                         (activeKey === 'search' && href.includes('/food/search.html')) ||
                         (activeKey === 'food' && (href.includes('/food/search.html') || href.includes('/food/'))) ||

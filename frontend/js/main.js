@@ -9,6 +9,7 @@ import { restaurantService } from './services/restaurant-service.js';
 import { cartService } from './services/cart-service.js';
 import { authService } from './services/auth-service.js';
 import { APP_CONFIG } from './config/app-config.js';
+import { initNavbar } from './components/navbar.js';
 import { initDemoBadge } from './components/demo-badge.js';
 import { initAdminBar } from './components/admin-bar.js';
 import { formatCurrency } from './utils/formatters.js';
@@ -17,8 +18,8 @@ import { formatCurrency } from './utils/formatters.js';
   'use strict';
 
   function init() {
-    // Mount universal demo indicator
-    initDemoBadge();
+    // Mount universal navbar and demo indicator
+    initNavbar('home');
     // --------------------------------------------------------------------------
     // DOM References
     // --------------------------------------------------------------------------
@@ -458,7 +459,8 @@ import { formatCurrency } from './utils/formatters.js';
       }
     }
 
-    function openCart() {
+    function openCart(e) {
+      if (e && e.preventDefault) e.preventDefault();
       if (cartDrawer && cartOverlay) {
         renderCart();
         cartDrawer.classList.add('active');
@@ -676,7 +678,8 @@ import { formatCurrency } from './utils/formatters.js';
 
     // Navbar Quick Search Trigger (Smooth scroll to hero search and focus)
     if (navSearchTrigger && heroSearchInput) {
-      navSearchTrigger.addEventListener('click', () => {
+      navSearchTrigger.addEventListener('click', (e) => {
+        if (e && e.preventDefault) e.preventDefault();
         heroSearchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
         setTimeout(() => heroSearchInput.focus(), 350);
       });
