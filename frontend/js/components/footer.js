@@ -1,16 +1,22 @@
 /**
  * FoodRun — Reusable Footer Component
- * Renders consistent brand footer with dynamic relative paths.
+ * 
+ * Purpose: Renders a consistent brand footer across all pages with automatically
+ * resolved relative paths so links work regardless of folder depth.
  */
 
 import { resolvePath } from '../utils/helpers.js';
 
+/**
+ * Mounts or populates the brand footer
+ */
 export function initFooter() {
-  const container = document.querySelector('.footer');
-  if (!container) return;
+  const footerContainer = document.querySelector('.footer');
+  if (!footerContainer) return;
 
-  if (container.dataset.dynamic === 'true' || container.innerHTML.trim() === '') {
-    container.innerHTML = `
+  // Only dynamically generate HTML if footer has data-dynamic="true" or is empty
+  if (footerContainer.dataset.dynamic === 'true' || footerContainer.innerHTML.trim() === '') {
+    footerContainer.innerHTML = `
       <div class="container-narrow">
         <div class="footer-grid">
           <!-- Brand Description -->
@@ -53,7 +59,7 @@ export function initFooter() {
             </ul>
           </div>
 
-          <!-- Navigation Links: Company & Admin -->
+          <!-- Navigation Links: Platform & Admin -->
           <div>
             <h4 class="footer-col-title">Platform</h4>
             <ul class="footer-links">

@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../../css/admin.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
-<body style="background: var(--bg-main);">
+<body class="admin-body">
 
   <div class="admin-layout">
     
@@ -65,28 +65,10 @@
           <span>👥</span>
           <span>Users & Access</span>
         </a>
-        <a href="settings.html" class="admin-nav-link ">
-          <span>⚙️</span>
-          <span>Settings</span>
-        </a>
-
-        <div class="admin-nav-heading" style="margin-top: 18px;">Customer Store</div>
-        <a href="../../index.html" class="admin-nav-link" target="_blank">
-          <span>🌐</span>
-          <span>Open Live Site ↗</span>
-        </a>
-        <a href="../../pages/demo.html" class="admin-nav-link">
-          <span>⚡</span>
-          <span>Demo Hub Directory</span>
-        </a>
-        <a href="../../pages/restaurants/index.html" class="admin-nav-link">
-          <span>🍽️</span>
-          <span>Browse Restaurants</span>
-        </a>
       </nav>
 
-      <div style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
-        <img src="../../assets/images/avatar-2.jpg" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent);">
+      <div class="admin-sidebar-profile">
+        <img src="../../assets/images/avatar-2.jpg" alt="Admin" class="admin-sidebar-avatar">
         <div style="flex-grow: 1; overflow: hidden;">
           <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">Administrator</div>
           <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">admin@gmail.com</div>
@@ -112,8 +94,8 @@
           </span>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div style="background: rgba(255, 112, 67, 0.12); border: 1px solid rgba(255,112,67,0.3); border-radius: var(--radius-sm); padding: 5px 12px; font-size: 0.78rem; color: var(--color-accent-highlight); font-weight: 700;">
+        <div class="admin-topbar-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="admin-api-badge" style="background: rgba(255, 112, 67, 0.12); border: 1px solid rgba(255,112,67,0.3); border-radius: var(--radius-sm); padding: 5px 12px; font-size: 0.78rem; color: var(--color-accent-highlight); font-weight: 700;">
             ⚡ JSON / Future REST API Layer
           </div>
           <a href="../../index.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
@@ -128,21 +110,21 @@
       <!-- Orders Content -->
       <div class="admin-content">
         
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-xl); flex-wrap: wrap; gap: var(--space-md);">
+        <div class="admin-page-header">
           <div>
-            <h1 class="admin-title">Orders Dispatch Center</h1>
-            <p class="admin-subtitle">Live order feed, courier dispatch status, and fulfillment control.</p>
+            <h1 class="admin-page-title">Orders Dispatch Center</h1>
+            <p class="admin-page-subtitle">Live order feed, courier dispatch status, and fulfillment control.</p>
           </div>
-          <button type="button" id="btnRefreshOrders" class="btn-secondary" style="padding: 8px 16px; font-size: 0.88rem;">
+          <button type="button" id="btnRefreshOrders" class="btn-secondary">
             🔄 Refresh Live Feed
           </button>
         </div>
 
         <!-- Filter & Search Toolbar -->
-        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-lg); display: flex; gap: var(--space-md); flex-wrap: wrap; align-items: center; justify-content: space-between;">
-          <div style="display: flex; gap: var(--space-md); flex-grow: 1; max-width: 600px;">
-            <input type="text" id="orderSearch" class="form-input" placeholder="Search order #, customer, or kitchen..." style="flex-grow: 1; padding: 9px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
-            <select id="statusFilter" style="padding: 9px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+        <div class="admin-toolbar">
+          <div style="display: flex; gap: var(--space-md); flex-grow: 1; max-width: 600px; flex-wrap: wrap;">
+            <input type="text" id="orderSearch" class="form-input" placeholder="Search order #, customer, or kitchen..." style="flex: 1 1 200px;">
+            <select id="statusFilter" class="form-input" style="flex: 1 1 140px; min-height: 40px;">
               <option value="all">All Statuses</option>
               <option value="pending">Pending</option>
               <option value="preparing">Preparing</option>
@@ -155,7 +137,7 @@
         </div>
 
         <!-- Orders Table -->
-        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card);">
+        <div class="admin-card" style="padding: 0; overflow: hidden;">
           <div class="table-responsive">
             <table class="admin-table">
               <thead>
@@ -184,15 +166,14 @@
   </div>
 
   <!-- Order Details Modal -->
-  <dialog id="orderDetailsModal" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); color: var(--text-primary); max-width: 580px; width: 100%; box-shadow: var(--shadow-card);">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--border-subtle);">
-      <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0;" id="modalOrderTitle">Order Details</h3>
-      <button type="button" id="btnCloseOrderModal" class="btn-icon" style="font-size: 1.2rem;">✕</button>
+  <dialog id="orderDetailsModal" class="admin-modal" style="max-width: 580px;">
+    <div class="admin-modal-header">
+      <h3 class="admin-modal-title" id="modalOrderTitle">Order Details</h3>
+      <button type="button" id="btnCloseOrderModal" class="btn-icon">✕</button>
     </div>
 
     <div id="modalOrderContent">
       <!-- Dynamic detailed summary -->
-    </div>
   </dialog>
 
   <!-- Scripts -->

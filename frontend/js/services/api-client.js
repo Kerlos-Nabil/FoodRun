@@ -1,7 +1,11 @@
 /**
  * FoodRun — Centralized API Client
- * Orchestrates HTTP/Fetch requests, delegates to Mock JSON or future REST API,
- * and handles network errors and response parsing consistently.
+ * 
+ * Purpose: Handles all data requests in one central place.
+ * Architecture:
+ * 1. Demo Mode (Default): Reads static JSON files from the 'frontend/data/' directory.
+ *    If the network fetch fails, it gracefully falls back to embedded sample data.
+ * 2. API Mode (Future): Sends standard HTTP fetch requests (GET, POST, etc.) to a REST API.
  */
 
 import { apiConfig } from '../config/api-config.js';
@@ -14,9 +18,9 @@ class ApiClient {
   }
 
   /**
-   * Main request method
-   * @param {string} resource - key identifying endpoint (e.g. 'foods', 'restaurants')
-   * @param {object} options - fetch options (method, query, body, headers)
+   * Main request method used by all services
+   * @param {string} resource - Name of resource (e.g. 'foods', 'restaurants', 'orders')
+   * @param {Object} options - Request options (method, query params, body)
    */
   async request(resource, options = {}) {
     const {
@@ -26,27 +30,32 @@ class ApiClient {
       headers = {}
     } = options;
 
+    // Determine if the app is currently running in Demo Mode
     const isDemoMode = (typeof this.config.isDemo === 'function')
       ? this.config.isDemo()
       : (this.config.MODE === 'demo' || this.config.dataSource === 'mock');
 
     if (isDemoMode) {
-      return this.fetchMock(resource, { method, query, body });
+      // In demo mode, load from static JSON mock files
+      return await this.fetchMockData(resource, { method, query, body });
     } else {
-      return this.fetchRest(resource, { method, query, body, headers });
+      // In production API mode, send real HTTP requests to the backend server
+      return await this.fetchRestApi(resource, { method, query, body, headers });
     }
   }
 
   /**
-   * Mock Data Adapter: loads local static JSON files
+   * Demo Mode Adapter: Fetches local JSON files from /data/ folder
+   * @param {string} resource - Resource identifier
    */
-  async fetchMock(resource, { query = {} }) {
-    const endpoint = this.config.mockEndpoints[resource];
-    if (!endpoint) {
+  async fetchMockData(resource, { query = {} }) {
+    const endpointPath = this.config.mockEndpoints[resource];
+    if (!endpointPath) {
       throw new Error(`[ApiClient] Unknown mock resource: "${resource}"`);
     }
 
-    const resolvedUrl = resolvePath(endpoint);
+    // Convert relative path so it works from root or sub-pages
+    const resolvedUrl = resolvePath(endpointPath);
 
     try {
       const response = await fetch(resolvedUrl, {
@@ -58,43 +67,47 @@ class ApiClient {
         throw new Error(`Failed to load ${resource} (HTTP ${response.status}: ${response.statusText})`);
       }
 
-      let data = await response.json();
-      return data;
-    } catch (err) {
+      const jsonData = await response.json();
+      return jsonData;
+    } catch (error) {
+      // Graceful fallback: If fetch fails (e.g. opened directly without web server), use embedded mock data
       if (fallbackData && fallbackData[resource]) {
-        console.warn(`[ApiClient] fetch for "${resource}" failed (${err.message}). Serving embedded fallback data.`);
+        console.warn(`[ApiClient] Fetch failed for "${resource}". Using embedded fallback seed data.`);
         return JSON.parse(JSON.stringify(fallbackData[resource]));
       }
-      console.error(`[ApiClient] Mock request failed for "${resource}" at "${resolvedUrl}":`, err);
-      throw err;
+      console.error(`[ApiClient] Failed to load data for "${resource}" at "${resolvedUrl}":`, error);
+      throw error;
     }
   }
 
   /**
-   * Future REST API Adapter
+   * REST API Adapter: Sends HTTP requests to a backend server (e.g. PHP / Node / Express)
    */
-  async fetchRest(resource, { method, query = {}, body = null, headers = {} }) {
+  async fetchRestApi(resource, { method, query = {}, body = null, headers = {} }) {
     const baseUrl = (this.config.API_BASE_URL || this.config.apiBaseUrl || '').replace(/\/$/, '');
     const endpoint = this.config.restEndpoints[resource] || `/${resource}`;
-    let url = `${baseUrl}${endpoint}`;
+    let requestUrl = `${baseUrl}${endpoint}`;
 
-    // Append query params if present
-    const queryParams = new URLSearchParams(query).toString();
-    if (queryParams) {
-      url += `?${queryParams}`;
+    // Append URL query parameters if provided
+    const queryString = new URLSearchParams(query).toString();
+    if (queryString) {
+      requestUrl += `?${queryString}`;
     }
 
-    const token = (typeof localStorage !== 'undefined') ? (localStorage.getItem('foodrun_auth_token') || localStorage.getItem('token')) : null;
+    // Get stored JWT authentication token if present
+    const authToken = (typeof localStorage !== 'undefined')
+      ? (localStorage.getItem('foodrun_auth_token') || localStorage.getItem('token'))
+      : null;
 
     const requestHeaders = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+      ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {}),
       ...headers
     };
 
     const fetchOptions = {
-      method,
+      method: method,
       headers: requestHeaders
     };
 
@@ -103,18 +116,19 @@ class ApiClient {
     }
 
     try {
-      const response = await fetch(url, fetchOptions);
+      const response = await fetch(requestUrl, fetchOptions);
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        const message = errorData.message || `API request failed with status ${response.status}`;
-        throw new Error(message);
+        const errorJson = await response.json().catch(() => ({}));
+        const errorMessage = errorJson.message || `API request failed with status ${response.status}`;
+        throw new Error(errorMessage);
       }
       return await response.json();
-    } catch (err) {
-      console.error(`[ApiClient] REST request failed for "${url}":`, err);
-      throw err;
+    } catch (error) {
+      console.error(`[ApiClient] REST API request failed for "${requestUrl}":`, error);
+      throw error;
     }
   }
 }
 
+// Export a single shared instance (Singleton Pattern)
 export const apiClient = new ApiClient();

@@ -164,7 +164,6 @@ function createDemoModal() {
                 <a href="${resolvePath('pages/admin/orders.html')}" class="demo-nav-link">📦 Live Orders Dispatch</a>
                 <a href="${resolvePath('pages/admin/restaurants.html')}" class="demo-nav-link">🏪 Kitchens & Hours Manager</a>
                 <a href="${resolvePath('pages/admin/users.html')}" class="demo-nav-link">👥 Users & Access Directory</a>
-                <a href="${resolvePath('pages/admin/settings.html')}" class="demo-nav-link">⚙️ Admin Settings & API Config</a>
               </div>
 
               <!-- Security Disclaimer -->

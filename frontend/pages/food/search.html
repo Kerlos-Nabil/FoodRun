@@ -133,8 +133,8 @@
         </div>
 
         <!-- Quick Trending Search Tags -->
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: var(--space-md); align-items: center;">
-          <span style="font-size: 0.8rem; color: var(--text-muted);">Quick tags:</span>
+        <div style="display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding: 4px 0; margin-top: var(--space-md); align-items: center; -webkit-overflow-scrolling: touch;">
+          <span style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">Quick tags:</span>
           <button class="filter-pill-btn quick-tag" data-val="Wagyu">Wagyu Smash</button>
           <button class="filter-pill-btn quick-tag" data-val="Salmon">Salmon Roll</button>
           <button class="filter-pill-btn quick-tag" data-val="Pizza">Neapolitan Pizza</button>

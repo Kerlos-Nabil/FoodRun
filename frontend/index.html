@@ -27,7 +27,7 @@
 <body>
 
   <!-- ========================================================================
-       A. Navbar
+       A. Navigation Bar
        ======================================================================== -->
   <header class="navbar">
     <div class="container-narrow nav-container">
@@ -49,10 +49,8 @@
           <li class="nav-link"><a href="pages/restaurants/index.html">Restaurants</a></li>
           <li class="nav-link"><a href="pages/food/search.html">Search Food</a></li>
           <li class="nav-link"><a href="pages/cart/index.html">Order Bag</a></li>
-          <li class="nav-link nav-demo-link"><a href="pages/demo.html"
-              style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub</a></li>
-          <li class="nav-link nav-admin-link" id="navAdminLink" style="display: none;"><a href="pages/admin/index.html"
-              style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
+          <li class="nav-link nav-demo-link"><a href="pages/demo.html">⚡ Demo Hub</a></li>
+          <li class="nav-link nav-admin-link" id="navAdminLink"><a href="pages/admin/index.html">Admin Portal</a></li>
         </ul>
       </nav>
 
@@ -78,8 +76,7 @@
         </a>
 
         <!-- User / Auth Button -->
-        <a href="pages/auth/login.html" id="navAuthBtn" class="btn-secondary"
-          style="padding: 8px 16px; font-size: 0.88rem;">Sign In</a>
+        <a href="pages/auth/login.html" id="navAuthBtn" class="btn-secondary">Sign In</a>
 
         <!-- Mobile Menu Toggle -->
         <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle navigation menu">
@@ -118,11 +115,9 @@
       <li><a href="pages/restaurants/index.html">Restaurants</a></li>
       <li><a href="pages/food/search.html">Search Food</a></li>
       <li><a href="pages/cart/index.html">Order Bag</a></li>
-      <li><a href="pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub
-          & Pages Directory</a></li>
+      <li class="mobile-demo-link"><a href="pages/demo.html">⚡ Demo Hub & Pages Directory</a></li>
       <li><a href="pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
-      <li class="mobile-admin-item" id="mobileAdminLink" style="display: none;"><a href="pages/admin/index.html"
-          style="color: #34D399; font-weight: 700;">⚡ Admin Control Center</a></li>
+      <li class="mobile-admin-item" id="mobileAdminLink"><a href="pages/admin/index.html">⚡ Admin Control Center</a></li>
     </ul>
   </aside>
 
@@ -169,7 +164,7 @@
             </div>
           </div>
 
-          <!-- Hero Image with subtle ambient integration -->
+          <!-- Hero Image Composition -->
           <div class="hero-image-wrap">
             <img src="assets/images/hero-dish.jpg" alt="Artisan Gourmet Meal on dark background" class="hero-img">
             <div class="hero-float-pill">
@@ -231,12 +226,10 @@
       </div>
     </section>
 
-
     <!-- ========================================================================
-         E. Popular Dishes Section
+         D. Popular Dishes Section
          ======================================================================== -->
-    <section class="section-spacing" id="dishes"
-      style="background-color: var(--bg-secondary); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+    <section class="section-spacing section-alt" id="dishes">
       <div class="container-narrow">
 
         <div class="section-header reveal-on-scroll">
@@ -273,8 +266,7 @@
             </div>
             <div class="dish-content">
               <h3 class="dish-title">Margherita D.O.C.</h3>
-              <p class="dish-desc">San Marzano tomatoes, buffalo mozzarella, sweet basil, and extra virgin olive oil.
-              </p>
+              <p class="dish-desc">San Marzano tomatoes, buffalo mozzarella, sweet basil, and extra virgin olive oil.</p>
               <div class="dish-footer-row">
                 <span class="dish-price">$14.00</span>
                 <button class="btn-add" type="button" aria-label="Add Margherita D.O.C. to cart">+ Add</button>
@@ -384,7 +376,7 @@
     </section>
 
     <!-- ========================================================================
-         F. Promotional Section (Dark, Elegant, Minimal)
+         E. Promotional Section
          ======================================================================== -->
     <section class="section-spacing" id="promo">
       <div class="container-narrow">
@@ -397,10 +389,10 @@
             </p>
             <div class="promo-actions">
               <span class="promo-code" id="promoCodeVal">FOODRUN20</span>
-              <button type="button" class="btn-primary" id="claimOfferBtn" style="cursor: pointer;">Claim Offer</button>
+              <button type="button" class="btn-primary" id="claimOfferBtn">Claim Offer</button>
             </div>
           </div>
-          <div style="color: var(--text-muted); font-size: 0.8rem; text-align: right; position: relative; z-index: 1;">
+          <div class="promo-terms">
             *Valid on orders over $25. Limited-time introductory offer.
           </div>
         </div>
@@ -409,7 +401,7 @@
   </main>
 
   <!-- ========================================================================
-       G. Footer
+       F. Footer
        ======================================================================== -->
   <footer class="footer">
     <div class="container-narrow">
@@ -429,21 +421,6 @@
           <p class="footer-brand-desc">
             Curated food delivery connecting discerning diners with the city's finest independent kitchens.
           </p>
-          <!-- <div class="footer-social-row">
-            <a href="#" class="social-icon-btn" aria-label="FoodRun on Twitter/X">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </a>
-            <a href="#" class="social-icon-btn" aria-label="FoodRun on Instagram">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-              </svg>
-            </a>
-          </div> -->
         </div>
 
         <!-- Navigation Links: Explore -->
@@ -484,7 +461,7 @@
       <!-- Bottom Bar -->
       <div class="footer-bottom">
         <div>&copy; 2026 FoodRun. All rights reserved.</div>
-        <div style="display: flex; gap: var(--space-md);">
+        <div class="footer-legal">
           <a href="#">Privacy Policy</a>
           <a href="#">Terms of Service</a>
         </div>
@@ -494,7 +471,7 @@
   </footer>
 
   <!-- ========================================================================
-       Cart Slide Drawer (Clean Dark Offcanvas)
+       G. Cart Slide Drawer
        ======================================================================== -->
   <div class="cart-overlay" id="cartOverlay"></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Cart">
@@ -519,16 +496,11 @@
       </div>
       <div class="cart-total-line">
         <span>Delivery</span>
-        <span style="color: var(--color-success); font-size: 0.95rem;">FREE</span>
+        <span class="delivery-free">FREE</span>
       </div>
-      <div style="display: flex; gap: 10px; margin-top: 8px;">
-        <a href="pages/cart/index.html" class="btn-secondary"
-          style="flex: 1; text-align: center; padding: 12px; font-size: 0.9rem; text-decoration: none; display: flex; align-items: center; justify-content: center;">
-          View Bag
-        </a>
-        <button class="btn-primary" id="checkoutBtn" type="button" style="flex: 1; padding: 12px; font-size: 0.9rem;">
-          Checkout
-        </button>
+      <div class="cart-actions">
+        <a href="pages/cart/index.html" class="btn-secondary">View Bag</a>
+        <button class="btn-primary" id="checkoutBtn" type="button">Checkout</button>
       </div>
     </div>
   </aside>

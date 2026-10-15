@@ -1,39 +1,53 @@
 /**
  * FoodRun — Toast Notification Component
- * Shows transient toasts without UI obstruction.
+ * 
+ * Purpose: Displays brief popup notifications at the bottom of the screen
+ * (e.g., "Added to cart!", "Logged in successfully") that automatically fade away.
  */
 
+/**
+ * Show a floating toast alert message
+ * @param {string} message - Notification text to display
+ * @param {string} type - 'success', 'error', 'accent', or 'info'
+ */
 export function showToast(message, type = 'info') {
-  let toastWrap = document.getElementById('toastWrap');
+  // Find or create toast container in the DOM
+  let toastContainer = document.getElementById('toastWrap');
 
-  if (!toastWrap) {
-    toastWrap = document.createElement('div');
-    toastWrap.id = 'toastWrap';
-    toastWrap.className = 'toast-wrap';
-    toastWrap.setAttribute('aria-live', 'polite');
-    document.body.appendChild(toastWrap);
+  if (!toastContainer) {
+    toastContainer = document.createElement('div');
+    toastContainer.id = 'toastWrap';
+    toastContainer.className = 'toast-wrap';
+    toastContainer.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toastContainer);
   }
 
-  const toast = document.createElement('div');
-  toast.className = 'toast-msg';
+  // Create individual toast element
+  const toastElement = document.createElement('div');
+  toastElement.className = 'toast-msg';
 
+  // Apply accent color border based on notification type
   if (type === 'success') {
-    toast.style.borderLeftColor = 'var(--color-success)';
+    toastElement.style.borderLeftColor = 'var(--color-success, #34D399)';
   } else if (type === 'error') {
-    toast.style.borderLeftColor = '#F87171';
+    toastElement.style.borderLeftColor = 'var(--color-danger, #F87171)';
   } else if (type === 'accent') {
-    toast.style.borderLeftColor = 'var(--color-accent)';
+    toastElement.style.borderLeftColor = 'var(--color-accent, #FF7043)';
   }
 
-  toast.textContent = message;
-  toastWrap.appendChild(toast);
+  toastElement.textContent = message;
+  toastContainer.appendChild(toastElement);
 
+  // Trigger entrance slide-in animation
   requestAnimationFrame(() => {
-    toast.classList.add('show');
+    toastElement.classList.add('show');
   });
 
+  // Automatically remove toast after 2.6 seconds
   setTimeout(() => {
-    toast.classList.remove('show');
-    setTimeout(() => toast.remove(), 280);
+    toastElement.classList.remove('show');
+    setTimeout(() => {
+      toastElement.remove();
+    }, 280);
   }, 2600);
 }

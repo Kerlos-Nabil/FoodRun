@@ -124,10 +124,10 @@
           <span class="breadcrumb-current" id="breadcrumbName">Loading...</span>
         </nav>
 
-        <div id="restaurantHeroWrap" style="display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-xl); align-items: center;">
+        <div id="restaurantHeroWrap" class="hero-details-grid">
           <!-- Left details -->
           <div>
-            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap;">
               <span id="restBadge" class="status-pill status-delivered">Verified Kitchen</span>
               <span id="restRating" class="rating-badge" style="background: rgba(255, 192, 120, 0.15); padding: 3px 8px; border-radius: var(--radius-xs);">★ 4.9 (1.2k+ reviews)</span>
             </div>
@@ -135,21 +135,21 @@
             <p id="restCuisine" style="font-size: 1.05rem; color: var(--color-accent-highlight); font-weight: 600; margin-bottom: 8px;"></p>
             <p id="restDesc" class="page-banner-desc" style="margin-bottom: var(--space-lg);"></p>
             
-            <div style="display: flex; gap: var(--space-lg); flex-wrap: wrap; padding: var(--space-md); background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
-              <div>
-                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Delivery Time</div>
-                <div id="restDeliveryTime" style="font-weight: 700; color: var(--text-primary);">20–30 min</div>
+            <div class="stats-strip">
+              <div class="stats-strip-item">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Delivery Time</div>
+                <div id="restDeliveryTime" style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">20–30 min</div>
               </div>
-              <div style="border-left: 1px solid var(--border-subtle); padding-left: var(--space-md);">
-                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Delivery Fee</div>
-                <div id="restDeliveryFee" style="font-weight: 700; color: var(--color-success);">$1.99</div>
+              <div class="stats-strip-item">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Delivery Fee</div>
+                <div id="restDeliveryFee" style="font-weight: 700; color: var(--color-success); font-size: 0.95rem;">$1.99</div>
               </div>
-              <div style="border-left: 1px solid var(--border-subtle); padding-left: var(--space-md);">
-                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Min. Order</div>
-                <div id="restMinOrder" style="font-weight: 700; color: var(--text-primary);">$15.00</div>
+              <div class="stats-strip-item">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Min. Order</div>
+                <div id="restMinOrder" style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">$15.00</div>
               </div>
-              <div style="border-left: 1px solid var(--border-subtle); padding-left: var(--space-md);">
-                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Location</div>
+              <div class="stats-strip-item">
+                <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Location</div>
                 <div id="restAddress" style="font-weight: 600; color: var(--text-secondary); font-size: 0.85rem;">SoHo, NY</div>
               </div>
             </div>
