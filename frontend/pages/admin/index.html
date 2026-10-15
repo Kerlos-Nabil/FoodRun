@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="app-root-depth" content="../../">
+  <title>Admin Dashboard — FoodRun Control Center</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF7043'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5v-7l6 3.5-6 3.5z'/></svg>">
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/admin.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body style="background: var(--bg-main);">
+
+  <div class="admin-layout">
+    
+        <!-- Unified Admin Sidebar (Permanent Guaranteed Visible) -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <a href="../../index.html" class="brand" style="text-decoration: none;">
+          <div class="brand-symbol">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <span class="brand-text">Food<span>Run</span></span>
+        </a>
+        <span class="admin-badge-tag">ADMIN</span>
+      </div>
+
+      <nav class="admin-nav" aria-label="Admin Navigation">
+        <div class="admin-nav-heading">Platform Management</div>
+        <a href="index.html" class="admin-nav-link active">
+          <span>📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="products.html" class="admin-nav-link ">
+          <span>🍲</span>
+          <span>Products</span>
+        </a>
+        <a href="categories.html" class="admin-nav-link ">
+          <span>🏷️</span>
+          <span>Categories</span>
+        </a>
+        <a href="orders.html" class="admin-nav-link ">
+          <span>📦</span>
+          <span>Orders</span>
+        </a>
+        <a href="restaurants.html" class="admin-nav-link ">
+          <span>🏪</span>
+          <span>Restaurants</span>
+        </a>
+        <a href="users.html" class="admin-nav-link ">
+          <span>👥</span>
+          <span>Users & Access</span>
+        </a>
+        <a href="settings.html" class="admin-nav-link ">
+          <span>⚙️</span>
+          <span>Settings</span>
+        </a>
+
+        <div class="admin-nav-heading" style="margin-top: 18px;">Customer Store</div>
+        <a href="../../index.html" class="admin-nav-link" target="_blank">
+          <span>🌐</span>
+          <span>Open Live Site ↗</span>
+        </a>
+        <a href="../../pages/demo.html" class="admin-nav-link">
+          <span>⚡</span>
+          <span>Demo Hub Directory</span>
+        </a>
+        <a href="../../pages/restaurants/index.html" class="admin-nav-link">
+          <span>🍽️</span>
+          <span>Browse Restaurants</span>
+        </a>
+      </nav>
+
+      <div style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
+        <img src="../../assets/images/avatar-2.jpg" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent);">
+        <div style="flex-grow: 1; overflow: hidden;">
+          <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">Administrator</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">admin@gmail.com</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="admin-main">
+      
+            <!-- Unified Admin Topbar (Permanent Guaranteed Visible) -->
+      <header class="admin-topbar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button type="button" id="adminSidebarToggle" class="btn-icon" aria-label="Toggle Sidebar" style="display: inline-flex;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <span style="font-size: 0.86rem; color: var(--text-muted);" class="admin-topbar-breadcrumb">
+            FoodRun Admin &rsaquo; <strong style="color: var(--text-primary); text-transform: capitalize;">Dashboard</strong>
+          </span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="background: rgba(255, 112, 67, 0.12); border: 1px solid rgba(255,112,67,0.3); border-radius: var(--radius-sm); padding: 5px 12px; font-size: 0.78rem; color: var(--color-accent-highlight); font-weight: 700;">
+            ⚡ JSON / Future REST API Layer
+          </div>
+          <a href="../../index.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
+            Customer View ↗
+          </a>
+          <a href="../auth/login.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
+            Switch Account
+          </a>
+        </div>
+      </header>
+
+      <!-- Dashboard Content -->
+      <div class="admin-content">
+        
+        <!-- Header & Date -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-xl); flex-wrap: wrap; gap: var(--space-md);">
+          <div>
+            <h1 class="admin-title">Operational Dashboard</h1>
+            <p class="admin-subtitle">Real-time overview of platform orders, kitchen performance, and revenue.</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <a href="products.html" class="btn-primary" style="padding: 8px 16px; font-size: 0.88rem;">+ New Dish</a>
+            <a href="orders.html" class="btn-secondary" style="padding: 8px 16px; font-size: 0.88rem;">Manage Orders</a>
+          </div>
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="admin-stats-grid" style="margin-bottom: var(--space-2xl);">
+          
+          <div class="admin-stat-card">
+            <div class="admin-stat-header">
+              <span class="admin-stat-label">Total Revenue</span>
+              <span class="admin-stat-icon">💰</span>
+            </div>
+            <div class="admin-stat-value" id="kpiRevenue">$0.00</div>
+            <div class="admin-stat-trend trend-up">↑ +14.2% vs last week</div>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="admin-stat-header">
+              <span class="admin-stat-label">Total Platform Orders</span>
+              <span class="admin-stat-icon">📦</span>
+            </div>
+            <div class="admin-stat-value" id="kpiOrders">0</div>
+            <div class="admin-stat-trend trend-up">↑ +8.4% this month</div>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="admin-stat-header">
+              <span class="admin-stat-label">Pending Kitchen Orders</span>
+              <span class="admin-stat-icon">🍳</span>
+            </div>
+            <div class="admin-stat-value" id="kpiPending" style="color: var(--color-warning);">0</div>
+            <div class="admin-stat-trend" style="color: var(--text-muted);">Active in thermal dispatch</div>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="admin-stat-header">
+              <span class="admin-stat-label">Partner Kitchens</span>
+              <span class="admin-stat-icon">🏪</span>
+            </div>
+            <div class="admin-stat-value" id="kpiRestaurants">6</div>
+            <div class="admin-stat-trend" style="color: var(--color-success);">100% Operational</div>
+          </div>
+
+        </div>
+
+        <!-- Two Column Section: Recent Orders & Popular Dishes -->
+        <div style="display: grid; grid-template-columns: 1.8fr 1.2fr; gap: var(--space-xl); align-items: start;">
+          
+          <!-- Recent Orders Table -->
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-card);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md);">
+              <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary);">Recent Orders</h2>
+              <a href="orders.html" style="font-size: 0.82rem; color: var(--color-accent); text-decoration: none; font-weight: 600;">View All &rarr;</a>
+            </div>
+
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Restaurant</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentOrdersBody">
+                  <tr>
+                    <td colspan="5" style="text-align: center; padding: 24px;">Loading recent orders...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Popular Dishes Box -->
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-card);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md);">
+              <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary);">Top Dishes</h2>
+              <a href="products.html" style="font-size: 0.82rem; color: var(--color-accent); text-decoration: none; font-weight: 600;">Inventory &rarr;</a>
+            </div>
+
+            <div id="topDishesList" style="display: flex; flex-direction: column; gap: 12px;">
+              <!-- Dynamic dishes -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { initAdminLayout } from '../../js/components/admin-layout.js';
+    import { orderService } from '../../js/services/order-service.js';
+    import { foodService } from '../../js/services/food-service.js';
+    import { restaurantService } from '../../js/services/restaurant-service.js';
+    import { formatCurrency, formatOrderStatus } from '../../js/utils/formatters.js';
+
+    initAdminLayout('dashboard');
+
+    async function loadDashboard() {
+      try {
+        const stats = await orderService.getDashboardStats();
+        const orders = await orderService.getAll();
+        const foods = await foodService.getAll();
+        const restaurants = await restaurantService.getAll();
+
+        // Calculate metrics
+        const totalRevenue = orders.reduce((acc, o) => acc + (o.total || 0), stats.totalRevenue || 0);
+        const pendingCount = orders.filter(o => ['pending', 'preparing', 'confirmed'].includes(o.status)).length;
+
+        document.getElementById('kpiRevenue').textContent = formatCurrency(totalRevenue);
+        document.getElementById('kpiOrders').textContent = orders.length;
+        document.getElementById('kpiPending').textContent = pendingCount;
+        document.getElementById('kpiRestaurants').textContent = restaurants.length;
+
+        // Render Recent Orders Table
+        const recent = orders.slice(0, 5);
+        const tbody = document.getElementById('recentOrdersBody');
+        
+        tbody.innerHTML = recent.map(o => {
+          const status = formatOrderStatus(o.status || 'pending');
+          return `
+            <tr>
+              <td>
+                <span style="font-family: monospace; font-weight: 700; color: var(--color-accent);">
+                  ${o.orderNumber || o.id}
+                </span>
+              </td>
+              <td>${o.shippingAddress?.recipientName || 'Elena Rostova'}</td>
+              <td style="color: var(--text-secondary);">${o.restaurantName || 'Curated Kitchen'}</td>
+              <td style="font-weight: 700; color: var(--text-primary);">${formatCurrency(o.total || 0)}</td>
+              <td><span class="${status.cssClass}">${status.label}</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        // Top dishes
+        const topFoods = foods.filter(f => f.isPopular).slice(0, 5);
+        const topContainer = document.getElementById('topDishesList');
+        
+        topContainer.innerHTML = topFoods.map(f => `
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <img src="../../${f.image}" alt="${f.name}" style="width: 38px; height: 38px; border-radius: 6px; object-fit: cover;">
+              <div>
+                <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);">${f.name}</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted);">${formatCurrency(f.price)} • ⭐ ${f.rating}</div>
+              </div>
+            </div>
+            <span class="badge badge-success" style="font-size: 0.72rem;">Available</span>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        console.error('Failed to load dashboard:', err);
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

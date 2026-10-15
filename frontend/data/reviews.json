@@ -1,0 +1,50 @@
+[
+  {
+    "id": "rev-1",
+    "userId": "user-1",
+    "userName": "Elena Rostova",
+    "userAvatar": "assets/images/avatar-1.jpg",
+    "restaurantId": "rest-1",
+    "foodId": "dish-1",
+    "foodName": "Wagyu Truffle Smash",
+    "rating": 5,
+    "comment": "The Wagyu Truffle Smash arrived as if it was plated 60 seconds ago in the kitchen. The bun wasn't soggy and the black truffle aroma was unbelievable. Truly restaurant grade.",
+    "createdAt": "2026-03-29T20:15:00Z"
+  },
+  {
+    "id": "rev-2",
+    "userId": "user-2",
+    "userName": "Marcus Chen",
+    "userAvatar": "assets/images/avatar-2.jpg",
+    "restaurantId": "rest-2",
+    "foodId": "dish-3",
+    "foodName": "Dragon Flame Salmon Roll",
+    "rating": 5,
+    "comment": "Finally a delivery platform that doesn't batch 4 orders together. Arrived in 21 minutes flat with fresh sashimi at ideal chilled temperature.",
+    "createdAt": "2026-03-22T13:40:00Z"
+  },
+  {
+    "id": "rev-3",
+    "userId": "user-3",
+    "userName": "Sarah Jenkins",
+    "userAvatar": "assets/images/avatar-3.jpg",
+    "restaurantId": "rest-3",
+    "foodId": "dish-2",
+    "foodName": "Margherita D.O.C.",
+    "rating": 5,
+    "comment": "Nonna's Hearth Margherita crust still had blistered crunch. FoodRun's thermal packaging genuinely works. Unmatched standard.",
+    "createdAt": "2026-03-18T19:55:00Z"
+  },
+  {
+    "id": "rev-4",
+    "userId": "user-1",
+    "userName": "Elena Rostova",
+    "userAvatar": "assets/images/avatar-1.jpg",
+    "restaurantId": "rest-4",
+    "foodId": "dish-6",
+    "foodName": "Pistachio Croissant",
+    "rating": 5,
+    "comment": "The honeycomb lamination on this croissant is perfection. Paired with their cold foam coffee, it's my weekend staple.",
+    "createdAt": "2026-03-12T10:10:00Z"
+  }
+]

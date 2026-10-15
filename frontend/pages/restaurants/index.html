@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="app-root-depth" content="../../">
+  <title>Explore Restaurants — FoodRun</title>
+  <meta name="description" content="Discover curated spots and artisan kitchens across the city on FoodRun.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF7043'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5v-7l6 3.5-6 3.5z'/></svg>">
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+
+    <!-- Persistent Shared Navbar (Guaranteed Visible on All Pages) -->
+    <header class="navbar">
+    <div class="container-narrow nav-container">
+      <!-- Brand Logo -->
+      <a href="../../index.html" class="brand" aria-label="FoodRun Home">
+        <div class="brand-symbol">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span class="brand-text">Food<span>Run</span></span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li class="nav-link "><a href="../../index.html">Home</a></li>
+          <li class="nav-link active"><a href="../../pages/restaurants/index.html">Restaurants</a></li>
+          <li class="nav-link "><a href="../../pages/food/search.html">Search Food</a></li>
+          <li class="nav-link "><a href="../../pages/cart/index.html">Order Bag</a></li>
+          <li class="nav-link nav-demo-link "><a href="../../pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub</a></li>
+          <li class="nav-link nav-admin-link" id="navAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
+        </ul>
+      </nav>
+
+      <!-- Nav Controls -->
+      <div class="nav-actions">
+        <!-- Search Trigger / Button -->
+        <a href="../../pages/food/search.html" class="btn-icon" id="navSearchTrigger" aria-label="Search dishes and kitchens" title="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </a>
+
+        <!-- Cart Button -->
+        <a href="../../pages/cart/index.html" class="cart-btn" id="cartBtn" aria-label="Shopping Cart" title="View Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </a>
+
+        <!-- User / Auth Button -->
+        <a href="../../pages/auth/login.html" id="navAuthBtn" class="btn-secondary" style="padding: 8px 16px; font-size: 0.88rem;">Sign In</a>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
+  <aside class="mobile-nav" id="mobileNav" aria-label="Mobile Menu">
+    <div class="mobile-nav-header">
+      <div class="brand">
+        <div class="brand-symbol">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span class="brand-text">Food<span>Run</span></span>
+      </div>
+      <button class="mobile-nav-close" id="mobileNavClose" aria-label="Close menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <ul class="mobile-nav-links">
+      <li><a href="../../index.html">Home</a></li>
+      <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
+      <li><a href="../../pages/food/search.html">Search Food</a></li>
+      <li><a href="../../pages/cart/index.html">Order Bag</a></li>
+      <li><a href="../../pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub & Pages Directory</a></li>
+      <li><a href="../../pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
+      <li class="mobile-admin-item" id="mobileAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">⚡ Admin Control Center</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <!-- Page Header Banner -->
+    <section class="page-banner">
+      <div class="container-narrow">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-current">Restaurants</span>
+        </nav>
+        <h1 class="page-banner-title">Curated Restaurants</h1>
+        <p class="page-banner-desc">
+          Distinctive kitchens known for culinary consistency, prime ingredients, and guaranteed direct thermal delivery.
+        </p>
+      </div>
+    </section>
+
+    <!-- Filter & Controls Section -->
+    <section class="section-spacing" style="padding-top: var(--space-xl);">
+      <div class="container-narrow">
+        
+        <!-- Controls Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-xl);">
+          <!-- Cuisine Pills -->
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="cuisineFilters">
+            <button class="filter-pill-btn active" data-cuisine="all">All Cuisines</button>
+            <button class="filter-pill-btn" data-cuisine="burgers">Burgers</button>
+            <button class="filter-pill-btn" data-cuisine="japanese">Japanese</button>
+            <button class="filter-pill-btn" data-cuisine="pizza">Neapolitan</button>
+            <button class="filter-pill-btn" data-cuisine="french">French</button>
+            <button class="filter-pill-btn" data-cuisine="poke">Poke Bowls</button>
+            <button class="filter-pill-btn" data-cuisine="chicken">Hot Chicken</button>
+          </div>
+
+          <!-- Sort and Free Delivery Toggle -->
+          <div style="display: flex; align-items: center; gap: var(--space-md);">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text-secondary); cursor: pointer; user-select: none;">
+              <input type="checkbox" id="freeDeliveryToggle" style="accent-color: var(--color-accent); width: 16px; height: 16px;">
+              <span>Free Delivery Only</span>
+            </label>
+
+            <select id="sortSelect" class="form-select" style="width: auto; padding: 8px 12px; font-size: 0.86rem;" aria-label="Sort restaurants">
+              <option value="rating">Top Rated (4.8+)</option>
+              <option value="fastest">Fastest Delivery</option>
+              <option value="fee">Lowest Delivery Fee</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Restaurants List Container -->
+        <div id="restaurantsLoading" class="loading-spinner-wrap">
+          <div class="spinner"></div>
+          <div class="loading-text">Loading verified kitchens...</div>
+        </div>
+
+        <div id="restaurantsGrid" class="restaurants-grid" style="display: none;"></div>
+
+        <div id="restaurantsEmpty" class="empty-state" style="display: none;">
+          <div class="empty-state-icon">🍽️</div>
+          <h3 class="empty-state-title">No matching restaurants found</h3>
+          <p class="empty-state-desc">Try clearing your filters or exploring our other signature cuisines.</p>
+          <button class="btn-secondary" id="resetFiltersBtn">Reset Filters</button>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+    <!-- Persistent Shared Footer -->
+  <footer class="footer">
+    <div class="container-narrow">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <div class="brand">
+            <div class="brand-symbol">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <span class="brand-text">Food<span>Run</span></span>
+          </div>
+          <p class="footer-brand-desc">Curated food delivery connecting discerning diners with the city's finest independent kitchens.</p>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="../../pages/restaurants/index.html">Popular Restaurants</a></li>
+            <li><a href="../../pages/food/search.html">Signature Dishes</a></li>
+            <li><a href="../../pages/cart/index.html">Shopping Bag</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Company</h4>
+          <ul class="footer-links">
+            <li><a href="../../index.html#hero">About FoodRun</a></li>
+            <li><a href="../../pages/account/profile.html">My Account</a></li>
+            <li><a href="../../pages/admin/index.html">Admin Portal</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Support</h4>
+          <ul class="footer-links">
+            <li><a href="../../pages/account/order-tracking.html">Live Order Tracking</a></li>
+            <li><a href="../../pages/account/orders.html">Order History</a></li>
+            <li><a href="../../pages/auth/login.html">Sign In / Switch Role</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 FoodRun Technologies Inc. All rights reserved.</div>
+        <div style="display: flex; gap: var(--space-md);">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { initNavbar } from '../../js/components/navbar.js';
+    import { initFooter } from '../../js/components/footer.js';
+    import { restaurantService } from '../../js/services/restaurant-service.js';
+    import { resolvePath } from '../../js/utils/helpers.js';
+
+    initNavbar('restaurants');
+    initFooter();
+
+    const grid = document.getElementById('restaurantsGrid');
+    const loading = document.getElementById('restaurantsLoading');
+    const emptyState = document.getElementById('restaurantsEmpty');
+    const cuisineBtns = document.querySelectorAll('#cuisineFilters button');
+    const freeToggle = document.getElementById('freeDeliveryToggle');
+    const sortSelect = document.getElementById('sortSelect');
+    const resetBtn = document.getElementById('resetFiltersBtn');
+
+    let currentFilters = {
+      cuisine: 'all',
+      freeDelivery: false,
+      sortBy: 'rating'
+    };
+
+    async function loadRestaurants() {
+      loading.style.display = 'flex';
+      grid.style.display = 'none';
+      emptyState.style.display = 'none';
+
+      try {
+        const restaurants = await restaurantService.getAll(currentFilters);
+        loading.style.display = 'none';
+
+        if (!restaurants || restaurants.length === 0) {
+          emptyState.style.display = 'block';
+          return;
+        }
+
+        grid.innerHTML = restaurants.map(r => `
+          <article class="restaurant-card">
+            <div class="restaurant-thumb-wrap">
+              <img src="${resolvePath(r.image)}" alt="${r.name}" class="restaurant-thumb" loading="lazy">
+              ${r.badge ? `<span class="restaurant-badge-tag accent" style="position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 700; background-color: var(--color-accent); color: #FFF;">${r.badge}</span>` : ''}
+            </div>
+            <div class="restaurant-body">
+              <div class="restaurant-header-row">
+                <h3 class="restaurant-name">
+                  <a href="details.html?id=${r.id}">${r.name}</a>
+                </h3>
+                <span class="rating-badge">★ ${r.rating}</span>
+              </div>
+              <div class="restaurant-cuisine">${r.cuisine}</div>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: var(--space-md); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                ${r.description}
+              </p>
+              <div class="restaurant-meta">
+                <span>⏱️ ${r.deliveryTime}–${r.deliveryTime + 10} min</span>
+                <span class="fee-tag ${r.deliveryFee === 0 ? 'free' : ''}">
+                  ${r.deliveryFee === 0 ? 'Free Delivery' : `$${r.deliveryFee.toFixed(2)} Delivery`}
+                </span>
+              </div>
+              <div style="margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--border-subtle);">
+                <a href="details.html?id=${r.id}" class="btn-secondary" style="width: 100%; text-align: center; justify-content: center; font-size: 0.86rem; padding: 8px;">
+                  View Menu
+                </a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        grid.style.display = 'grid';
+      } catch (err) {
+        loading.style.display = 'none';
+        emptyState.style.display = 'block';
+        emptyState.querySelector('.empty-state-title').textContent = 'Unable to load restaurants';
+        emptyState.querySelector('.empty-state-desc').textContent = 'Please check your connection or local dev server.';
+      }
+    }
+
+    // Attach filter listeners
+    cuisineBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        cuisineBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilters.cuisine = btn.getAttribute('data-cuisine');
+        loadRestaurants();
+      });
+    });
+
+    freeToggle.addEventListener('change', () => {
+      currentFilters.freeDelivery = freeToggle.checked;
+      loadRestaurants();
+    });
+
+    sortSelect.addEventListener('change', () => {
+      currentFilters.sortBy = sortSelect.value;
+      loadRestaurants();
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        cuisineBtns.forEach(b => b.classList.remove('active'));
+        cuisineBtns[0].classList.add('active');
+        freeToggle.checked = false;
+        sortSelect.value = 'rating';
+        currentFilters = { cuisine: 'all', freeDelivery: false, sortBy: 'rating' };
+        loadRestaurants();
+      });
+    }
+
+    loadRestaurants();
+  </script>
+</body>
+</html>

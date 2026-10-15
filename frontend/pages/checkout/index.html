@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="app-root-depth" content="../../">
+  <title>Checkout — Delivery Details | FoodRun</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF7043'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5v-7l6 3.5-6 3.5z'/></svg>">
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+
+    <!-- Persistent Shared Navbar (Guaranteed Visible on All Pages) -->
+    <header class="navbar">
+    <div class="container-narrow nav-container">
+      <!-- Brand Logo -->
+      <a href="../../index.html" class="brand" aria-label="FoodRun Home">
+        <div class="brand-symbol">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span class="brand-text">Food<span>Run</span></span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li class="nav-link "><a href="../../index.html">Home</a></li>
+          <li class="nav-link "><a href="../../pages/restaurants/index.html">Restaurants</a></li>
+          <li class="nav-link "><a href="../../pages/food/search.html">Search Food</a></li>
+          <li class="nav-link active"><a href="../../pages/cart/index.html">Order Bag</a></li>
+          <li class="nav-link nav-demo-link "><a href="../../pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub</a></li>
+          <li class="nav-link nav-admin-link" id="navAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
+        </ul>
+      </nav>
+
+      <!-- Nav Controls -->
+      <div class="nav-actions">
+        <!-- Search Trigger / Button -->
+        <a href="../../pages/food/search.html" class="btn-icon" id="navSearchTrigger" aria-label="Search dishes and kitchens" title="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </a>
+
+        <!-- Cart Button -->
+        <a href="../../pages/cart/index.html" class="cart-btn" id="cartBtn" aria-label="Shopping Cart" title="View Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </a>
+
+        <!-- User / Auth Button -->
+        <a href="../../pages/auth/login.html" id="navAuthBtn" class="btn-secondary" style="padding: 8px 16px; font-size: 0.88rem;">Sign In</a>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
+  <aside class="mobile-nav" id="mobileNav" aria-label="Mobile Menu">
+    <div class="mobile-nav-header">
+      <div class="brand">
+        <div class="brand-symbol">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span class="brand-text">Food<span>Run</span></span>
+      </div>
+      <button class="mobile-nav-close" id="mobileNavClose" aria-label="Close menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <ul class="mobile-nav-links">
+      <li><a href="../../index.html">Home</a></li>
+      <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
+      <li><a href="../../pages/food/search.html">Search Food</a></li>
+      <li><a href="../../pages/cart/index.html">Order Bag</a></li>
+      <li><a href="../../pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub & Pages Directory</a></li>
+      <li><a href="../../pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
+      <li class="mobile-admin-item" id="mobileAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">⚡ Admin Control Center</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <section class="page-banner" style="padding-top: var(--space-xl); padding-bottom: var(--space-xl);">
+      <div class="container-narrow">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a>
+          <span class="breadcrumb-separator">/</span>
+          <a href="../cart/index.html">Cart</a>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-current">Checkout (Step 1 of 2)</span>
+        </nav>
+        <h1 class="page-banner-title">Delivery & Contact Details</h1>
+      </div>
+    </section>
+
+    <section class="section-spacing">
+      <div class="container-narrow">
+        
+        <form id="checkoutForm" style="display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--space-2xl); align-items: start;">
+          
+          <!-- Delivery Info Form -->
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl);">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-lg);">
+              1. Delivery Address
+            </h3>
+
+            <!-- Saved address quick picker -->
+            <div style="margin-bottom: var(--space-lg);" id="savedAddressBlock">
+              <label class="form-label">Select Saved Address</label>
+              <select id="savedAddressSelect" class="form-select">
+                <option value="addr-1">Home (SoHo) — 244 Madison Ave, Suite 8B</option>
+                <option value="addr-2">Design Studio — 88 Greenwich St, Floor 4</option>
+                <option value="custom">+ Enter New Address</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Recipient Name <span class="required">*</span></label>
+                <input type="text" id="recipientName" class="form-input" required value="Elena Rostova">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Contact Phone <span class="required">*</span></label>
+                <input type="tel" id="contactPhone" class="form-input" required value="+1 (212) 555-0199">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Street Address & Unit <span class="required">*</span></label>
+              <input type="text" id="streetAddress" class="form-input" required value="244 Madison Ave, Suite 8B">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">City / Borough <span class="required">*</span></label>
+                <input type="text" id="city" class="form-input" required value="New York, NY">
+              </div>
+              <div class="form-group">
+                <label class="form-label">ZIP Code <span class="required">*</span></label>
+                <input type="text" id="zipCode" class="form-input" required value="10016">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Drop-off Instructions (Optional)</label>
+              <textarea id="deliveryNotes" class="form-textarea" placeholder="E.g. Ring #0812, leave at front desk, call upon arrival..."></textarea>
+            </div>
+
+            <div style="margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end;">
+              <button type="submit" class="btn-primary" style="padding: 12px 28px; font-size: 1rem;">
+                Proceed to Payment →
+              </button>
+            </div>
+          </div>
+
+          <!-- Order Summary Sidebar -->
+          <div style="background: var(--bg-card); background-image: var(--grad-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); box-shadow: var(--shadow-card);">
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: var(--space-md); color: var(--text-primary);">
+              Your Order Items
+            </h3>
+            
+            <div id="checkoutItemsList" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--space-lg); max-height: 260px; overflow-y: auto;">
+              <!-- items -->
+            </div>
+
+            <div style="border-top: 1px solid var(--border-subtle); padding-top: var(--space-md); display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-secondary);">
+                <span>Subtotal</span>
+                <span id="chSubtotal">$0.00</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-secondary);">
+                <span>Delivery</span>
+                <span id="chDelivery" style="color: var(--color-success);">FREE</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-secondary);">
+                <span>Estimated Tax</span>
+                <span id="chTax">$0.00</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 800; color: var(--color-accent); border-top: 1px dashed var(--border-subtle); padding-top: 8px; margin-top: 4px;">
+                <span>Total</span>
+                <span id="chTotal">$0.00</span>
+              </div>
+            </div>
+          </div>
+
+        </form>
+
+      </div>
+    </section>
+  </main>
+
+    <!-- Persistent Shared Footer -->
+  <footer class="footer">
+    <div class="container-narrow">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <div class="brand">
+            <div class="brand-symbol">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <span class="brand-text">Food<span>Run</span></span>
+          </div>
+          <p class="footer-brand-desc">Curated food delivery connecting discerning diners with the city's finest independent kitchens.</p>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="../../pages/restaurants/index.html">Popular Restaurants</a></li>
+            <li><a href="../../pages/food/search.html">Signature Dishes</a></li>
+            <li><a href="../../pages/cart/index.html">Shopping Bag</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Company</h4>
+          <ul class="footer-links">
+            <li><a href="../../index.html#hero">About FoodRun</a></li>
+            <li><a href="../../pages/account/profile.html">My Account</a></li>
+            <li><a href="../../pages/admin/index.html">Admin Portal</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Support</h4>
+          <ul class="footer-links">
+            <li><a href="../../pages/account/order-tracking.html">Live Order Tracking</a></li>
+            <li><a href="../../pages/account/orders.html">Order History</a></li>
+            <li><a href="../../pages/auth/login.html">Sign In / Switch Role</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 FoodRun Technologies Inc. All rights reserved.</div>
+        <div style="display: flex; gap: var(--space-md);">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { initNavbar } from '../../js/components/navbar.js';
+    import { initFooter } from '../../js/components/footer.js';
+    import { cartService } from '../../js/services/cart-service.js';
+    import { authService } from '../../js/services/auth-service.js';
+    import { userService } from '../../js/services/user-service.js';
+    import { storage } from '../../js/utils/storage.js';
+    import { formatCurrency } from '../../js/utils/formatters.js';
+
+    initNavbar('cart');
+    initFooter();
+
+    let items = cartService.getItems();
+    if (!items || items.length === 0) {
+      // In demo mode, automatically provide demo item so page is directly demonstratable
+      cartService.addItem({
+        id: 'dish-1',
+        name: 'Truffle Wagyu Burger',
+        price: 24.50,
+        image: 'assets/images/dish-1.jpg',
+        restaurantId: 'rest-1',
+        restaurantName: 'The Truffle Room'
+      }, 1);
+      items = cartService.getItems();
+    }
+
+    const totals = cartService.getTotals();
+    const checkoutItemsList = document.getElementById('checkoutItemsList');
+    const chSubtotal = document.getElementById('chSubtotal');
+    const chDelivery = document.getElementById('chDelivery');
+    const chTax = document.getElementById('chTax');
+    const chTotal = document.getElementById('chTotal');
+    const form = document.getElementById('checkoutForm');
+
+    checkoutItemsList.innerHTML = items.map(item => `
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
+        <span style="color: var(--text-primary); font-weight: 500;">${item.quantity}x ${item.name}</span>
+        <span style="color: var(--text-secondary); font-weight: 600;">${formatCurrency(item.price * item.quantity)}</span>
+      </div>
+    `).join('');
+
+    chSubtotal.textContent = formatCurrency(totals.subtotal);
+    chDelivery.textContent = totals.deliveryFee === 0 ? 'FREE' : formatCurrency(totals.deliveryFee);
+    chTax.textContent = formatCurrency(totals.tax);
+    chTotal.textContent = formatCurrency(totals.total);
+
+    // Address selector
+    const savedAddressSelect = document.getElementById('savedAddressSelect');
+    const recipientName = document.getElementById('recipientName');
+    const contactPhone = document.getElementById('contactPhone');
+    const streetAddress = document.getElementById('streetAddress');
+
+    const currentUser = authService.getCurrentUser();
+    if (currentUser) {
+      recipientName.value = currentUser.fullName || '';
+      contactPhone.value = currentUser.phone || '';
+
+      // Load user saved addresses
+      userService.getAddresses(currentUser.id).then(addresses => {
+        if (addresses && addresses.length > 0) {
+          savedAddressSelect.innerHTML = `
+            <option value="">Select a saved location...</option>
+            ${addresses.map((a, idx) => `
+              <option value="${a.id}" ${idx === 0 ? 'selected' : ''}>${a.label || 'Saved Place'} — ${a.street}</option>
+            `).join('')}
+            <option value="new">+ Deliver to a new address</option>
+          `;
+
+          const defaultAddr = addresses[0];
+          if (defaultAddr) {
+            recipientName.value = defaultAddr.recipientName || currentUser.fullName;
+            contactPhone.value = defaultAddr.phone || currentUser.phone || '';
+            streetAddress.value = `${defaultAddr.street}${defaultAddr.apartment ? ', ' + defaultAddr.apartment : ''}`;
+            if (defaultAddr.city) document.getElementById('city').value = defaultAddr.city;
+          }
+
+          savedAddressSelect.addEventListener('change', () => {
+            const selected = addresses.find(a => a.id === savedAddressSelect.value);
+            if (selected) {
+              recipientName.value = selected.recipientName || currentUser.fullName;
+              contactPhone.value = selected.phone || currentUser.phone || '';
+              streetAddress.value = `${selected.street}${selected.apartment ? ', ' + selected.apartment : ''}`;
+              if (selected.city) document.getElementById('city').value = selected.city;
+            } else if (savedAddressSelect.value === 'new') {
+              recipientName.value = currentUser.fullName || '';
+              contactPhone.value = currentUser.phone || '';
+              streetAddress.value = '';
+            }
+          });
+        }
+      });
+    } else {
+      savedAddressSelect.addEventListener('change', () => {
+        if (savedAddressSelect.value === 'addr-1') {
+          recipientName.value = 'Elena Rostova';
+          contactPhone.value = '+1 (212) 555-0199';
+          streetAddress.value = '244 Madison Ave, Suite 8B';
+        } else if (savedAddressSelect.value === 'addr-2') {
+          recipientName.value = 'Elena Rostova';
+          contactPhone.value = '+1 (212) 555-0199';
+          streetAddress.value = '88 Greenwich St, Floor 4';
+        } else {
+          recipientName.value = '';
+          contactPhone.value = '';
+          streetAddress.value = '';
+        }
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      // Save pending shipping details to temporary session storage
+      storage.set('pending_checkout', {
+        shippingAddress: {
+          recipientName: recipientName.value,
+          phone: contactPhone.value,
+          street: streetAddress.value,
+          city: document.getElementById('city').value,
+          zipCode: document.getElementById('zipCode').value,
+          notes: document.getElementById('deliveryNotes').value
+        }
+      });
+
+      window.location.href = 'payment.html';
+    });
+  </script>
+</body>
+</html>

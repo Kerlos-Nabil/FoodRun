@@ -1,0 +1,202 @@
+[
+  {
+    "id": "ord-1001",
+    "orderNumber": "FR-98214",
+    "userId": "user-1",
+    "restaurantId": "rest-1",
+    "restaurantName": "The Truffle Room",
+    "items": [
+      {
+        "foodId": "dish-1",
+        "name": "Wagyu Truffle Smash",
+        "price": 16.50,
+        "quantity": 2,
+        "image": "assets/images/dish-1.jpg"
+      },
+      {
+        "foodId": "dish-8",
+        "name": "Caramel Cold Foam",
+        "price": 6.20,
+        "quantity": 1,
+        "image": "assets/images/dish-8.jpg"
+      }
+    ],
+    "subtotal": 39.20,
+    "deliveryFee": 1.99,
+    "discount": 0.00,
+    "tax": 3.48,
+    "total": 44.67,
+    "status": "delivered",
+    "paymentMethod": "Apple Pay (Ending 4242)",
+    "shippingAddress": {
+      "recipientName": "Elena Rostova",
+      "street": "244 Madison Ave, Suite 8B",
+      "city": "New York, NY 10016",
+      "phone": "+1 (212) 555-0199"
+    },
+    "createdAt": "2026-03-28T19:14:00Z",
+    "deliveredAt": "2026-03-28T19:39:00Z",
+    "courier": {
+      "name": "David Kim",
+      "phone": "+1 (212) 555-0182",
+      "vehicle": "Electric Cargo Scooter #12"
+    }
+  },
+  {
+    "id": "ord-1002",
+    "orderNumber": "FR-98215",
+    "userId": "user-1",
+    "restaurantId": "rest-2",
+    "restaurantName": "Sakura Izakaya",
+    "items": [
+      {
+        "foodId": "dish-3",
+        "name": "Dragon Flame Salmon Roll",
+        "price": 18.90,
+        "quantity": 1,
+        "image": "assets/images/dish-3.jpg"
+      },
+      {
+        "foodId": "dish-7",
+        "name": "Ahi Tuna Poke Bowl",
+        "price": 16.90,
+        "quantity": 1,
+        "image": "assets/images/dish-7.jpg"
+      }
+    ],
+    "subtotal": 35.80,
+    "deliveryFee": 0.00,
+    "discount": 7.16,
+    "tax": 2.54,
+    "total": 31.18,
+    "status": "out_for_delivery",
+    "paymentMethod": "Visa (Ending 8821)",
+    "shippingAddress": {
+      "recipientName": "Elena Rostova",
+      "street": "244 Madison Ave, Suite 8B",
+      "city": "New York, NY 10016",
+      "phone": "+1 (212) 555-0199"
+    },
+    "createdAt": "2026-04-02T12:20:00Z",
+    "estimatedDelivery": "2026-04-02T12:44:00Z",
+    "courier": {
+      "name": "David Kim",
+      "phone": "+1 (212) 555-0182",
+      "vehicle": "Electric Cargo Scooter #12"
+    }
+  },
+  {
+    "id": "ord-1003",
+    "orderNumber": "FR-98216",
+    "userId": "user-3",
+    "restaurantId": "rest-3",
+    "restaurantName": "Nonna's Hearth",
+    "items": [
+      {
+        "foodId": "dish-2",
+        "name": "Margherita D.O.C.",
+        "price": 14.00,
+        "quantity": 2,
+        "image": "assets/images/dish-2.jpg"
+      },
+      {
+        "foodId": "dish-4",
+        "name": "Rigatoni Bolognese",
+        "price": 17.20,
+        "quantity": 1,
+        "image": "assets/images/dish-4.jpg"
+      }
+    ],
+    "subtotal": 45.20,
+    "deliveryFee": 2.49,
+    "discount": 0.00,
+    "tax": 4.01,
+    "total": 51.70,
+    "status": "preparing",
+    "paymentMethod": "MasterCard (Ending 1092)",
+    "shippingAddress": {
+      "recipientName": "Sarah Jenkins",
+      "street": "1040 5th Ave, Apt 4C",
+      "city": "New York, NY 10028",
+      "phone": "+1 (212) 555-0177"
+    },
+    "createdAt": "2026-04-02T12:35:00Z",
+    "estimatedDelivery": "2026-04-02T13:05:00Z",
+    "courier": null
+  },
+  {
+    "id": "ord-1004",
+    "orderNumber": "FR-98217",
+    "userId": "user-2",
+    "restaurantId": "rest-6",
+    "restaurantName": "Firebird Yard",
+    "items": [
+      {
+        "foodId": "dish-5",
+        "name": "Hot Honey Chicken",
+        "price": 15.40,
+        "quantity": 3,
+        "image": "assets/images/dish-5.jpg"
+      }
+    ],
+    "subtotal": 46.20,
+    "deliveryFee": 0.99,
+    "discount": 0.00,
+    "tax": 4.10,
+    "total": 51.29,
+    "status": "pending",
+    "paymentMethod": "Corporate Amex (Ending 3004)",
+    "shippingAddress": {
+      "recipientName": "Marcus Chen",
+      "street": "520 Broadway, Suite 1400",
+      "city": "New York, NY 10012",
+      "phone": "+1 (212) 555-0144"
+    },
+    "createdAt": "2026-04-02T12:42:00Z",
+    "estimatedDelivery": "2026-04-02T13:10:00Z",
+    "courier": null
+  },
+  {
+    "id": "ord-1005",
+    "orderNumber": "FR-98218",
+    "userId": "user-1",
+    "restaurantId": "rest-4",
+    "restaurantName": "Golden Crumb Bakery",
+    "items": [
+      {
+        "foodId": "dish-6",
+        "name": "Pistachio Croissant",
+        "price": 7.80,
+        "quantity": 4,
+        "image": "assets/images/dish-6.jpg"
+      },
+      {
+        "foodId": "dish-8",
+        "name": "Caramel Cold Foam",
+        "price": 6.20,
+        "quantity": 2,
+        "image": "assets/images/dish-8.jpg"
+      }
+    ],
+    "subtotal": 43.60,
+    "deliveryFee": 0.00,
+    "discount": 5.00,
+    "tax": 3.42,
+    "total": 42.02,
+    "status": "delivered",
+    "paymentMethod": "Apple Pay (Ending 4242)",
+    "shippingAddress": {
+      "recipientName": "Elena Rostova",
+      "street": "88 Greenwich St, Floor 4",
+      "city": "New York, NY 10006",
+      "phone": "+1 (212) 555-0199"
+    },
+    "createdAt": "2026-03-24T09:10:00Z",
+    "deliveredAt": "2026-03-24T09:28:00Z",
+    "courier": {
+      "name": "David Kim",
+      "phone": "+1 (212) 555-0182",
+      "vehicle": "Electric Cargo Scooter #12"
+    }
+  }
+]

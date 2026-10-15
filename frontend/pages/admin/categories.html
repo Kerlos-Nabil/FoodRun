@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="app-root-depth" content="../../">
+  <title>Manage Categories — FoodRun Admin</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF7043'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5v-7l6 3.5-6 3.5z'/></svg>">
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/admin.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body style="background: var(--bg-main);">
+
+  <div class="admin-layout">
+    
+        <!-- Unified Admin Sidebar (Permanent Guaranteed Visible) -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <a href="../../index.html" class="brand" style="text-decoration: none;">
+          <div class="brand-symbol">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <span class="brand-text">Food<span>Run</span></span>
+        </a>
+        <span class="admin-badge-tag">ADMIN</span>
+      </div>
+
+      <nav class="admin-nav" aria-label="Admin Navigation">
+        <div class="admin-nav-heading">Platform Management</div>
+        <a href="index.html" class="admin-nav-link ">
+          <span>📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="products.html" class="admin-nav-link ">
+          <span>🍲</span>
+          <span>Products</span>
+        </a>
+        <a href="categories.html" class="admin-nav-link active">
+          <span>🏷️</span>
+          <span>Categories</span>
+        </a>
+        <a href="orders.html" class="admin-nav-link ">
+          <span>📦</span>
+          <span>Orders</span>
+        </a>
+        <a href="restaurants.html" class="admin-nav-link ">
+          <span>🏪</span>
+          <span>Restaurants</span>
+        </a>
+        <a href="users.html" class="admin-nav-link ">
+          <span>👥</span>
+          <span>Users & Access</span>
+        </a>
+        <a href="settings.html" class="admin-nav-link ">
+          <span>⚙️</span>
+          <span>Settings</span>
+        </a>
+
+        <div class="admin-nav-heading" style="margin-top: 18px;">Customer Store</div>
+        <a href="../../index.html" class="admin-nav-link" target="_blank">
+          <span>🌐</span>
+          <span>Open Live Site ↗</span>
+        </a>
+        <a href="../../pages/demo.html" class="admin-nav-link">
+          <span>⚡</span>
+          <span>Demo Hub Directory</span>
+        </a>
+        <a href="../../pages/restaurants/index.html" class="admin-nav-link">
+          <span>🍽️</span>
+          <span>Browse Restaurants</span>
+        </a>
+      </nav>
+
+      <div style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
+        <img src="../../assets/images/avatar-2.jpg" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent);">
+        <div style="flex-grow: 1; overflow: hidden;">
+          <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">Administrator</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">admin@gmail.com</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="admin-main">
+      
+            <!-- Unified Admin Topbar (Permanent Guaranteed Visible) -->
+      <header class="admin-topbar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button type="button" id="adminSidebarToggle" class="btn-icon" aria-label="Toggle Sidebar" style="display: inline-flex;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <span style="font-size: 0.86rem; color: var(--text-muted);" class="admin-topbar-breadcrumb">
+            FoodRun Admin &rsaquo; <strong style="color: var(--text-primary); text-transform: capitalize;">Categories</strong>
+          </span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="background: rgba(255, 112, 67, 0.12); border: 1px solid rgba(255,112,67,0.3); border-radius: var(--radius-sm); padding: 5px 12px; font-size: 0.78rem; color: var(--color-accent-highlight); font-weight: 700;">
+            ⚡ JSON / Future REST API Layer
+          </div>
+          <a href="../../index.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
+            Customer View ↗
+          </a>
+          <a href="../auth/login.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
+            Switch Account
+          </a>
+        </div>
+      </header>
+
+      <!-- Categories Content -->
+      <div class="admin-content">
+        
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-xl); flex-wrap: wrap; gap: var(--space-md);">
+          <div>
+            <h1 class="admin-title">Food Categories</h1>
+            <p class="admin-subtitle">Organize culinary classifications, icons, and menus.</p>
+          </div>
+          <button type="button" id="btnOpenAddModal" class="btn-primary" style="padding: 10px 18px; font-weight: 700;">
+            + Add New Category
+          </button>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card);">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Identifier</th>
+                  <th>Description</th>
+                  <th>Dish Count</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="categoriesTableBody">
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 32px;">Loading categories...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Category Add/Edit Dialog -->
+  <dialog id="categoryDialog" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-xl); color: var(--text-primary); max-width: 480px; width: 100%; box-shadow: var(--shadow-card);">
+    <h3 id="catModalTitle" style="font-size: 1.25rem; font-weight: 700; margin-bottom: var(--space-md);">Add Category</h3>
+    
+    <form id="categoryForm">
+      <input type="hidden" id="catEditId">
+      
+      <div style="margin-bottom: var(--space-md);">
+        <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Category Name *</label>
+        <input type="text" id="catName" class="form-input" required placeholder="e.g. Seafood & Raw Bar" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-md);">
+        <div>
+          <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Icon (Emoji) *</label>
+          <input type="text" id="catIcon" class="form-input" required value="🦞" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); text-align: center; font-size: 1.2rem;">
+        </div>
+        <div>
+          <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">URL Slug</label>
+          <input type="text" id="catSlug" class="form-input" placeholder="seafood-raw-bar" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+        </div>
+      </div>
+
+      <div style="margin-bottom: var(--space-xl);">
+        <label class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Description</label>
+        <textarea id="catDesc" rows="3" class="form-input" placeholder="Summary of this culinary classification..." style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" id="btnCancelCatModal" class="btn-secondary" style="padding: 9px 18px;">Cancel</button>
+        <button type="submit" class="btn-primary" style="padding: 9px 22px; font-weight: 700;">Save Category</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { initAdminLayout } from '../../js/components/admin-layout.js';
+    import { categoryService } from '../../js/services/category-service.js';
+    import { foodService } from '../../js/services/food-service.js';
+    import { showToast } from '../../js/components/toast.js';
+
+    initAdminLayout('categories');
+
+    let allCategories = [];
+    const tbody = document.getElementById('categoriesTableBody');
+    const dialog = document.getElementById('categoryDialog');
+    const form = document.getElementById('categoryForm');
+    const modalTitle = document.getElementById('catModalTitle');
+    const editIdInput = document.getElementById('catEditId');
+
+    async function loadCategories() {
+      allCategories = await categoryService.getAll();
+      renderTable();
+    }
+
+    function renderTable() {
+      if (allCategories.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 32px; color: var(--text-muted);">
+              No categories configured. Click "+ Add New Category" above.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = allCategories.map(cat => `
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 1.4rem; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: var(--bg-elevated); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                ${cat.icon || '🍽️'}
+              </span>
+              <span style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">${cat.name}</span>
+            </div>
+          </td>
+          <td><code style="color: var(--color-accent); font-size: 0.82rem;">${cat.id}</code></td>
+          <td style="color: var(--text-secondary); font-size: 0.88rem; max-width: 320px;">${cat.description || ''}</td>
+          <td style="font-weight: 600; color: var(--text-primary);">${cat.count || 0} dishes</td>
+          <td style="text-align: right;">
+            <div style="display: flex; justify-content: flex-end; gap: 6px;">
+              <button type="button" class="btn-secondary btn-edit-cat" data-id="${cat.id}" style="padding: 6px 12px; font-size: 0.8rem;">
+                Edit ✏️
+              </button>
+              <button type="button" class="btn-secondary btn-del-cat" data-id="${cat.id}" style="padding: 6px 10px; font-size: 0.8rem; color: var(--color-danger); border-color: rgba(248,113,113,0.3);">
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      // Bind Edit
+      document.querySelectorAll('.btn-edit-cat').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.currentTarget.dataset.id;
+          const cat = allCategories.find(c => c.id === id);
+          if (cat) {
+            editIdInput.value = cat.id;
+            document.getElementById('catName').value = cat.name;
+            document.getElementById('catIcon').value = cat.icon || '🍽️';
+            document.getElementById('catSlug').value = cat.slug || cat.id;
+            document.getElementById('catDesc').value = cat.description || '';
+            modalTitle.textContent = 'Edit Category';
+            dialog.showModal();
+          }
+        });
+      });
+
+      // Bind Delete
+      document.querySelectorAll('.btn-del-cat').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const id = e.currentTarget.dataset.id;
+          // Check if products exist in category
+          const products = await foodService.getByCategory(id);
+          if (products.length > 0) {
+            alert(`Cannot delete category "${id}": ${products.length} dishes currently belong to it. Please reassign those dishes first.`);
+            return;
+          }
+
+          if (confirm('Are you sure you want to permanently delete this category?')) {
+            await categoryService.delete(id);
+            showToast('Category deleted', 'success');
+            loadCategories();
+          }
+        });
+      });
+    }
+
+    document.getElementById('btnOpenAddModal').addEventListener('click', () => {
+      form.reset();
+      editIdInput.value = '';
+      modalTitle.textContent = 'Add New Category';
+      dialog.showModal();
+    });
+
+    document.getElementById('btnCancelCatModal').addEventListener('click', () => {
+      dialog.close();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = editIdInput.value;
+      const payload = {
+        name: document.getElementById('catName').value.trim(),
+        icon: document.getElementById('catIcon').value.trim(),
+        slug: document.getElementById('catSlug').value.trim() || document.getElementById('catName').value.trim().toLowerCase().replace(/\s+/g, '-'),
+        description: document.getElementById('catDesc').value.trim()
+      };
+
+      if (id) {
+        await categoryService.update(id, payload);
+        showToast('Category updated successfully!', 'success');
+      } else {
+        await categoryService.create(payload);
+        showToast('Category created successfully!', 'success');
+      }
+
+      dialog.close();
+      loadCategories();
+    });
+
+    loadCategories();
+  </script>
+</body>
+</html>

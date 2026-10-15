@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="app-root-depth" content="../../">
+  <title>Dish Form — FoodRun Admin</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF7043'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5v-7l6 3.5-6 3.5z'/></svg>">
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/admin.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body style="background: var(--bg-main);">
+
+  <div class="admin-layout">
+    
+        <!-- Unified Admin Sidebar (Permanent Guaranteed Visible) -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <a href="../../index.html" class="brand" style="text-decoration: none;">
+          <div class="brand-symbol">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <span class="brand-text">Food<span>Run</span></span>
+        </a>
+        <span class="admin-badge-tag">ADMIN</span>
+      </div>
+
+      <nav class="admin-nav" aria-label="Admin Navigation">
+        <div class="admin-nav-heading">Platform Management</div>
+        <a href="index.html" class="admin-nav-link ">
+          <span>📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="products.html" class="admin-nav-link active">
+          <span>🍲</span>
+          <span>Products</span>
+        </a>
+        <a href="categories.html" class="admin-nav-link ">
+          <span>🏷️</span>
+          <span>Categories</span>
+        </a>
+        <a href="orders.html" class="admin-nav-link ">
+          <span>📦</span>
+          <span>Orders</span>
+        </a>
+        <a href="restaurants.html" class="admin-nav-link ">
+          <span>🏪</span>
+          <span>Restaurants</span>
+        </a>
+        <a href="users.html" class="admin-nav-link ">
+          <span>👥</span>
+          <span>Users & Access</span>
+        </a>
+        <a href="settings.html" class="admin-nav-link ">
+          <span>⚙️</span>
+          <span>Settings</span>
+        </a>
+
+        <div class="admin-nav-heading" style="margin-top: 18px;">Customer Store</div>
+        <a href="../../index.html" class="admin-nav-link" target="_blank">
+          <span>🌐</span>
+          <span>Open Live Site ↗</span>
+        </a>
+        <a href="../../pages/demo.html" class="admin-nav-link">
+          <span>⚡</span>
+          <span>Demo Hub Directory</span>
+        </a>
+        <a href="../../pages/restaurants/index.html" class="admin-nav-link">
+          <span>🍽️</span>
+          <span>Browse Restaurants</span>
+        </a>
+      </nav>
+
+      <div style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
+        <img src="../../assets/images/avatar-2.jpg" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent);">
+        <div style="flex-grow: 1; overflow: hidden;">
+          <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">Administrator</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">admin@gmail.com</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="admin-main">
+      
+            <!-- Unified Admin Topbar (Permanent Guaranteed Visible) -->
+      <header class="admin-topbar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button type="button" id="adminSidebarToggle" class="btn-icon" aria-label="Toggle Sidebar" style="display: inline-flex;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <span style="font-size: 0.86rem; color: var(--text-muted);" class="admin-topbar-breadcrumb">
+            FoodRun Admin &rsaquo; <strong style="color: var(--text-primary); text-transform: capitalize;">Product Form</strong>
+          </span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="background: rgba(255, 112, 67, 0.12); border: 1px solid rgba(255,112,67,0.3); border-radius: var(--radius-sm); padding: 5px 12px; font-size: 0.78rem; color: var(--color-accent-highlight); font-weight: 700;">
+            ⚡ JSON / Future REST API Layer
+          </div>
+          <a href="../../index.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
+            Customer View ↗
+          </a>
+          <a href="../auth/login.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
+            Switch Account
+          </a>
+        </div>
+      </header>
+
+      <!-- Form Content -->
+      <div class="admin-content" style="max-width: 840px;">
+        
+        <div style="margin-bottom: var(--space-xl);">
+          <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="index.html">Admin</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="products.html">Products</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current" id="breadcrumbAction">New Dish</span>
+          </nav>
+          <h1 class="admin-title" id="formTitle">Add New Dish</h1>
+          <p class="admin-subtitle">Enter details, pricing, ingredients, and kitchen assignment for this culinary item.</p>
+        </div>
+
+        <form id="productForm" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-2xl); box-shadow: var(--shadow-card);">
+          
+          <!-- Dish Name -->
+          <div style="margin-bottom: var(--space-md);">
+            <label for="prodName" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
+              Dish Name *
+            </label>
+            <input type="text" id="prodName" class="form-input" placeholder="e.g. Saffron Risotto with Seared Scallops" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+          </div>
+
+          <!-- Description -->
+          <div style="margin-bottom: var(--space-md);">
+            <label for="prodDesc" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
+              Description *
+            </label>
+            <textarea id="prodDesc" rows="3" class="form-input" placeholder="Describe flavor profile, preparation style, and culinary notes..." required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;"></textarea>
+          </div>
+
+          <!-- Price & Prep Time -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-md);">
+            <div>
+              <label for="prodPrice" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
+                Price (USD $) *
+              </label>
+              <input type="number" id="prodPrice" step="0.50" min="1" placeholder="28.00" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+            </div>
+            <div>
+              <label for="prodPrepTime" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
+                Preparation Time (Mins)
+              </label>
+              <input type="number" id="prodPrepTime" min="5" value="25" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+            </div>
+          </div>
+
+          <!-- Category & Restaurant Selection -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-md);">
+            <div>
+              <label for="prodCategory" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
+                Category *
+              </label>
+              <select id="prodCategory" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+                <option value="cat-1">Burgers</option>
+                <option value="cat-2">Pizza</option>
+                <option value="cat-3">Sushi</option>
+                <option value="cat-4">Pasta</option>
+                <option value="cat-5">Hot Chicken</option>
+                <option value="cat-6">Desserts</option>
+                <option value="cat-7">Healthy Bowls</option>
+                <option value="cat-8">Drinks & Brews</option>
+              </select>
+            </div>
+            <div>
+              <label for="prodRestaurant" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
+                Assigned Kitchen *
+              </label>
+              <select id="prodRestaurant" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+                <option value="rest-1">The Truffle Room</option>
+                <option value="rest-2">Sakura Izakaya</option>
+                <option value="rest-3">Nonna's Hearth</option>
+                <option value="rest-4">Golden Crumb Bakery</option>
+                <option value="rest-5">Verde Botanica</option>
+                <option value="rest-6">Firebird Yard</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Ingredients -->
+          <div style="margin-bottom: var(--space-md);">
+            <label for="prodIngredients" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
+              Ingredients (Comma-Separated)
+            </label>
+            <input type="text" id="prodIngredients" placeholder="e.g. Carnaroli Rice, Saffron Threads, Day-Boat Scallops, Parmigiano Reggiano" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+          </div>
+
+          <!-- Image Selection / URL -->
+          <div style="margin-bottom: var(--space-md);">
+            <label for="prodImage" class="form-label" style="display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
+              Food Photography Asset *
+            </label>
+            <select id="prodImage" style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
+              <option value="assets/images/dish-1.jpg">Wagyu Smash Dish (dish-1.jpg)</option>
+              <option value="assets/images/dish-2.jpg">Margherita Pizza Dish (dish-2.jpg)</option>
+              <option value="assets/images/dish-3.jpg">Salmon Omakase Dish (dish-3.jpg)</option>
+              <option value="assets/images/dish-4.jpg">Truffle Tagliolini Dish (dish-4.jpg)</option>
+              <option value="assets/images/dish-5.jpg">Crispy Polenta Bites (dish-5.jpg)</option>
+              <option value="assets/images/dish-6.jpg">Nashville Hot Tenders (dish-6.jpg)</option>
+              <option value="assets/images/dish-7.jpg">Valrhona Souffle (dish-7.jpg)</option>
+              <option value="assets/images/dish-8.jpg">Matcha Crepe Gateau (dish-8.jpg)</option>
+            </select>
+          </div>
+
+          <!-- Availability & Popular Checkboxes -->
+          <div style="display: flex; gap: var(--space-xl); margin-bottom: var(--space-xl); padding-top: var(--space-sm);">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-primary); font-size: 0.9rem;">
+              <input type="checkbox" id="prodAvailable" checked style="accent-color: var(--color-accent);">
+              <span>Available for Immediate Order</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-primary); font-size: 0.9rem;">
+              <input type="checkbox" id="prodPopular" style="accent-color: var(--color-accent);">
+              <span>Featured as Kitchen Popular</span>
+            </label>
+          </div>
+
+          <!-- Actions -->
+          <div style="display: flex; justify-content: flex-end; gap: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--border-subtle);">
+            <a href="products.html" class="btn-secondary" style="padding: 10px 20px;">Cancel</a>
+            <button type="submit" id="btnSubmitForm" class="btn-primary" style="padding: 10px 24px; font-weight: 700;">
+              Save Dish
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { initAdminLayout } from '../../js/components/admin-layout.js';
+    import { foodService } from '../../js/services/food-service.js';
+    import { categoryService } from '../../js/services/category-service.js';
+    import { restaurantService } from '../../js/services/restaurant-service.js';
+    import { getQueryParams } from '../../js/utils/helpers.js';
+    import { showToast } from '../../js/components/toast.js';
+
+    initAdminLayout('products');
+
+    const params = getQueryParams();
+    const editId = params.id;
+
+    const form = document.getElementById('productForm');
+    const formTitle = document.getElementById('formTitle');
+    const breadcrumbAction = document.getElementById('breadcrumbAction');
+    const btnSubmit = document.getElementById('btnSubmitForm');
+
+    async function initForm() {
+      try {
+        const [categories, restaurants] = await Promise.all([
+          categoryService.getAll(),
+          restaurantService.getAll()
+        ]);
+
+        const catSelect = document.getElementById('prodCategory');
+        if (categories && categories.length > 0) {
+          catSelect.innerHTML = categories.map(c => `
+            <option value="${c.id}">${c.name}</option>
+          `).join('');
+        }
+
+        const restSelect = document.getElementById('prodRestaurant');
+        if (restaurants && restaurants.length > 0) {
+          restSelect.innerHTML = restaurants.map(r => `
+            <option value="${r.id}">${r.name}</option>
+          `).join('');
+        }
+      } catch (err) {
+        console.warn('Could not dynamically load categories/restaurants:', err);
+      }
+
+      if (editId) {
+        formTitle.textContent = 'Edit Culinary Dish';
+        breadcrumbAction.textContent = 'Edit Dish';
+        btnSubmit.textContent = 'Update Dish';
+
+        const dish = await foodService.getById(editId);
+        if (dish) {
+          document.getElementById('prodName').value = dish.name;
+          document.getElementById('prodDesc').value = dish.description;
+          document.getElementById('prodPrice').value = dish.price;
+          document.getElementById('prodPrepTime').value = dish.preparationTime || 20;
+          document.getElementById('prodCategory').value = dish.categoryId || 'cat-1';
+          document.getElementById('prodRestaurant').value = dish.restaurantId || 'rest-1';
+          document.getElementById('prodIngredients').value = (dish.ingredients || []).join(', ');
+          document.getElementById('prodImage').value = dish.image || 'assets/images/dish-1.jpg';
+          document.getElementById('prodAvailable').checked = dish.isAvailable !== false;
+          document.getElementById('prodPopular').checked = !!dish.isPopular;
+        }
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Saving...';
+
+      const ingredientsList = document.getElementById('prodIngredients').value
+        .split(',')
+        .map(i => i.trim())
+        .filter(i => i.length > 0);
+
+      const dishPayload = {
+        name: document.getElementById('prodName').value.trim(),
+        description: document.getElementById('prodDesc').value.trim(),
+        price: parseFloat(document.getElementById('prodPrice').value) || 20,
+        preparationTime: parseInt(document.getElementById('prodPrepTime').value, 10) || 20,
+        categoryId: document.getElementById('prodCategory').value,
+        restaurantId: document.getElementById('prodRestaurant').value,
+        ingredients: ingredientsList,
+        image: document.getElementById('prodImage').value,
+        isAvailable: document.getElementById('prodAvailable').checked,
+        isPopular: document.getElementById('prodPopular').checked
+      };
+
+      try {
+        if (editId) {
+          await foodService.update(editId, dishPayload);
+          showToast('Dish updated successfully!', 'success');
+        } else {
+          await foodService.create(dishPayload);
+          showToast('New dish added to catalog!', 'success');
+        }
+
+        setTimeout(() => {
+          window.location.href = 'products.html';
+        }, 600);
+      } catch (err) {
+        console.error('Save product error:', err);
+        showToast('Failed to save dish.', 'error');
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = 'Save Dish';
+      }
+    });
+
+    initForm();
+  </script>
+</body>
+</html>

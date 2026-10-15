@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="app-root-depth" content="../../">
+  <title>Order Confirmed — FoodRun</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF7043'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5v-7l6 3.5-6 3.5z'/></svg>">
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body>
+
+    <!-- Persistent Shared Navbar (Guaranteed Visible on All Pages) -->
+    <header class="navbar">
+    <div class="container-narrow nav-container">
+      <!-- Brand Logo -->
+      <a href="../../index.html" class="brand" aria-label="FoodRun Home">
+        <div class="brand-symbol">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span class="brand-text">Food<span>Run</span></span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li class="nav-link "><a href="../../index.html">Home</a></li>
+          <li class="nav-link "><a href="../../pages/restaurants/index.html">Restaurants</a></li>
+          <li class="nav-link "><a href="../../pages/food/search.html">Search Food</a></li>
+          <li class="nav-link active"><a href="../../pages/cart/index.html">Order Bag</a></li>
+          <li class="nav-link nav-demo-link "><a href="../../pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub</a></li>
+          <li class="nav-link nav-admin-link" id="navAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
+        </ul>
+      </nav>
+
+      <!-- Nav Controls -->
+      <div class="nav-actions">
+        <!-- Search Trigger / Button -->
+        <a href="../../pages/food/search.html" class="btn-icon" id="navSearchTrigger" aria-label="Search dishes and kitchens" title="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </a>
+
+        <!-- Cart Button -->
+        <a href="../../pages/cart/index.html" class="cart-btn" id="cartBtn" aria-label="Shopping Cart" title="View Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </a>
+
+        <!-- User / Auth Button -->
+        <a href="../../pages/auth/login.html" id="navAuthBtn" class="btn-secondary" style="padding: 8px 16px; font-size: 0.88rem;">Sign In</a>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
+  <aside class="mobile-nav" id="mobileNav" aria-label="Mobile Menu">
+    <div class="mobile-nav-header">
+      <div class="brand">
+        <div class="brand-symbol">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span class="brand-text">Food<span>Run</span></span>
+      </div>
+      <button class="mobile-nav-close" id="mobileNavClose" aria-label="Close menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <ul class="mobile-nav-links">
+      <li><a href="../../index.html">Home</a></li>
+      <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
+      <li><a href="../../pages/food/search.html">Search Food</a></li>
+      <li><a href="../../pages/cart/index.html">Order Bag</a></li>
+      <li><a href="../../pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub & Pages Directory</a></li>
+      <li><a href="../../pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
+      <li class="mobile-admin-item" id="mobileAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">⚡ Admin Control Center</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <section class="section-spacing" style="padding-top: calc(var(--navbar-height) + var(--space-2xl));">
+      <div class="container-narrow" style="max-width: 720px;">
+        
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-state">
+          <div class="spinner"></div>
+          <p class="loading-text">Retrieving order confirmation...</p>
+        </div>
+
+        <!-- Order Success Card -->
+        <div id="confirmationCard" style="display: none; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-2xl); box-shadow: var(--shadow-card); text-align: center;">
+          
+          <!-- Animated Success Circle -->
+          <div style="width: 72px; height: 72px; margin: 0 auto var(--space-lg); border-radius: 50%; background: rgba(52, 211, 153, 0.12); border: 2px solid rgba(52, 211, 153, 0.4); display: flex; align-items: center; justify-content: center; color: var(--color-success); font-size: 2rem;">
+            ✓
+          </div>
+
+          <span class="badge badge-success" style="margin-bottom: var(--space-sm); display: inline-block;">Order Placed Successfully</span>
+          <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 8px;">Thank You for Your Order!</h1>
+          <p style="color: var(--text-secondary); margin-bottom: var(--space-xl); font-size: 1rem;">
+            Your kitchen order has been received and thermal packaging is being prepared.
+          </p>
+
+          <!-- Order Summary Meta Grid -->
+          <div style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-lg); display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-md); text-align: left; margin-bottom: var(--space-xl);">
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Order Number</div>
+              <div id="orderNumber" style="font-size: 1rem; font-weight: 700; color: var(--color-accent); font-family: monospace;">FR-00000</div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Estimated Arrival</div>
+              <div id="orderEta" style="font-size: 1rem; font-weight: 700; color: var(--text-primary);">~25-30 Mins</div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Payment Method</div>
+              <div id="orderPayment" style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">Credit / Debit Card</div>
+            </div>
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Status</div>
+              <div id="orderStatusBadge"><span class="badge badge-warning">Pending Kitchen</span></div>
+            </div>
+          </div>
+
+          <!-- Courier Card (if available) -->
+          <div id="courierBox" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md); display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-xl); text-align: left;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--bg-card); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; border: 1px solid var(--border-subtle);">
+                🛵
+              </div>
+              <div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Assigned Courier</div>
+                <div id="courierName" style="font-weight: 700; color: var(--text-primary);">David Kim</div>
+                <div id="courierVehicle" style="font-size: 0.76rem; color: var(--text-muted);">Electric Cargo Scooter #12</div>
+              </div>
+            </div>
+            <a href="tel:+12125550182" class="btn-secondary" style="padding: 6px 12px; font-size: 0.82rem;">Call Courier</a>
+          </div>
+
+          <!-- Items Ordered Section -->
+          <div style="text-align: left; margin-bottom: var(--space-xl);">
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-md);">
+              Ordered Items
+            </h3>
+            <div id="orderItemsList" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden;">
+              <!-- Dynamic line items -->
+            </div>
+          </div>
+
+          <!-- Price Calculations Breakdown -->
+          <div style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md); text-align: left; margin-bottom: var(--space-xl);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-secondary);">
+              <span>Subtotal</span>
+              <span id="subtotalVal">$0.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-secondary);">
+              <span>Delivery Fee</span>
+              <span id="deliveryVal">$0.00</span>
+            </div>
+            <div id="discountRow" style="display: none; justify-content: space-between; margin-bottom: 6px; font-size: 0.9rem; color: var(--color-success);">
+              <span>Discount</span>
+              <span id="discountVal">-$0.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-subtle); font-size: 1.15rem; font-weight: 800; color: var(--text-primary);">
+              <span>Total Amount Paid</span>
+              <span id="totalVal" style="color: var(--color-accent);">$0.00</span>
+            </div>
+          </div>
+
+          <!-- Shipping Destination -->
+          <div style="text-align: left; margin-bottom: var(--space-xl); background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md);">
+            <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">Delivery Destination</div>
+            <div id="shippingAddress" style="font-size: 0.92rem; color: var(--text-primary); line-height: 1.5;">
+              244 Madison Ave, New York, NY 10016
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-md); justify-content: center;">
+            <a id="btnTrackOrder" href="../account/order-tracking.html" class="btn-primary" style="padding: 12px 24px; font-weight: 700;">
+              Track Live Order 📍
+            </a>
+            <a href="../account/orders.html" class="btn-secondary" style="padding: 12px 20px;">
+              View All Orders
+            </a>
+            <a href="../../index.html" class="btn-secondary" style="padding: 12px 20px;">
+              Back to Home
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+    <!-- Persistent Shared Footer -->
+  <footer class="footer">
+    <div class="container-narrow">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <div class="brand">
+            <div class="brand-symbol">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <span class="brand-text">Food<span>Run</span></span>
+          </div>
+          <p class="footer-brand-desc">Curated food delivery connecting discerning diners with the city's finest independent kitchens.</p>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="../../pages/restaurants/index.html">Popular Restaurants</a></li>
+            <li><a href="../../pages/food/search.html">Signature Dishes</a></li>
+            <li><a href="../../pages/cart/index.html">Shopping Bag</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Company</h4>
+          <ul class="footer-links">
+            <li><a href="../../index.html#hero">About FoodRun</a></li>
+            <li><a href="../../pages/account/profile.html">My Account</a></li>
+            <li><a href="../../pages/admin/index.html">Admin Portal</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-col-title">Support</h4>
+          <ul class="footer-links">
+            <li><a href="../../pages/account/order-tracking.html">Live Order Tracking</a></li>
+            <li><a href="../../pages/account/orders.html">Order History</a></li>
+            <li><a href="../../pages/auth/login.html">Sign In / Switch Role</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 FoodRun Technologies Inc. All rights reserved.</div>
+        <div style="display: flex; gap: var(--space-md);">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module">
+    import { initNavbar } from '../../js/components/navbar.js';
+    import { initFooter } from '../../js/components/footer.js';
+    import { orderService } from '../../js/services/order-service.js';
+    import { formatCurrency, formatOrderStatus } from '../../js/utils/formatters.js';
+    import { getQueryParams } from '../../js/utils/helpers.js';
+
+    initNavbar('cart');
+    initFooter();
+
+    const loadingState = document.getElementById('loadingState');
+    const confirmationCard = document.getElementById('confirmationCard');
+
+    async function loadConfirmation() {
+      const params = getQueryParams();
+      let orderId = params.id;
+
+      let order = null;
+      if (orderId) {
+        order = await orderService.getById(orderId);
+      }
+
+      // If no order by ID or ID missing, retrieve most recent created order
+      if (!order) {
+        const all = await orderService.getAll();
+        order = all[0] || null;
+      }
+
+      loadingState.style.display = 'none';
+
+      if (!order) {
+        confirmationCard.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📦</div>
+            <h2 class="empty-state-title">No Recent Order Found</h2>
+            <p class="empty-state-text">We couldn't locate details for this confirmation ID. Explore our curated kitchens to place your next meal.</p>
+            <a href="../restaurants/index.html" class="btn-primary">Browse Restaurants</a>
+          </div>
+        `;
+        confirmationCard.style.display = 'block';
+        return;
+      }
+
+      // Populate details
+      document.getElementById('orderNumber').textContent = order.orderNumber || order.id;
+      document.getElementById('orderPayment').textContent = order.paymentMethod || 'Credit / Debit Card';
+      
+      const statusPill = formatOrderStatus(order.status || 'pending');
+      document.getElementById('orderStatusBadge').innerHTML = `<span class="${statusPill.cssClass}">${statusPill.label}</span>`;
+
+      // Courier
+      if (order.courier) {
+        document.getElementById('courierName').textContent = order.courier.name;
+        document.getElementById('courierVehicle').textContent = order.courier.vehicle;
+      } else {
+        document.getElementById('courierBox').style.display = 'none';
+      }
+
+      // Shipping Address
+      if (order.shippingAddress) {
+        const a = order.shippingAddress;
+        document.getElementById('shippingAddress').innerHTML = `
+          <strong>${a.recipientName || 'Elena Rostova'}</strong> (${a.phone || '+1 212 555-0100'})<br>
+          ${a.street || '244 Madison Ave'}, ${a.city || 'New York, NY 10016'}
+          ${a.building ? `<br>Building: ${a.building}, Apt: ${a.apartment || '14B'}` : ''}
+        `;
+      }
+
+      // Items list
+      const itemsList = document.getElementById('orderItemsList');
+      itemsList.innerHTML = (order.items || []).map(item => `
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-secondary);">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-weight: 700; color: var(--color-accent); font-size: 0.95rem;">${item.quantity}x</span>
+            <span style="font-size: 0.95rem; color: var(--text-primary); font-weight: 500;">${item.name}</span>
+          </div>
+          <span style="font-weight: 600; color: var(--text-primary); font-size: 0.95rem;">
+            ${formatCurrency(item.price * item.quantity)}
+          </span>
+        </div>
+      `).join('');
+
+      // Calculations
+      document.getElementById('subtotalVal').textContent = formatCurrency(order.subtotal || 0);
+      document.getElementById('deliveryVal').textContent = order.deliveryFee === 0 ? 'FREE' : formatCurrency(order.deliveryFee);
+      
+      if (order.discount && order.discount > 0) {
+        document.getElementById('discountRow').style.display = 'flex';
+        document.getElementById('discountVal').textContent = `-${formatCurrency(order.discount)}`;
+      }
+      
+      document.getElementById('totalVal').textContent = formatCurrency(order.total || 0);
+
+      // Tracking Link
+      document.getElementById('btnTrackOrder').href = `../account/order-tracking.html?id=${order.id}`;
+
+      confirmationCard.style.display = 'block';
+    }
+
+    loadConfirmation();
+  </script>
+</body>
+</html>
