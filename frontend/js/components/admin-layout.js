@@ -148,4 +148,17 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
       }
     });
   }
+
+  // Mount unified admin footer
+  const adminMain = document.querySelector('.admin-main');
+  if (adminMain && !adminMain.querySelector('.admin-footer')) {
+    const adminFooter = document.createElement('footer');
+    adminFooter.className = 'admin-footer';
+    adminFooter.innerHTML = `
+      <div>FoodRun Administration System</div>
+      <div style="font-weight: 600; color: var(--text-secondary);">Developed by Spaghetti Coders 💖</div>
+    `;
+    adminMain.appendChild(adminFooter);
+  }
 }
+
