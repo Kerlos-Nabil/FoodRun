@@ -43,7 +43,6 @@ import { formatCurrency } from './utils/formatters.js';
     const heroSearchInput = document.getElementById('heroSearchInput');
     const heroSearchBtn = document.getElementById('heroSearchBtn');
     const categoryItems = document.querySelectorAll('.category-item');
-    const dishCards = document.querySelectorAll('.dish-card');
     const restaurantCards = document.querySelectorAll('.restaurant-card');
 
     // Toast Container
@@ -348,62 +347,25 @@ import { formatCurrency } from './utils/formatters.js';
     }
 
     // --------------------------------------------------------------------------
-    // Unified Cart Storage & Calculations
+    // Unified Cart State & Drawer (Powered by cartService)
     // --------------------------------------------------------------------------
-    const CART_KEY = 'foodrun_cart';
-
-    function getCartItems() {
-      try {
-        const raw = localStorage.getItem(CART_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (e) {}
-
-      // Default initial order item if cart is empty
-      const defaultCart = [
-        {
-          id: 'dish-1',
-          name: 'Wagyu Truffle Smash',
-          price: 16.50,
-          quantity: 1,
-          image: 'assets/images/dish-1.jpg',
-          restaurantId: 'rest-1',
-          restaurantName: 'The Truffle Room'
-        }
-      ];
-      try {
-        localStorage.setItem(CART_KEY, JSON.stringify(defaultCart));
-      } catch (e) {}
-      return defaultCart;
-    }
-
-    function saveCartItems(items) {
-      try {
-        localStorage.setItem(CART_KEY, JSON.stringify(items));
-        window.dispatchEvent(new CustomEvent('foodrun:cart-updated', { detail: { items } }));
-      } catch (e) {}
-    }
-
     function renderCart() {
-      const items = getCartItems();
-      const totalCount = items.reduce((sum, item) => sum + (item.quantity || 1), 0);
-      const subtotal = items.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
+      const items = cartService.getItems();
+      const totals = cartService.getTotals();
 
       if (cartBadge) {
-        cartBadge.textContent = totalCount;
+        cartBadge.textContent = totals.itemCount;
         cartBadge.classList.remove('bump');
         void cartBadge.offsetWidth;
         cartBadge.classList.add('bump');
       }
 
       if (cartTotalAmount) {
-        cartTotalAmount.textContent = `$${subtotal.toFixed(2)}`;
+        cartTotalAmount.textContent = formatCurrency(totals.subtotal);
       }
 
       if (cartItemsWrap) {
-        if (items.length === 0) {
+        if (!items || items.length === 0) {
           cartItemsWrap.innerHTML = `
             <div style="text-align: center; padding: 48px 0; color: var(--text-muted); font-size: 0.92rem;">
               Your order bag is empty.
@@ -415,7 +377,7 @@ import { formatCurrency } from './utils/formatters.js';
               <img src="${item.image}" alt="${item.name}" class="cart-item-thumb">
               <div class="cart-item-info">
                 <div class="cart-item-name">${item.name}</div>
-                <div class="cart-item-price">$${(item.price * (item.quantity || 1)).toFixed(2)}</div>
+                <div class="cart-item-price">${formatCurrency(item.price * (item.quantity || 1))}</div>
               </div>
               <div class="cart-item-stepper">
                 <button class="stepper-btn btn-minus" data-id="${item.id}" aria-label="Decrease quantity">−</button>
@@ -427,32 +389,19 @@ import { formatCurrency } from './utils/formatters.js';
 
           cartItemsWrap.querySelectorAll('.btn-minus').forEach(btn => {
             btn.addEventListener('click', (e) => {
+              e.stopPropagation();
               const id = e.currentTarget.getAttribute('data-id');
-              const cart = getCartItems();
-              const item = cart.find(i => i.id === id);
-              if (item) {
-                item.quantity -= 1;
-                if (item.quantity <= 0) {
-                  const filtered = cart.filter(i => i.id !== id);
-                  saveCartItems(filtered);
-                } else {
-                  saveCartItems(cart);
-                }
-                renderCart();
-              }
+              cartService.updateQuantity(id, -1);
+              renderCart();
             });
           });
 
           cartItemsWrap.querySelectorAll('.btn-plus').forEach(btn => {
             btn.addEventListener('click', (e) => {
+              e.stopPropagation();
               const id = e.currentTarget.getAttribute('data-id');
-              const cart = getCartItems();
-              const item = cart.find(i => i.id === id);
-              if (item) {
-                item.quantity += 1;
-                saveCartItems(cart);
-                renderCart();
-              }
+              cartService.updateQuantity(id, 1);
+              renderCart();
             });
           });
         }
@@ -481,54 +430,48 @@ import { formatCurrency } from './utils/formatters.js';
     if (cartCloseBtn) cartCloseBtn.addEventListener('click', closeCart);
     if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
 
-    // Listen for cart events from other pages or tabs
+    // Listen for cart events from other pages or components
     window.addEventListener('foodrun:cart-updated', () => {
       renderCart();
-    });
-
-    // Add to cart buttons on homepage dishes
-    document.querySelectorAll('.btn-add').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const card = e.currentTarget.closest('.dish-card');
-        if (!card) return;
-
-        const id = card.getAttribute('data-id') || 'dish-1';
-        const name = card.getAttribute('data-name') || card.querySelector('.dish-title')?.textContent || 'Culinary Dish';
-        const price = parseFloat(card.getAttribute('data-price')) || 16.50;
-        const image = card.getAttribute('data-image') || 'assets/images/dish-1.jpg';
-
-        const cart = getCartItems();
-        const existing = cart.find(i => i.id === id);
-        if (existing) {
-          existing.quantity = (existing.quantity || 1) + 1;
-        } else {
-          cart.push({
-            id,
-            name,
-            price,
-            quantity: 1,
-            image,
-            restaurantId: 'rest-1',
-            restaurantName: 'The Truffle Room'
-          });
-        }
-
-        saveCartItems(cart);
-        renderCart();
-        showToast(`Added ${name} to thermal bag!`, 'success');
-      });
     });
 
     // Checkout button handler in drawer
     if (checkoutBtn) {
       checkoutBtn.addEventListener('click', () => {
-        const items = getCartItems();
-        if (items.length === 0) {
-          showToast('Your cart is empty. Add a dish to proceed.', 'info');
+        const items = cartService.getItems();
+        if (!items || items.length === 0) {
+          showToast('Your order bag is empty. Add a dish to proceed.', 'info');
           return;
         }
         window.location.href = 'pages/checkout/index.html';
+      });
+    }
+
+    // Claim Offer button in promo section
+    const claimOfferBtn = document.getElementById('claimOfferBtn');
+    if (claimOfferBtn) {
+      claimOfferBtn.addEventListener('click', () => {
+        const code = 'FOODRUN20';
+        cartService.applyCoupon(code);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).catch(() => {});
+        }
+        claimOfferBtn.textContent = '✓ 20% Applied!';
+        claimOfferBtn.style.backgroundColor = 'var(--color-success, #34D399)';
+        claimOfferBtn.style.color = '#0E1420';
+
+        showToast('🎉 Promo code FOODRUN20 activated! 20% discount applied to your order bag.', 'success');
+
+        setTimeout(() => {
+          claimOfferBtn.textContent = 'Claim Offer';
+          claimOfferBtn.style.backgroundColor = '';
+          claimOfferBtn.style.color = '';
+        }, 2500);
+
+        const dishesSec = document.getElementById('dishes');
+        if (dishesSec) {
+          dishesSec.scrollIntoView({ behavior: 'smooth' });
+        }
       });
     }
 
@@ -561,20 +504,48 @@ import { formatCurrency } from './utils/formatters.js';
     // --------------------------------------------------------------------------
     // Category Tabs Filtering (Homepage Dishes)
     // --------------------------------------------------------------------------
+    const CATEGORY_SLUG_MAP = {
+      'all': 'all',
+      'cat-1': 'burgers',
+      'cat-2': 'pizza',
+      'cat-3': 'sushi',
+      'cat-4': 'pasta',
+      'cat-5': 'chicken',
+      'cat-6': 'desserts',
+      'cat-7': 'healthy',
+      'cat-8': 'drinks',
+      'burgers': 'burgers',
+      'pizza': 'pizza',
+      'sushi': 'sushi',
+      'pasta': 'pasta',
+      'chicken': 'chicken',
+      'desserts': 'desserts',
+      'healthy': 'healthy',
+      'drinks': 'drinks'
+    };
+
+    function filterDishesByCategory(category) {
+      const cards = document.querySelectorAll('.dishes-grid .dish-card');
+      cards.forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        if (category === 'all' || cardCat === category) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
     categoryItems.forEach(item => {
       item.addEventListener('click', () => {
         const category = item.getAttribute('data-category');
-        categoryItems.forEach(c => c.classList.remove('active'));
-        item.classList.add('active');
-
-        dishCards.forEach(card => {
-          const cardCat = card.getAttribute('data-category');
-          if (category === 'all' || cardCat === category) {
-            card.style.display = 'flex';
-          } else {
-            card.style.display = 'none';
-          }
+        categoryItems.forEach(c => {
+          c.classList.remove('active');
+          c.setAttribute('aria-selected', 'false');
         });
+        item.classList.add('active');
+        item.setAttribute('aria-selected', 'true');
+        filterDishesByCategory(category);
       });
     });
 
@@ -694,20 +665,12 @@ import { formatCurrency } from './utils/formatters.js';
       });
     });
 
-    // Dish cards click -> dish details
-    dishCards.forEach(card => {
-      card.style.cursor = 'pointer';
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('.btn-add')) return;
-        const id = card.getAttribute('data-id') || 'dish-1';
-        window.location.href = `pages/food/details.html?id=${id}`;
-      });
-    });
-
     // --------------------------------------------------------------------------
-    // Centralized Data Access (Delegates to foodService & restaurantService)
+    // Centralized Dish Interactions & Dynamic Data Access
     // --------------------------------------------------------------------------
     function bindDishInteractions(parent) {
+      if (!parent) return;
+
       parent.querySelectorAll('.btn-add').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -715,36 +678,43 @@ import { formatCurrency } from './utils/formatters.js';
           if (!card) return;
 
           const id = card.getAttribute('data-id') || 'dish-1';
-          const name = card.getAttribute('data-name') || card.querySelector('.dish-title')?.textContent || 'Culinary Dish';
+          const name = card.getAttribute('data-name') || card.querySelector('.dish-title')?.textContent || 'Curated Dish';
           const price = parseFloat(card.getAttribute('data-price')) || 16.50;
           const image = card.getAttribute('data-image') || 'assets/images/dish-1.jpg';
+          const restaurantId = card.getAttribute('data-restaurant-id') || 'rest-1';
+          const restaurantName = card.getAttribute('data-restaurant-name') || 'Curated Kitchen';
 
-          const cart = getCartItems();
-          const existing = cart.find(i => i.id === id);
-          if (existing) {
-            existing.quantity = (existing.quantity || 1) + 1;
-          } else {
-            cart.push({
-              id,
-              name,
-              price,
-              quantity: 1,
-              image,
-              restaurantId: 'rest-1',
-              restaurantName: 'The Truffle Room'
-            });
-          }
+          cartService.addItem({
+            id,
+            name,
+            price,
+            image,
+            restaurantId,
+            restaurantName
+          }, 1);
 
-          saveCartItems(cart);
+          // Direct visual button state feedback
+          const originalText = btn.textContent;
+          btn.textContent = '✓ Added';
+          btn.style.backgroundColor = 'var(--color-success, #34D399)';
+          btn.style.color = '#0E1420';
+          btn.style.borderColor = 'var(--color-success, #34D399)';
+          setTimeout(() => {
+            btn.textContent = originalText;
+            btn.style.backgroundColor = '';
+            btn.style.color = '';
+            btn.style.borderColor = '';
+          }, 1200);
+
           renderCart();
-          showToast(`Added ${name} to thermal bag!`, 'success');
+          showToast(`Added ${name} to order bag!`, 'success');
         });
       });
 
       parent.querySelectorAll('.dish-card').forEach(card => {
         card.style.cursor = 'pointer';
         card.addEventListener('click', (e) => {
-          if (e.target.closest('.btn-add')) return;
+          if (e.target.closest('.btn-add') || e.target.closest('.admin-edit-badge')) return;
           const id = card.getAttribute('data-id') || 'dish-1';
           window.location.href = `pages/food/details.html?id=${id}`;
         });
@@ -761,22 +731,31 @@ import { formatCurrency } from './utils/formatters.js';
         if (Array.isArray(foods) && foods.length > 0) {
           const dishesWrap = document.querySelector('.dishes-grid');
           if (dishesWrap) {
-            dishesWrap.innerHTML = foods.slice(0, 8).map(dish => `
-              <article class="dish-card" data-id="${dish.id}" data-category="${dish.categorySlug || 'burgers'}" data-name="${dish.name}" data-price="${dish.price}" data-image="${dish.image}">
-                <div class="dish-thumb-wrap">
-                  <img src="${dish.image}" alt="${dish.name}" class="dish-thumb" loading="lazy">
-                </div>
-                <div class="dish-content">
-                  <h3 class="dish-title">${dish.name}</h3>
-                  <p class="dish-desc">${dish.description}</p>
-                  <div class="dish-footer-row">
-                    <span class="dish-price">$${dish.price.toFixed(2)}</span>
-                    <button class="btn-add" type="button" aria-label="Add ${dish.name} to cart">+ Add</button>
+            dishesWrap.innerHTML = foods.slice(0, 12).map(dish => {
+              const catSlug = CATEGORY_SLUG_MAP[dish.categoryId] || dish.categorySlug || 'burgers';
+              return `
+                <article class="dish-card" data-id="${dish.id}" data-category="${catSlug}" data-name="${dish.name}" data-price="${dish.price}" data-image="${dish.image}" data-restaurant-id="${dish.restaurantId || 'rest-1'}">
+                  <div class="dish-thumb-wrap">
+                    <img src="${dish.image}" alt="${dish.name}" class="dish-thumb" loading="lazy">
                   </div>
-                </div>
-              </article>
-            `).join('');
+                  <div class="dish-content">
+                    <h3 class="dish-title">${dish.name}</h3>
+                    <p class="dish-desc">${dish.description}</p>
+                    <div class="dish-footer-row">
+                      <span class="dish-price">${formatCurrency(dish.price)}</span>
+                      <button class="btn-add" type="button" aria-label="Add ${dish.name} to cart">+ Add</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('');
+
             bindDishInteractions(dishesWrap);
+
+            // Re-apply currently active category filter
+            const activeCategoryEl = document.querySelector('.category-item.active');
+            const activeCategory = activeCategoryEl ? activeCategoryEl.getAttribute('data-category') : 'all';
+            filterDishesByCategory(activeCategory);
           }
         }
 
@@ -831,6 +810,11 @@ import { formatCurrency } from './utils/formatters.js';
     });
 
     // Initial render & data load
+    const initialDishesGrid = document.querySelector('.dishes-grid');
+    if (initialDishesGrid) {
+      bindDishInteractions(initialDishesGrid);
+    }
+
     renderCart();
     loadHomepageData();
   }
