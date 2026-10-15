@@ -1,83 +1,119 @@
 /**
- * FoodRun — Category Service
- * Provides categories data and category mutations.
+ * FoodRun — Food Categories Service
+ * 
+ * Purpose: Manages culinary classifications (Burgers, Pizza, Sushi, Desserts, etc.).
+ * Architecture: Provides CRUD operations and merges JSON category seeds with local edits.
  */
 
 import { apiClient } from './api-client.js';
 import { storage } from '../utils/storage.js';
 
 class CategoryService {
-  _getStorageData() {
-    const defaultData = { added: [], updated: {}, deleted: [] };
-    const data = storage.get('foodrun_categories', null) || storage.get('demo_categories', defaultData);
-    return data;
+  constructor() {
+    this.storageKey = 'foodrun_categories';
   }
 
-  _saveStorageData(data) {
-    storage.set('foodrun_categories', data);
+  /**
+   * Helper: Reads local category modifications
+   */
+  _getCategoryStorageData() {
+    const defaultData = { added: [], updated: {}, deleted: [] };
+    return storage.get(this.storageKey, null) || storage.get('demo_categories', defaultData);
+  }
+
+  /**
+   * Helper: Saves local category modifications into browser storage
+   */
+  _saveCategoryStorageData(data) {
+    storage.set(this.storageKey, data);
     storage.remove('demo_categories');
   }
 
-  async _getMergedList() {
-    const staticList = await apiClient.request('categories');
-    const mutations = this._getStorageData();
+  /**
+   * Internal Helper: Merges base JSON categories with local edits
+   * @returns {Promise<Array>} Complete active categories list
+   */
+  async _getMergedCategoryList() {
+    const baseCategories = await apiClient.request('categories');
+    const mutations = this._getCategoryStorageData();
 
-    let list = staticList.filter(item => !mutations.deleted.includes(item.id));
+    // Filter out deleted categories
+    let activeCategories = baseCategories.filter(item => !mutations.deleted.includes(item.id));
 
-    list = list.map(item => {
+    // Apply updates
+    activeCategories = activeCategories.map(item => {
       if (mutations.updated[item.id]) {
         return { ...item, ...mutations.updated[item.id] };
       }
       return item;
     });
 
+    // Prepend newly added categories
     if (Array.isArray(mutations.added) && mutations.added.length > 0) {
-      list = [...mutations.added, ...list];
+      activeCategories = [...mutations.added, ...activeCategories];
     }
 
-    return list;
+    return activeCategories;
   }
 
+  /**
+   * READ: Returns all categories
+   * @returns {Promise<Array>}
+   */
   async getAll() {
-    return this._getMergedList();
+    return this._getMergedCategoryList();
   }
 
+  /**
+   * READ: Find a category by ID or slug
+   * @param {string} id - Category ID or slug
+   * @returns {Promise<Object|null>}
+   */
   async getById(id) {
-    const list = await this._getMergedList();
-    return list.find(c => c.id === id || c.slug === id) || null;
+    const categories = await this._getMergedCategoryList();
+    return categories.find(c => c.id === id || c.slug === id) || null;
   }
 
-  async create(data) {
-    const mutations = this._getStorageData();
+  /**
+   * CREATE: Adds a new category (Admin action)
+   */
+  async create(categoryData) {
+    const mutations = this._getCategoryStorageData();
     const newId = `cat-custom-${Date.now()}`;
-    const newCat = {
+    const newCategory = {
       id: newId,
       count: 0,
       icon: '🍽️',
-      ...data
+      ...categoryData
     };
 
-    mutations.added.unshift(newCat);
-    this._saveStorageData(mutations);
-    return newCat;
+    mutations.added.unshift(newCategory);
+    this._saveCategoryStorageData(mutations);
+    return newCategory;
   }
 
-  async update(id, data) {
-    const mutations = this._getStorageData();
-    const addedIndex = mutations.added.findIndex(c => c.id === id);
+  /**
+   * UPDATE: Updates an existing category (Admin action)
+   */
+  async update(id, categoryData) {
+    const mutations = this._getCategoryStorageData();
+    const localIndex = mutations.added.findIndex(c => c.id === id);
 
-    if (addedIndex !== -1) {
-      mutations.added[addedIndex] = { ...mutations.added[addedIndex], ...data };
+    if (localIndex !== -1) {
+      mutations.added[localIndex] = { ...mutations.added[localIndex], ...categoryData };
     } else {
-      mutations.updated[id] = { ...(mutations.updated[id] || {}), ...data };
+      mutations.updated[id] = { ...(mutations.updated[id] || {}), ...categoryData };
     }
 
-    this._saveStorageData(mutations);
+    this._saveCategoryStorageData(mutations);
     return this.getById(id);
   }
 
+  /**
+   * DELETE: Deletes a category from catalog (Admin action)
+   */
   async delete(id) {
-    const mutations = this._getStorageData();
+    const mutations = this._getCategoryStorageData();
     mutations.added = mutations.added.filter(c => c.id !== id);
 
     if (!mutations.deleted.includes(id)) {
@@ -85,9 +121,10 @@ class CategoryService {
     }
 
     delete mutations.updated[id];
-    this._saveStorageData(mutations);
+    this._saveCategoryStorageData(mutations);
     return true;
   }
 }
 
+// Export a single shared instance (Singleton Pattern)
 export const categoryService = new CategoryService();

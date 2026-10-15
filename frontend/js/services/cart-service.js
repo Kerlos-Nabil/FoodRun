@@ -1,23 +1,28 @@
 /**
- * FoodRun — Cart Service
- * Centralized cart state management persisted in localStorage.
- * Dispatches 'foodrun:cart-updated' custom event for cross-component sync.
+ * FoodRun — Shopping Cart Service
+ * 
+ * Purpose: Manages all shopping cart business logic and calculation formulas.
+ * Data Storage: Saves cart items in browser localStorage so items persist across pages.
+ * Event Notification: Fires a 'foodrun:cart-updated' event whenever the cart changes
+ *                    so the navbar badge and drawer update automatically.
  */
 
 import { storage } from '../utils/storage.js';
 
 class CartService {
   constructor() {
-    this.cartKey = 'cart';
-    this.couponKey = 'active_coupon';
-    this._initDefaultCartIfEmpty();
+    this.cartStorageKey = 'cart';
+    this.couponStorageKey = 'active_coupon';
+    this._initializeDefaultCart();
   }
 
-  _initDefaultCartIfEmpty() {
-    const existing = storage.get(this.cartKey);
-    if (!existing) {
-      // Introductory starter order item
-      storage.set(this.cartKey, [
+  /**
+   * Initializes the cart with a sample dish on first visit for demonstration.
+   */
+  _initializeDefaultCart() {
+    const existingItems = storage.get(this.cartStorageKey);
+    if (!existingItems) {
+      storage.set(this.cartStorageKey, [
         {
           id: 'dish-1',
           restaurantId: 'rest-1',
@@ -31,105 +36,149 @@ class CartService {
     }
   }
 
+  /**
+   * Step 1: Read all current items in the cart
+   * @returns {Array} List of cart item objects
+   */
   getItems() {
-    return storage.get(this.cartKey, []);
+    return storage.get(this.cartStorageKey, []);
   }
 
+  /**
+   * Step 2: Add a dish to the cart (or increase quantity if already present)
+   * @param {Object} dish - The dish object to add
+   * @param {number} quantity - Quantity to add (default: 1)
+   */
   addItem(dish, quantity = 1) {
-    const items = this.getItems();
-    const cleanQty = Math.max(1, parseInt(quantity, 10) || 1);
-    const existing = items.find(i => i.id === dish.id);
+    const cartItems = this.getItems();
+    const addQuantity = Math.max(1, parseInt(quantity, 10) || 1);
+    
+    // Check if dish is already in cart
+    const existingItem = cartItems.find(item => item.id === dish.id);
 
-    if (existing) {
-      existing.quantity += cleanQty;
+    if (existingItem) {
+      existingItem.quantity += addQuantity;
     } else {
-      items.push({
+      cartItems.push({
         id: dish.id,
         restaurantId: dish.restaurantId || 'rest-1',
         restaurantName: dish.restaurantName || 'Curated Kitchen',
         name: dish.name,
         price: parseFloat(dish.price) || 0,
-        quantity: cleanQty,
+        quantity: addQuantity,
         image: dish.image || 'assets/images/dish-1.jpg'
       });
     }
 
-    storage.set(this.cartKey, items);
-    this._notify();
-    return items;
+    // Save updated cart to localStorage and notify UI
+    storage.set(this.cartStorageKey, cartItems);
+    this._broadcastCartUpdate();
+    return cartItems;
   }
 
+  /**
+   * Step 3: Increase or decrease quantity of an item
+   * @param {string} dishId - Unique ID of the dish
+   * @param {number} delta - Amount to change (+1 or -1)
+   */
   updateQuantity(dishId, delta) {
-    let items = this.getItems();
-    const item = items.find(i => i.id === dishId);
+    let cartItems = this.getItems();
+    const targetItem = cartItems.find(item => item.id === dishId);
 
-    if (item) {
-      item.quantity += delta;
-      if (item.quantity <= 0) {
-        items = items.filter(i => i.id !== dishId);
+    if (targetItem) {
+      targetItem.quantity += delta;
+      
+      // If quantity reaches 0 or below, remove item from cart
+      if (targetItem.quantity <= 0) {
+        cartItems = cartItems.filter(item => item.id !== dishId);
       }
-      storage.set(this.cartKey, items);
-      this._notify();
+      
+      storage.set(this.cartStorageKey, cartItems);
+      this._broadcastCartUpdate();
     }
-    return items;
+    return cartItems;
   }
 
+  /**
+   * Step 4: Remove a dish completely from the cart
+   * @param {string} dishId - ID of item to delete
+   */
   removeItem(dishId) {
-    let items = this.getItems();
-    items = items.filter(i => i.id !== dishId);
-    storage.set(this.cartKey, items);
-    this._notify();
-    return items;
+    let cartItems = this.getItems();
+    cartItems = cartItems.filter(item => item.id !== dishId);
+    storage.set(this.cartStorageKey, cartItems);
+    this._broadcastCartUpdate();
+    return cartItems;
   }
 
+  /**
+   * Step 5: Clear the entire cart and remove any active coupons
+   */
   clearCart() {
-    storage.set(this.cartKey, []);
-    storage.remove(this.couponKey);
-    this._notify();
+    storage.set(this.cartStorageKey, []);
+    storage.remove(this.couponStorageKey);
+    this._broadcastCartUpdate();
   }
 
-  applyCoupon(code) {
-    const cleanCode = (code || '').trim().toUpperCase();
-    if (cleanCode === 'FOODRUN20') {
-      storage.set(this.couponKey, { code: 'FOODRUN20', percentage: 20 });
-      this._notify();
+  /**
+   * Step 6: Promo Code Engine
+   * Applies a promo discount (e.g. 'FOODRUN20' gives 20% off)
+   */
+  applyCoupon(couponCode) {
+    const formattedCode = (couponCode || '').trim().toUpperCase();
+    if (formattedCode === 'FOODRUN20') {
+      storage.set(this.couponStorageKey, { code: 'FOODRUN20', percentage: 20 });
+      this._broadcastCartUpdate();
       return { success: true, message: 'Coupon FOODRUN20 applied (20% off)' };
     }
     return { success: false, message: 'Invalid promo code. Try "FOODRUN20".' };
   }
 
   getAppliedCoupon() {
-    return storage.get(this.couponKey, null);
+    return storage.get(this.couponStorageKey, null);
   }
 
   removeCoupon() {
-    storage.remove(this.couponKey);
-    this._notify();
+    storage.remove(this.couponStorageKey);
+    this._broadcastCartUpdate();
   }
 
+  /**
+   * Step 7: Calculate total item count (used by navbar badge)
+   */
   getTotalCount() {
-    const items = this.getItems();
-    return items.reduce((sum, item) => sum + (parseInt(item.quantity, 10) || 0), 0);
+    const cartItems = this.getItems();
+    return cartItems.reduce((total, item) => total + (parseInt(item.quantity, 10) || 0), 0);
   }
 
+  /**
+   * Step 8: Price Calculations (Subtotal, Discount, Delivery Fee, Tax, Total)
+   */
   getTotals() {
-    const items = this.getItems();
-    const subtotal = items.reduce((sum, item) => {
-      const p = parseFloat(item.price) || 0;
-      const q = parseInt(item.quantity, 10) || 0;
-      return sum + p * q;
+    const cartItems = this.getItems();
+    
+    // Subtotal = Sum of (price * quantity) for all items
+    const subtotal = cartItems.reduce((sum, item) => {
+      const price = parseFloat(item.price) || 0;
+      const quantity = parseInt(item.quantity, 10) || 0;
+      return sum + (price * quantity);
     }, 0);
 
-    const coupon = this.getAppliedCoupon();
+    // Discount calculation
+    const activeCoupon = this.getAppliedCoupon();
     let discount = 0;
-    if (coupon && coupon.percentage) {
-      discount = (subtotal * coupon.percentage) / 100;
+    if (activeCoupon && activeCoupon.percentage) {
+      discount = (subtotal * activeCoupon.percentage) / 100;
     }
 
-    // Delivery fee is free over $25, otherwise $1.99
-    const deliveryFee = subtotal > 25 || subtotal === 0 ? 0.00 : 1.99;
+    // Commercial rule: Free delivery over $25, otherwise $1.99
+    const deliveryFee = (subtotal > 25 || subtotal === 0) ? 0.00 : 1.99;
+    
+    // Tax calculation on discounted subtotal (~8.875% tax rate)
     const taxableSubtotal = Math.max(0, subtotal - discount);
-    const tax = taxableSubtotal * 0.08875; // NYC standard tax ~8.875%
+    const tax = taxableSubtotal * 0.08875;
+    
+    // Final Grand Total
     const total = taxableSubtotal + deliveryFee + tax;
 
     return {
@@ -139,11 +188,14 @@ class CartService {
       tax,
       total,
       itemCount: this.getTotalCount(),
-      coupon
+      coupon: activeCoupon
     };
   }
 
-  _notify() {
+  /**
+   * Step 9: Broadcast custom event so all open pages/components sync instantly
+   */
+  _broadcastCartUpdate() {
     window.dispatchEvent(new CustomEvent('foodrun:cart-updated', {
       detail: {
         items: this.getItems(),
@@ -153,4 +205,5 @@ class CartService {
   }
 }
 
+// Export a single shared instance (Singleton Pattern)
 export const cartService = new CartService();

@@ -1,39 +1,60 @@
 /**
- * FoodRun — Formatters
- * Formatting utilities for currency, dates, order status, and duration.
+ * FoodRun — Display Formatters
+ * 
+ * Purpose: Helper functions that format raw numbers and codes into human-readable text.
  */
 
+/**
+ * Format a number as a US currency string.
+ * Example: 24.5 -> "$24.50"
+ * @param {number|string} amount 
+ * @returns {string} Formatted currency
+ */
 export function formatCurrency(amount) {
-  const num = typeof amount === 'number' ? amount : parseFloat(amount) || 0;
-  return `$${num.toFixed(2)}`;
+  const numericAmount = typeof amount === 'number' ? amount : parseFloat(amount) || 0;
+  return `$${numericAmount.toFixed(2)}`;
 }
 
+/**
+ * Format an ISO date string into a user-friendly readable date.
+ * Example: "2026-10-15T19:00:00Z" -> "Oct 15, 2026, 7:00 PM"
+ * @param {string} dateString 
+ * @param {boolean} includeTime 
+ * @returns {string} Formatted date
+ */
 export function formatDate(dateString, includeTime = true) {
   if (!dateString) return 'N/A';
-  try {
-    const d = new Date(dateString);
-    if (isNaN(d.getTime())) return dateString;
 
-    const options = {
+  try {
+    const parsedDate = new Date(dateString);
+    if (isNaN(parsedDate.getTime())) return dateString;
+
+    const displayOptions = {
       month: 'short',
       day: 'numeric',
       year: 'numeric'
     };
 
     if (includeTime) {
-      options.hour = 'numeric';
-      options.minute = '2-digit';
-      options.hour12 = true;
+      displayOptions.hour = 'numeric';
+      displayOptions.minute = '2-digit';
+      displayOptions.hour12 = true;
     }
 
-    return d.toLocaleDateString('en-US', options);
-  } catch (e) {
+    return parsedDate.toLocaleDateString('en-US', displayOptions);
+  } catch (error) {
     return dateString;
   }
 }
 
-export function formatOrderStatus(status) {
-  const map = {
+/**
+ * Maps an order status code to its display label and CSS badge class.
+ * Example: 'out_for_delivery' -> { label: 'Out for Delivery', className: 'status-pill status-delivering' }
+ * @param {string} rawStatus 
+ * @returns {Object}
+ */
+export function formatOrderStatus(rawStatus) {
+  const statusLookup = {
     pending: { label: 'Pending', className: 'status-pill status-pending' },
     preparing: { label: 'Preparing', className: 'status-pill status-preparing' },
     out_for_delivery: { label: 'Out for Delivery', className: 'status-pill status-delivering' },
@@ -41,10 +62,16 @@ export function formatOrderStatus(status) {
     cancelled: { label: 'Cancelled', className: 'status-pill status-cancelled' }
   };
 
-  const key = (status || '').toLowerCase().replace(/\s+/g, '_');
-  return map[key] || { label: status || 'Unknown', className: 'status-pill' };
+  const normalizedKey = (rawStatus || '').toLowerCase().replace(/\s+/g, '_');
+  return statusLookup[normalizedKey] || { label: rawStatus || 'Unknown', className: 'status-pill' };
 }
 
+/**
+ * Format delivery duration into a readable range.
+ * Example: 25 -> "25–35 min"
+ * @param {number} minutes 
+ * @returns {string}
+ */
 export function formatDeliveryTime(minutes) {
   if (!minutes) return '20–30 min';
   return `${minutes}–${minutes + 10} min`;
