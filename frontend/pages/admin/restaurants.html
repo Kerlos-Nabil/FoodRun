@@ -112,8 +112,8 @@
           </span>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div style="background: rgba(255, 112, 67, 0.12); border: 1px solid rgba(255,112,67,0.3); border-radius: var(--radius-sm); padding: 5px 12px; font-size: 0.78rem; color: var(--color-accent-highlight); font-weight: 700;">
+        <div class="admin-topbar-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="admin-api-badge" style="background: rgba(255, 112, 67, 0.12); border: 1px solid rgba(255,112,67,0.3); border-radius: var(--radius-sm); padding: 5px 12px; font-size: 0.78rem; color: var(--color-accent-highlight); font-weight: 700;">
             ⚡ JSON / Future REST API Layer
           </div>
           <a href="../../index.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
@@ -140,9 +140,9 @@
 
         <!-- Toolbar -->
         <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-lg); display: flex; gap: var(--space-md); flex-wrap: wrap; align-items: center; justify-content: space-between;">
-          <div style="display: flex; gap: var(--space-md); flex-grow: 1; max-width: 600px;">
-            <input type="text" id="restaurantSearch" class="form-input" placeholder="Search kitchen name or cuisine..." style="flex-grow: 1; padding: 9px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
-            <select id="cuisineFilter" style="padding: 9px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+          <div style="display: flex; gap: var(--space-md); flex-grow: 1; max-width: 600px; flex-wrap: wrap;">
+            <input type="text" id="restaurantSearch" class="form-input" placeholder="Search kitchen name or cuisine..." style="flex: 1 1 200px; padding: 9px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
+            <select id="cuisineFilter" style="flex: 1 1 140px; padding: 9px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); min-height: 40px;">
               <option value="all">All Cuisines</option>
               <option value="italian">Italian</option>
               <option value="japanese">Japanese</option>
