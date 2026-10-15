@@ -149,25 +149,67 @@ export function initNavbar(activeKey = 'home') {
     }
   }
 
+  function isNavLinkMatch(href, key) {
+    if (!href || !key) return false;
+    const cleanHref = href.split('?')[0].split('#')[0];
+
+    switch (key) {
+      case 'home':
+        return !cleanHref.includes('pages/') &&
+               !cleanHref.includes('admin/') &&
+               !cleanHref.includes('restaurants') &&
+               !cleanHref.includes('food') &&
+               !cleanHref.includes('cart') &&
+               !cleanHref.includes('checkout') &&
+               !cleanHref.includes('demo') &&
+               !cleanHref.includes('account') &&
+               !cleanHref.includes('auth') &&
+               (cleanHref === 'index.html' || cleanHref === './index.html' || cleanHref.endsWith('/index.html') || cleanHref === '/' || cleanHref === '');
+
+      case 'restaurants':
+        return cleanHref.includes('restaurants');
+
+      case 'search':
+      case 'food':
+        return cleanHref.includes('food') || cleanHref.includes('search');
+
+      case 'cart':
+        return cleanHref.includes('cart') || cleanHref.includes('checkout');
+
+      case 'demo':
+        return cleanHref.includes('demo');
+
+      case 'account':
+        return cleanHref.includes('account') || cleanHref.includes('auth');
+
+      case 'admin':
+        return cleanHref.includes('admin');
+
+      default:
+        return false;
+    }
+  }
+
   // Synchronize active link on navigation items
   if (activeKey) {
     container.querySelectorAll('.nav-links .nav-link').forEach(link => {
       link.classList.remove('active');
       const a = link.querySelector('a');
-      if (a) {
-        const href = a.getAttribute('href') || '';
-        const isMatch = (activeKey === 'home' && href.endsWith('index.html') && !href.includes('/pages/') && !href.includes('/admin/')) ||
-          (activeKey === 'restaurants' && href.includes('/restaurants/')) ||
-          (activeKey === 'search' && href.includes('/food/search.html')) ||
-          (activeKey === 'food' && (href.includes('/food/search.html') || href.includes('/food/'))) ||
-          (activeKey === 'cart' && href.includes('/cart/')) ||
-          (activeKey === 'demo' && href.includes('/demo.html')) ||
-          (activeKey === 'account' && (href.includes('/account/') || href.includes('/auth/')));
-        if (isMatch) {
-          link.classList.add('active');
-        }
+      if (a && isNavLinkMatch(a.getAttribute('href') || '', activeKey)) {
+        link.classList.add('active');
       }
     });
+
+    // Also synchronize active link in mobile drawer menu
+    const mobileUl = document.querySelector('.mobile-nav-links');
+    if (mobileUl) {
+      mobileUl.querySelectorAll('a').forEach(a => {
+        a.classList.remove('active');
+        if (isNavLinkMatch(a.getAttribute('href') || '', activeKey)) {
+          a.classList.add('active');
+        }
+      });
+    }
   }
 
   syncAuthState();
