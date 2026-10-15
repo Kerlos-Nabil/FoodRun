@@ -38,11 +38,18 @@
 
   /* Navbar collapse */
   .nav-links {
-    display: none;
+    display: none !important;
   }
 
   .mobile-toggle {
-    display: flex;
+    display: flex !important;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Hide desktop Sign In button on mobile since it is inside the mobile drawer */
+  .nav-actions #navAuthBtn {
+    display: none !important;
   }
 
   /* Hero */
@@ -234,22 +241,27 @@
 .mobile-nav {
   position: fixed;
   top: 0;
-  left: -100%;
+  left: 0;
   width: 82%;
   max-width: 320px;
   height: 100%;
   background-color: var(--bg-elevated);
   border-right: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-modal);
-  z-index: calc(var(--z-navbar) + 2);
-  transition: left var(--transition-smooth);
+  z-index: 1200;
+  transform: translateX(-100%);
+  transition: transform var(--transition-smooth);
   display: flex;
   flex-direction: column;
   padding: var(--space-lg);
+  pointer-events: none;
+  visibility: hidden;
 }
 
 .mobile-nav.active {
-  left: 0;
+  transform: translateX(0);
+  pointer-events: auto;
+  visibility: visible;
 }
 
 .mobile-nav-header {
@@ -271,6 +283,7 @@
   color: var(--text-secondary);
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
+  cursor: pointer;
   transition: all var(--transition-fast);
 }
 
@@ -309,13 +322,15 @@
   background-color: var(--bg-overlay);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  z-index: calc(var(--z-navbar) + 1);
+  z-index: 1199;
   opacity: 0;
   visibility: hidden;
-  transition: all var(--transition-base);
+  pointer-events: none;
+  transition: opacity var(--transition-base), visibility var(--transition-base);
 }
 
 .mobile-nav-overlay.active {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }

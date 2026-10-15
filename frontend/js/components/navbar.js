@@ -200,26 +200,36 @@ export function initNavbar(activeKey = 'home') {
 
   // Mobile menu interactions
   const mobileToggle = document.getElementById('mobileToggle');
-  const mobileNav = document.getElementById('mobileNav');
-  const mobileNavClose = document.getElementById('mobileNavClose');
-  const mobileNavOverlay = document.getElementById('mobileNavOverlay');
 
-  if (mobileToggle && mobileNav && mobileNavOverlay) {
-    const openMenu = () => {
-      mobileNav.classList.add('active');
-      mobileNavOverlay.classList.add('active');
-      document.body.style.overflow = 'hidden';
+  if (mobileToggle) {
+    const openMenu = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      const nav = document.getElementById('mobileNav');
+      const overlay = document.getElementById('mobileNavOverlay');
+      if (nav && overlay) {
+        nav.classList.add('active');
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
     };
 
-    const closeMenu = () => {
-      mobileNav.classList.remove('active');
-      mobileNavOverlay.classList.remove('active');
-      document.body.style.overflow = '';
+    const closeMenu = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      const nav = document.getElementById('mobileNav');
+      const overlay = document.getElementById('mobileNavOverlay');
+      if (nav && overlay) {
+        nav.classList.remove('active');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
     };
 
     mobileToggle.addEventListener('click', openMenu);
-    if (mobileNavClose) mobileNavClose.addEventListener('click', closeMenu);
-    mobileNavOverlay.addEventListener('click', closeMenu);
+    
+    const navClose = document.getElementById('mobileNavClose');
+    const navOverlay = document.getElementById('mobileNavOverlay');
+    if (navClose) navClose.addEventListener('click', closeMenu);
+    if (navOverlay) navOverlay.addEventListener('click', closeMenu);
 
     document.querySelectorAll('.mobile-nav-links a').forEach(link => {
       link.addEventListener('click', closeMenu);

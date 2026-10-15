@@ -37,35 +37,7 @@ export function initAdminLayout(activeKey = 'dashboard') {
   const topbar = document.querySelector('.admin-topbar');
   const adminMain = document.querySelector('.admin-main');
 
-  // Insert demo notification banner inside admin workspace if in demo mode
-  if (isDemo && adminMain && !document.getElementById('adminDemoModeBanner')) {
-    const demoBanner = document.createElement('div');
-    demoBanner.id = 'adminDemoModeBanner';
-    demoBanner.style.cssText = `
-      background: linear-gradient(90deg, rgba(255,112,67,0.18) 0%, rgba(22,31,48,0.95) 100%);
-      border-bottom: 1px solid rgba(255,112,67,0.35);
-      padding: 7px 24px;
-      font-size: 0.78rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #F8FAFC;
-      z-index: 50;
-      flex-wrap: wrap;
-      gap: 8px;
-    `;
-    demoBanner.innerHTML = `
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="background: var(--color-accent, #FF7043); color: #FFF; font-weight: 800; padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; letter-spacing: 0.04em;">DEMO MODE ACTIVE</span>
-        <span style="color: var(--text-secondary, #94A3B8);">Admin operations use mock data and browser storage. No real database or PHP backend is connected.</span>
-      </div>
-      <div style="display: flex; gap: 12px; align-items: center;">
-        <a href="${resolvePath('pages/admin/settings.html')}" style="color: var(--color-accent-highlight, #FF8A65); text-decoration: none; font-weight: 700;">API Settings ⚙️</a>
-        <a href="${resolvePath('pages/demo.html')}" style="color: #FFF; text-decoration: underline; font-weight: 600;">Demo Hub ↗</a>
-      </div>
-    `;
-    adminMain.prepend(demoBanner);
-  }
+
 
   const navItems = [
     { key: 'dashboard', label: 'Dashboard', url: 'index.html', icon: '📊' },

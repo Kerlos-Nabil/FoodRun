@@ -32,11 +32,7 @@ import { formatCurrency } from './utils/formatters.js';
     const cartTotalAmount = document.getElementById('cartTotalAmount');
     const checkoutBtn = document.getElementById('checkoutBtn');
 
-    // Mobile Nav References
-    const mobileToggle = document.getElementById('mobileToggle');
-    const mobileNav = document.getElementById('mobileNav');
-    const mobileNavClose = document.getElementById('mobileNavClose');
-    const mobileNavOverlay = document.getElementById('mobileNavOverlay');
+
 
     // Search & Navigation
     const navSearchTrigger = document.getElementById('navSearchTrigger');
@@ -475,31 +471,7 @@ import { formatCurrency } from './utils/formatters.js';
       });
     }
 
-    // --------------------------------------------------------------------------
-    // Mobile Navigation Drawer
-    // --------------------------------------------------------------------------
-    function openMobileNav() {
-      if (mobileNav && mobileNavOverlay) {
-        mobileNav.classList.add('active');
-        mobileNavOverlay.classList.add('active');
-        document.body.style.overflow = 'hidden';
-      }
-    }
-
-    function closeMobileNav() {
-      if (mobileNav && mobileNavOverlay) {
-        mobileNav.classList.remove('active');
-        mobileNavOverlay.classList.remove('active');
-        document.body.style.overflow = '';
-      }
-    }
-
-    if (mobileToggle) mobileToggle.addEventListener('click', openMobileNav);
-    if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
-    if (mobileNavOverlay) mobileNavOverlay.addEventListener('click', closeMobileNav);
-    document.querySelectorAll('.mobile-nav-links a').forEach(link => {
-      link.addEventListener('click', closeMobileNav);
-    });
+    // Mobile Navigation Drawer is initialized centrally by initNavbar('home')
 
     // --------------------------------------------------------------------------
     // Category Tabs Filtering (Homepage Dishes)

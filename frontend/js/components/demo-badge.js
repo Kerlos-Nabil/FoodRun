@@ -14,62 +14,11 @@ import { resolvePath } from '../utils/helpers.js';
 import { authService } from '../services/auth-service.js';
 
 export function initDemoBadge() {
-  if (document.getElementById('foodrunDemoPill')) return;
-
-  const isDemo = APP_CONFIG.isDemo();
-  const currentUser = authService.getCurrentUser();
-
-  // Create floating Demo Pill Indicator
-  const pill = document.createElement('div');
-  pill.id = 'foodrunDemoPill';
-  pill.setAttribute('role', 'region');
-  pill.setAttribute('aria-label', 'Demo Mode Indicator');
-  pill.style.cssText = `
-    position: fixed;
-    bottom: 20px;
-    left: 20px;
-    z-index: 9999;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(22, 31, 48, 0.95);
-    border: 1px solid ${isDemo ? 'rgba(255, 112, 67, 0.6)' : 'rgba(52, 211, 153, 0.6)'};
-    padding: 6px 14px;
-    border-radius: var(--radius-full, 9999px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(8px);
-    font-family: inherit;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--text-primary, #F8FAFC);
-    cursor: pointer;
-    user-select: none;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s;
-  `;
-
-  const dotColor = isDemo ? '#FF7043' : '#34D399';
-  const modeText = isDemo ? 'DEMO MODE' : 'API MODE';
-  const subText = isDemo ? 'Mock Data Active' : 'PHP REST API';
-
-  pill.innerHTML = `
-    <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: ${dotColor}; box-shadow: 0 0 8px ${dotColor};"></span>
-    <span style="letter-spacing: 0.04em; color: ${isDemo ? '#FF8A65' : '#34D399'}; font-weight: 800;">${modeText}</span>
-    <span style="opacity: 0.5;">|</span>
-    <span style="color: var(--text-secondary, #94A3B8); font-weight: 500;">${subText}</span>
-    <span style="font-size: 0.7rem; opacity: 0.8; margin-left: 2px;">⚡ Nav ▾</span>
-  `;
-
-  pill.addEventListener('mouseenter', () => {
-    pill.style.transform = 'translateY(-2px) scale(1.02)';
-  });
-  pill.addEventListener('mouseleave', () => {
-    pill.style.transform = 'translateY(0) scale(1)';
-  });
-
-  pill.addEventListener('click', toggleDemoModal);
-  document.body.appendChild(pill);
-
-  createDemoModal();
+  // Suppress and remove floating demo mode pill as requested
+  const existingPill = document.getElementById('foodrunDemoPill');
+  if (existingPill) existingPill.remove();
+  const existingModal = document.getElementById('foodrunDemoModal');
+  if (existingModal) existingModal.remove();
 }
 
 function createDemoModal() {
