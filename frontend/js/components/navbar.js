@@ -244,8 +244,7 @@ export function initNavbar(activeKey = 'home') {
   const mobileToggle = document.getElementById('mobileToggle');
 
   if (mobileToggle) {
-    const openMenu = (e) => {
-      if (e && e.preventDefault) e.preventDefault();
+    const openMenu = () => {
       const nav = document.getElementById('mobileNav');
       const overlay = document.getElementById('mobileNavOverlay');
       if (nav && overlay) {
@@ -255,27 +254,45 @@ export function initNavbar(activeKey = 'home') {
       }
     };
 
-    const closeMenu = (e) => {
-      if (e && e.preventDefault) e.preventDefault();
+    const closeMenu = () => {
       const nav = document.getElementById('mobileNav');
       const overlay = document.getElementById('mobileNavOverlay');
-      if (nav && overlay) {
-        nav.classList.remove('active');
-        overlay.classList.remove('active');
-        document.body.style.overflow = '';
-      }
+      if (nav) nav.classList.remove('active');
+      if (overlay) overlay.classList.remove('active');
+      document.body.style.overflow = '';
     };
 
-    mobileToggle.addEventListener('click', openMenu);
+    mobileToggle.addEventListener('click', (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      openMenu();
+    });
 
     const navClose = document.getElementById('mobileNavClose');
     const navOverlay = document.getElementById('mobileNavOverlay');
-    if (navClose) navClose.addEventListener('click', closeMenu);
-    if (navOverlay) navOverlay.addEventListener('click', closeMenu);
+    if (navClose) {
+      navClose.addEventListener('click', (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        closeMenu();
+      });
+    }
+    if (navOverlay) {
+      navOverlay.addEventListener('click', (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        closeMenu();
+      });
+    }
 
-    document.querySelectorAll('.mobile-nav-links a').forEach(link => {
-      link.addEventListener('click', closeMenu);
-    });
+    // Event delegation on mobile navigation drawer to close drawer on link click WITHOUT preventing navigation
+    const mobileNav = document.getElementById('mobileNav');
+    if (mobileNav) {
+      mobileNav.addEventListener('click', (e) => {
+        const link = e.target.closest('a');
+        if (link) {
+          // Allow default navigation to proceed normally - do NOT preventDefault!
+          closeMenu();
+        }
+      });
+    }
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeMenu();

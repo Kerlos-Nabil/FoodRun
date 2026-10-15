@@ -494,12 +494,32 @@ import { formatCurrency } from './utils/formatters.js';
       }
     }
 
-    if (mobileToggle) mobileToggle.addEventListener('click', openMobileNav);
-    if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
-    if (mobileNavOverlay) mobileNavOverlay.addEventListener('click', closeMobileNav);
-    document.querySelectorAll('.mobile-nav-links a').forEach(link => {
-      link.addEventListener('click', closeMobileNav);
-    });
+    if (mobileToggle) {
+      mobileToggle.addEventListener('click', (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        openMobileNav();
+      });
+    }
+    if (mobileNavClose) {
+      mobileNavClose.addEventListener('click', (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        closeMobileNav();
+      });
+    }
+    if (mobileNavOverlay) {
+      mobileNavOverlay.addEventListener('click', (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        closeMobileNav();
+      });
+    }
+    if (mobileNav) {
+      mobileNav.addEventListener('click', (e) => {
+        const link = e.target.closest('a');
+        if (link) {
+          closeMobileNav();
+        }
+      });
+    }
 
     // --------------------------------------------------------------------------
     // Category Tabs Filtering (Homepage Dishes)

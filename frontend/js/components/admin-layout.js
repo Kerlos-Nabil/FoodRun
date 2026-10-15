@@ -120,9 +120,37 @@ export function initAdminLayout(activeKey = 'dashboard') {
 
   // Sidebar toggle logic for mobile and tablet
   const toggleBtn = document.getElementById('adminSidebarToggle');
+  let adminOverlay = document.getElementById('adminSidebarOverlay');
+  if (!adminOverlay) {
+    adminOverlay = document.createElement('div');
+    adminOverlay.id = 'adminSidebarOverlay';
+    adminOverlay.className = 'admin-sidebar-overlay';
+    document.body.appendChild(adminOverlay);
+  }
+
+  const closeAdminSidebar = () => {
+    if (sidebar) sidebar.classList.remove('open');
+    if (adminOverlay) adminOverlay.classList.remove('open');
+  };
+
   if (toggleBtn && sidebar) {
-    toggleBtn.addEventListener('click', () => {
-      sidebar.classList.toggle('open');
+    toggleBtn.addEventListener('click', (e) => {
+      if (e && e.stopPropagation) e.stopPropagation();
+      const isOpen = sidebar.classList.toggle('open');
+      if (adminOverlay) adminOverlay.classList.toggle('open', isOpen);
+    });
+  }
+
+  if (adminOverlay) {
+    adminOverlay.addEventListener('click', closeAdminSidebar);
+  }
+
+  if (sidebar) {
+    sidebar.addEventListener('click', (e) => {
+      const link = e.target.closest('a');
+      if (link) {
+        closeAdminSidebar();
+      }
     });
   }
 }
