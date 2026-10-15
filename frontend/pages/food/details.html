@@ -172,7 +172,7 @@
               </div>
 
               <button id="btnAddToCart" class="btn-primary" type="button" style="flex-grow: 1; padding: 12px 20px; font-size: 1rem;">
-                Add to Order Bag • <span id="btnTotalPrice">$16.50</span>
+                <span id="btnAddToCartLabel">Add to Order Bag</span> • <span id="btnTotalPrice">$16.50</span>
               </button>
             </div>
 
@@ -271,6 +271,7 @@
     const qtyPlus = document.getElementById('qtyPlus');
     const qtyVal = document.getElementById('qtyVal');
     const btnAddToCart = document.getElementById('btnAddToCart');
+    const btnAddToCartLabel = document.getElementById('btnAddToCartLabel');
     const btnTotalPrice = document.getElementById('btnTotalPrice');
 
     let currentDish = null;
@@ -351,9 +352,9 @@
       }, quantity);
 
       showToast(`Added ${quantity}x ${currentDish.name} to bag`, 'success');
-      btnAddToCart.textContent = '✓ Added to Order Bag';
+      if (btnAddToCartLabel) btnAddToCartLabel.textContent = '✓ Added to Order Bag';
       setTimeout(() => {
-        btnAddToCart.innerHTML = `Add to Order Bag • <span id="btnTotalPrice">${formatCurrency(currentDish.price * quantity)}</span>`;
+        if (btnAddToCartLabel) btnAddToCartLabel.textContent = 'Add to Order Bag';
       }, 1400);
     });
 

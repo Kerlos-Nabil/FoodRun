@@ -208,6 +208,7 @@
     import { cartService } from '../../js/services/cart-service.js';
     import { storage } from '../../js/utils/storage.js';
     import { formatCurrency } from '../../js/utils/formatters.js';
+    import { resolvePath } from '../../js/utils/helpers.js';
     import { showToast } from '../../js/components/toast.js';
 
     initNavbar('account');
@@ -217,7 +218,7 @@
     const container = document.getElementById('wishlistContainer');
 
     async function loadWishlist() {
-      let savedIds = storage.get(wishlistKey, ['food-1', 'food-2', 'food-5']);
+      let savedIds = storage.get(wishlistKey, ['dish-1', 'dish-2', 'dish-5']);
       if (!Array.isArray(savedIds)) savedIds = [];
 
       const allFoods = await foodService.getAll();
@@ -238,7 +239,7 @@
       container.innerHTML = favoriteFoods.map(food => `
         <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); display: flex; flex-direction: column;">
           <div style="position: relative; height: 180px; overflow: hidden;">
-            <img src="../../${food.image}" alt="${food.name}" style="width: 100%; height: 100%; object-fit: cover;">
+            <img src="${resolvePath(food.image)}" alt="${food.name}" style="width: 100%; height: 100%; object-fit: cover;">
             <button class="btn-icon btn-remove-wishlist" data-id="${food.id}" title="Remove from Favorites" style="position: absolute; top: 10px; right: 10px; background: rgba(14,20,32,0.85); color: #EF4444; border: 1px solid rgba(239,68,68,0.4); width: 34px; height: 34px; border-radius: 50%;">
               ❤️
             </button>

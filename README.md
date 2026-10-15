@@ -187,7 +187,7 @@ export const apiConfig = {
 ## 6. Demo Accounts & Testing
 
 To test role-based behavior:
-* **Demo Customer:** `elena.rostova@example.com` (Password: `demo1234`)
-* **Demo Administrator:** `admin@foodrun.com` (Password: `admin1234`)
-* Click the quick-fill buttons on the [Sign In Page](pages/auth/login.html) to toggle between Customer and Admin instantly.
+* **Demo Customer:** `elena.rostova@example.com` (Password: `Customer@123`)
+* **Demo Administrator:** `admin@gmail.com` (Password: `Admin@123`)
+* Click the quick-fill buttons on the [Sign In Page](frontend/pages/auth/login.html) to toggle between Customer and Admin instantly.
 * Coupon code for testing discounts: **`FOODRUN20`** (20% off your order).

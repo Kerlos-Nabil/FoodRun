@@ -137,12 +137,14 @@
             <input type="text" id="searchDishes" class="form-input" placeholder="Search dish name or ingredient..." style="flex-grow: 1; padding: 9px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
             <select id="categoryFilter" style="padding: 9px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary);">
               <option value="all">All Categories</option>
-              <option value="cat-1">Pasta & Risotto</option>
-              <option value="cat-2">Japanese & Sushi</option>
-              <option value="cat-3">Wood-Fired Pizza</option>
-              <option value="cat-4">Artisanal Burgers</option>
-              <option value="cat-5">Gourmet Salads</option>
+              <option value="cat-1">Burgers</option>
+              <option value="cat-2">Pizza</option>
+              <option value="cat-3">Sushi</option>
+              <option value="cat-4">Pasta</option>
+              <option value="cat-5">Hot Chicken</option>
               <option value="cat-6">Desserts</option>
+              <option value="cat-7">Healthy Bowls</option>
+              <option value="cat-8">Drinks & Brews</option>
             </select>
           </div>
           <span id="productCountTag" class="badge badge-secondary">0 Dishes</span>
@@ -192,6 +194,7 @@
   <script type="module">
     import { initAdminLayout } from '../../js/components/admin-layout.js';
     import { foodService } from '../../js/services/food-service.js';
+    import { categoryService } from '../../js/services/category-service.js';
     import { formatCurrency } from '../../js/utils/formatters.js';
     import { showToast } from '../../js/components/toast.js';
 
@@ -207,6 +210,16 @@
     const deleteDialog = document.getElementById('deleteDialog');
 
     async function loadProducts() {
+      try {
+        const cats = await categoryService.getAll();
+        if (cats && cats.length > 0) {
+          const currentVal = categorySelect.value;
+          categorySelect.innerHTML = `<option value="all">All Categories</option>` + cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+          categorySelect.value = currentVal || 'all';
+        }
+      } catch (err) {
+        console.warn('Could not dynamically load categories:', err);
+      }
       allProducts = await foodService.getAll();
       renderProducts();
     }

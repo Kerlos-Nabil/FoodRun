@@ -211,6 +211,7 @@
   <script type="module">
     import { initNavbar } from '../../js/components/navbar.js';
     import { initFooter } from '../../js/components/footer.js';
+    import { authService } from '../../js/services/auth-service.js';
     import { userService } from '../../js/services/user-service.js';
     import { formatDate } from '../../js/utils/formatters.js';
     import { showToast } from '../../js/components/toast.js';
@@ -218,10 +219,11 @@
     initNavbar('account');
     initFooter();
 
+    const currentUser = authService.getCurrentUser() || { id: 'user-1' };
     const container = document.getElementById('notificationsContainer');
 
     async function loadNotifications() {
-      const list = await userService.getNotifications('user-1');
+      const list = await userService.getNotifications(currentUser.id);
 
       if (!list || list.length === 0) {
         container.innerHTML = `
@@ -254,7 +256,7 @@
     }
 
     document.getElementById('btnMarkAllRead').addEventListener('click', async () => {
-      const list = await userService.getNotifications('user-1');
+      const list = await userService.getNotifications(currentUser.id);
       for (const item of list) {
         await userService.markNotificationRead(item.id);
       }

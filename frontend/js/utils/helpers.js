@@ -31,7 +31,10 @@ export function getBasePath() {
  */
 export function resolvePath(relativePath) {
   if (!relativePath) return '';
-  if (relativePath.startsWith('http://') || relativePath.startsWith('https://') || relativePath.startsWith('data:')) {
+  if (relativePath.startsWith('http://') || relativePath.startsWith('https://') || relativePath.startsWith('data:') || relativePath.startsWith('#')) {
+    return relativePath;
+  }
+  if (relativePath.startsWith('../')) {
     return relativePath;
   }
   const cleanPath = relativePath.startsWith('/') ? relativePath.slice(1) : relativePath;

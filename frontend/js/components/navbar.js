@@ -108,6 +108,26 @@ export function initNavbar(activeKey = 'home') {
     initAdminBar();
   }
 
+  // Synchronize active link on navigation items
+  if (activeKey) {
+    container.querySelectorAll('.nav-links .nav-link').forEach(link => {
+      link.classList.remove('active');
+      const a = link.querySelector('a');
+      if (a) {
+        const href = a.getAttribute('href') || '';
+        const isMatch = (activeKey === 'home' && href.endsWith('index.html') && !href.includes('/pages/')) ||
+                        (activeKey === 'restaurants' && href.includes('/restaurants/')) ||
+                        (activeKey === 'search' && href.includes('/food/search.html')) ||
+                        (activeKey === 'food' && (href.includes('/food/search.html') || href.includes('/food/'))) ||
+                        (activeKey === 'cart' && href.includes('/cart/')) ||
+                        (activeKey === 'account' && (href.includes('/account/') || href.includes('/auth/')));
+        if (isMatch) {
+          link.classList.add('active');
+        }
+      }
+    });
+  }
+
   syncAuthState();
   window.addEventListener('foodrun:auth-changed', syncAuthState);
 

@@ -173,14 +173,14 @@
                 Category *
               </label>
               <select id="prodCategory" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
-                <option value="cat-1">Pasta & Risotto</option>
-                <option value="cat-2">Japanese & Sushi</option>
-                <option value="cat-3">Wood-Fired Pizza</option>
-                <option value="cat-4">Artisanal Burgers</option>
-                <option value="cat-5">Gourmet Salads</option>
+                <option value="cat-1">Burgers</option>
+                <option value="cat-2">Pizza</option>
+                <option value="cat-3">Sushi</option>
+                <option value="cat-4">Pasta</option>
+                <option value="cat-5">Hot Chicken</option>
                 <option value="cat-6">Desserts</option>
-                <option value="cat-7">Steaks & Grills</option>
-                <option value="cat-8">Beverages</option>
+                <option value="cat-7">Healthy Bowls</option>
+                <option value="cat-8">Drinks & Brews</option>
               </select>
             </div>
             <div>
@@ -188,12 +188,12 @@
                 Assigned Kitchen *
               </label>
               <select id="prodRestaurant" required style="width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem;">
-                <option value="rest-1">L’Osteria Del Sole</option>
-                <option value="rest-2">Miyako Artisan Sushi</option>
-                <option value="rest-3">Fire & Flour Craft Pizzeria</option>
-                <option value="rest-4">The Iron Skillet Gourmet Burgers</option>
-                <option value="rest-5">Botanica Clean Kitchen</option>
-                <option value="rest-6">Maison Pierre Patisserie</option>
+                <option value="rest-1">The Truffle Room</option>
+                <option value="rest-2">Sakura Izakaya</option>
+                <option value="rest-3">Nonna's Hearth</option>
+                <option value="rest-4">Golden Crumb Bakery</option>
+                <option value="rest-5">Verde Botanica</option>
+                <option value="rest-6">Firebird Yard</option>
               </select>
             </div>
           </div>
@@ -254,6 +254,8 @@
   <script type="module">
     import { initAdminLayout } from '../../js/components/admin-layout.js';
     import { foodService } from '../../js/services/food-service.js';
+    import { categoryService } from '../../js/services/category-service.js';
+    import { restaurantService } from '../../js/services/restaurant-service.js';
     import { getQueryParams } from '../../js/utils/helpers.js';
     import { showToast } from '../../js/components/toast.js';
 
@@ -268,6 +270,29 @@
     const btnSubmit = document.getElementById('btnSubmitForm');
 
     async function initForm() {
+      try {
+        const [categories, restaurants] = await Promise.all([
+          categoryService.getAll(),
+          restaurantService.getAll()
+        ]);
+
+        const catSelect = document.getElementById('prodCategory');
+        if (categories && categories.length > 0) {
+          catSelect.innerHTML = categories.map(c => `
+            <option value="${c.id}">${c.name}</option>
+          `).join('');
+        }
+
+        const restSelect = document.getElementById('prodRestaurant');
+        if (restaurants && restaurants.length > 0) {
+          restSelect.innerHTML = restaurants.map(r => `
+            <option value="${r.id}">${r.name}</option>
+          `).join('');
+        }
+      } catch (err) {
+        console.warn('Could not dynamically load categories/restaurants:', err);
+      }
+
       if (editId) {
         formTitle.textContent = 'Edit Culinary Dish';
         breadcrumbAction.textContent = 'Edit Dish';

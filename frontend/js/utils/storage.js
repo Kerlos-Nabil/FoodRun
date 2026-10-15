@@ -5,10 +5,16 @@
 
 const STORAGE_PREFIX = 'foodrun_';
 
+function getFullKey(key) {
+  if (!key) return '';
+  return key.startsWith(STORAGE_PREFIX) ? key : `${STORAGE_PREFIX}${key}`;
+}
+
 export const storage = {
   get(key, defaultValue = null) {
     try {
-      const raw = localStorage.getItem(`${STORAGE_PREFIX}${key}`);
+      const fullKey = getFullKey(key);
+      const raw = localStorage.getItem(fullKey);
       if (raw === null) return defaultValue;
       return JSON.parse(raw);
     } catch (err) {
@@ -19,7 +25,8 @@ export const storage = {
 
   set(key, value) {
     try {
-      localStorage.setItem(`${STORAGE_PREFIX}${key}`, JSON.stringify(value));
+      const fullKey = getFullKey(key);
+      localStorage.setItem(fullKey, JSON.stringify(value));
       return true;
     } catch (err) {
       console.warn(`[Storage] Failed to write key "${key}":`, err);
@@ -29,7 +36,8 @@ export const storage = {
 
   remove(key) {
     try {
-      localStorage.removeItem(`${STORAGE_PREFIX}${key}`);
+      const fullKey = getFullKey(key);
+      localStorage.removeItem(fullKey);
       return true;
     } catch (err) {
       console.warn(`[Storage] Failed to remove key "${key}":`, err);

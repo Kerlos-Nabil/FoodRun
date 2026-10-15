@@ -85,8 +85,11 @@ export function initAdminLayout(activeKey = 'dashboard') {
   // Ensure active class is set on links
   if (sidebar) {
     sidebar.querySelectorAll('.admin-nav-link').forEach(link => {
-      const href = link.getAttribute('href');
-      if (href && href.includes(activeKey)) {
+      const href = link.getAttribute('href') || '';
+      link.classList.remove('active');
+      const isMatch = (activeKey === 'dashboard' && (href === 'index.html' || href.endsWith('/admin/index.html') || href.endsWith('/admin/'))) ||
+                      (activeKey !== 'dashboard' && activeKey && href.includes(activeKey));
+      if (isMatch) {
         link.classList.add('active');
       }
     });
