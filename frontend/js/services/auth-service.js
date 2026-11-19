@@ -1,22 +1,27 @@
 /**
  * FoodRun — Authentication & Session Service
  * 
- * Purpose: Manages user login, registration, logout, and role verification (Customer vs Admin).
- * Session Storage: Stores the currently authenticated user in localStorage.
- * Event Notification: Dispatches 'foodrun:auth-changed' whenever the login status changes.
+ * Purpose: Manages user authentication, JWT session persistence, and role verification
+ * via the backend REST API.
  */
 
 import { storage } from '../utils/storage.js';
 import { apiClient } from './api-client.js';
-import { APP_CONFIG } from '../config/app-config.js';
 
 class AuthService {
   constructor() {
     this.sessionStorageKey = 'active_user';
+
+    // Auto-logout when API returns 401 Unauthorized
+    if (typeof window !== 'undefined') {
+      window.addEventListener('foodrun:unauthorized', () => {
+        this.logout();
+      });
+    }
   }
 
   /**
-   * Helper: Saves user profile and optional token into storage
+   * Helper: Saves user profile and JWT token into persistent browser storage
    */
   _saveSession(user, token = null) {
     storage.set(this.sessionStorageKey, user);
@@ -25,9 +30,10 @@ class AuthService {
       localStorage.setItem('foodrun_active_user', JSON.stringify(user));
       if (token) {
         localStorage.setItem('foodrun_auth_token', token);
+        localStorage.setItem('token', token);
       }
     } catch (e) {
-      // Handles rare browser storage quota errors
+      console.warn('[AuthService] Storage write error:', e);
     }
   }
 
@@ -45,7 +51,19 @@ class AuthService {
   }
 
   /**
-   * Checks if any user is currently logged in
+   * Retrieves active JWT token
+   * @returns {string|null}
+   */
+  getToken() {
+    try {
+      return localStorage.getItem('foodrun_auth_token') || localStorage.getItem('token') || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * Checks if any user is currently authenticated
    * @returns {boolean}
    */
   isAuthenticated() {
@@ -62,157 +80,102 @@ class AuthService {
   }
 
   /**
-   * Quick 1-Click Login for Demo: Administrator Persona
-   */
-  loginAsDemoAdmin() {
-    const adminPersona = {
-      id: 'admin-master',
-      fullName: 'Demo Administrator',
-      email: 'admin@gmail.com',
-      role: 'admin',
-      avatar: 'assets/images/avatar-2.jpg',
-      phone: '+1 (212) 555-0100'
-    };
-    this._saveSession(adminPersona, 'demo-admin-token');
-    this._broadcastAuthChange();
-    return adminPersona;
-  }
-
-  /**
-   * Quick 1-Click Login for Demo: Regular Customer Persona
-   */
-  loginAsDemoCustomer() {
-    const customerPersona = {
-      id: 'user-1',
-      fullName: 'Elena Rostova',
-      email: 'elena.rostova@example.com',
-      role: 'customer',
-      avatar: 'assets/images/avatar-1.jpg',
-      phone: '+1 (212) 555-0144'
-    };
-    this._saveSession(customerPersona, 'demo-customer-token');
-    this._broadcastAuthChange();
-    return customerPersona;
-  }
-
-  /**
-   * Standard Login: Validates email and password
-   * In Demo Mode: Verifies against mock users seed.
-   * In API Mode: Calls the REST API backend.
+   * Standard Login: Sends credentials to the REST API server
+   * Endpoint: POST /auth/login
+   * @param {string} email
+   * @param {string} password
    */
   async login(email, password) {
     const cleanEmail = (email || '').trim().toLowerCase();
     const cleanPassword = (password || '').trim();
 
-    // 1. If configured in API mode, send request to REST server
-    if (APP_CONFIG.isApi()) {
-      try {
-        const response = await apiClient.fetchRest('auth/login', {
-          method: 'POST',
-          body: { email: cleanEmail, password: cleanPassword }
-        });
-        if (response && (response.user || response.data)) {
-          const user = response.user || response.data;
-          this._saveSession(user, response.token);
-          this._broadcastAuthChange();
-          return { success: true, user };
-        }
-      } catch (apiError) {
-        console.warn('[AuthService] API mode login failed, falling back to local credentials:', apiError.message);
-      }
-    }
-
-    // 2. Direct check for default Admin master account
-    if (cleanEmail === 'admin@gmail.com' && (cleanPassword === 'Admin@123' || cleanPassword === 'admin@123')) {
-      const adminUser = {
-        id: 'admin-master',
-        fullName: 'Demo Administrator',
-        email: 'admin@gmail.com',
-        role: 'admin',
-        avatar: 'assets/images/avatar-2.jpg',
-        phone: '+1 (212) 555-0100'
-      };
-      this._saveSession(adminUser, 'demo-admin-token');
-      this._broadcastAuthChange();
-      return { success: true, user: adminUser };
-    }
-
-    // 3. Check against users dataset
-    const userList = await apiClient.request('users');
-    const matchedUser = userList.find(u => u.email.toLowerCase() === cleanEmail);
-
-    if (matchedUser) {
-      if (matchedUser.password && matchedUser.password !== cleanPassword) {
-        return { success: false, message: 'Incorrect password for this account.' };
-      }
-      this._saveSession(matchedUser, 'demo-user-token');
-      this._broadcastAuthChange();
-      return { success: true, user: matchedUser };
-    }
-
-    // 4. Convenience fallback: allow any valid email and 6+ char password to log in
-    if (cleanEmail && cleanPassword && cleanPassword.length >= 6) {
-      const customUser = {
-        id: `user-${Date.now()}`,
-        fullName: cleanEmail.split('@')[0],
+    try {
+      const response = await apiClient.post('/auth/login', {
         email: cleanEmail,
-        role: cleanEmail.includes('admin') ? 'admin' : 'customer',
-        avatar: 'assets/images/avatar-1.jpg'
-      };
-      this._saveSession(customUser, 'demo-custom-token');
-      this._broadcastAuthChange();
-      return { success: true, user: customUser };
-    }
+        password: cleanPassword
+      });
 
-    return {
-      success: false,
-      message: 'Invalid credentials. Please enter a valid email and minimum 6-character password.'
-    };
+      // Normalize user and token from standard response formats
+      const user = response.user || response.data?.user || response.data || response;
+      const token = response.token || response.accessToken || response.data?.token || null;
+
+      if (!user || typeof user !== 'object') {
+        throw new Error('Invalid response structure received from authentication server.');
+      }
+
+      this._saveSession(user, token);
+      this._broadcastAuthChange();
+
+      return { success: true, user, token };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.message || 'Invalid email or password.'
+      };
+    }
   }
 
   /**
-   * Registration: Creates a new user profile
+   * Registration: Creates a new user profile via the REST API
+   * Endpoint: POST /auth/register
+   * @param {Object} userData - Registration payload (fullName, email, phone, password)
    */
   async register(userData) {
-    const cleanEmail = (userData.email || '').trim().toLowerCase();
+    try {
+      const response = await apiClient.post('/auth/register', userData);
 
-    // 1. If in API mode, register on backend
-    if (APP_CONFIG.isApi()) {
-      try {
-        const response = await apiClient.fetchRest('auth/register', {
-          method: 'POST',
-          body: userData
-        });
-        if (response && (response.user || response.data)) {
-          const user = response.user || response.data;
-          this._saveSession(user, response.token);
-          this._broadcastAuthChange();
-          return { success: true, user };
-        }
-      } catch (err) {
-        console.warn('[AuthService] API registration failed, falling back to local creation:', err.message);
+      const user = response.user || response.data?.user || response.data || response;
+      const token = response.token || response.accessToken || response.data?.token || null;
+
+      if (user && typeof user === 'object') {
+        this._saveSession(user, token);
+        this._broadcastAuthChange();
+        return { success: true, user, token };
       }
+
+      return { success: true, user: userData };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.message || 'Registration failed. Please verify your information.'
+      };
     }
-
-    // 2. Local Demo Registration
-    const newUser = {
-      id: `user-${Date.now()}`,
-      fullName: userData.fullName || 'FoodRun Diner',
-      email: cleanEmail,
-      phone: userData.phone || '+1 (212) 555-0100',
-      role: 'customer',
-      avatar: 'assets/images/avatar-1.jpg'
-    };
-
-    this._saveSession(newUser, 'demo-registered-token');
-    this._broadcastAuthChange();
-    return { success: true, user: newUser };
   }
 
   /**
-   * Logout: Clears current user session from storage and notifies UI
+   * Verifies current session token with the backend and updates local user profile
+   * Endpoint: GET /auth/me
    */
-  logout() {
+  async checkSession() {
+    const token = this.getToken();
+    if (!token) return null;
+
+    try {
+      const response = await apiClient.get('/auth/me');
+      const user = response.user || response.data || response;
+      if (user) {
+        this._saveSession(user, token);
+        this._broadcastAuthChange();
+        return user;
+      }
+    } catch (error) {
+      // Token is invalid or expired
+      this.logout();
+    }
+    return null;
+  }
+
+  /**
+   * Logout: Clears current user session from storage, notifies API and UI
+   * Endpoint: POST /auth/logout (optional backend invalidation)
+   */
+  async logout() {
+    try {
+      if (this.getToken()) {
+        await apiClient.post('/auth/logout', {}).catch(() => {});
+      }
+    } catch (e) {}
+
     storage.remove(this.sessionStorageKey);
     try {
       localStorage.removeItem('active_user');
@@ -220,6 +183,7 @@ class AuthService {
       localStorage.removeItem('foodrun_auth_token');
       localStorage.removeItem('token');
     } catch (e) {}
+
     this._broadcastAuthChange();
   }
 
@@ -227,11 +191,13 @@ class AuthService {
    * Broadcasts auth state change event across the app
    */
   _broadcastAuthChange() {
-    window.dispatchEvent(new CustomEvent('foodrun:auth-changed', {
-      detail: { user: this.getCurrentUser() }
-    }));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('foodrun:auth-changed', {
+        detail: { user: this.getCurrentUser() }
+      }));
+    }
   }
 }
 
-// Export a single shared instance (Singleton Pattern)
+// Export single shared instance (Singleton Pattern)
 export const authService = new AuthService();

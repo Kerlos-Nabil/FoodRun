@@ -40,7 +40,6 @@
           <li class="nav-link"><a href="../../pages/restaurants/index.html">Restaurants</a></li>
           <li class="nav-link"><a href="../../pages/food/search.html">Search Food</a></li>
           <li class="nav-link"><a href="../../pages/cart/index.html">Order Bag</a></li>
-          <li class="nav-link nav-demo-link"><a href="../../pages/demo.html">⚡ Demo Hub</a></li>
           <li class="nav-link nav-admin-link" id="navAdminLink"><a href="../../pages/admin/index.html">Admin Portal</a></li>
         </ul>
       </nav>
@@ -99,7 +98,6 @@
       <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
       <li><a href="../../pages/food/search.html">Search Food</a></li>
       <li><a href="../../pages/cart/index.html">Order Bag</a></li>
-      <li class="mobile-demo-link"><a href="../../pages/demo.html">⚡ Demo Hub & Pages Directory</a></li>
       <li><a href="../../pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
       <li class="mobile-admin-item" id="mobileAdminLink"><a href="../../pages/admin/index.html">⚡ Admin Control Center</a></li>
     </ul>
@@ -141,8 +139,8 @@
               <span id="roleBadge" class="badge badge-primary" style="position: absolute; bottom: 0; right: -5px; font-size: 0.7rem; text-transform: uppercase;">Customer</span>
             </div>
 
-            <h2 id="userNameDisplay" style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">Elena Rostova</h2>
-            <p id="userEmailDisplay" style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: var(--space-lg); word-break: break-all;">elena.rostova@example.com</p>
+            <h2 id="userNameDisplay" style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">User Profile</h2>
+            <p id="userEmailDisplay" style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: var(--space-lg); word-break: break-all;">user@example.com</p>
 
             <div class="card-surface-sm" style="margin-bottom: var(--space-lg); text-align: left; font-size: 0.85rem;">
               <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--text-secondary);">
@@ -263,6 +261,7 @@
       </div>
       <div class="footer-bottom">
         <div>&copy; 2026 FoodRun Technologies Inc. All rights reserved.</div>
+        <div class="footer-credit">Developed by Spaghetti Coders 💖</div>
         <div class="footer-legal">
           <a href="#">Privacy Policy</a>
           <a href="#">Terms of Service</a>
@@ -283,23 +282,21 @@
     initNavbar('account');
     initFooter();
 
-    const user = authService.getCurrentUser() || {
-      id: 'user-1',
-      fullName: 'Elena Rostova',
-      email: 'elena.rostova@example.com',
-      phone: '+1 (212) 555-0144',
-      role: 'customer'
-    };
+    const user = authService.getCurrentUser();
+    if (!user) {
+      window.location.href = '../auth/login.html';
+    }
 
     async function loadUserData() {
+      if (!user) return;
       const fullProfile = await userService.getById(user.id);
       const profile = fullProfile || user;
 
-      document.getElementById('userNameDisplay').textContent = profile.fullName;
-      document.getElementById('userEmailDisplay').textContent = profile.email;
+      document.getElementById('userNameDisplay').textContent = profile.fullName || 'User';
+      document.getElementById('userEmailDisplay').textContent = profile.email || '';
       document.getElementById('inputFullName').value = profile.fullName || '';
       document.getElementById('inputEmail').value = profile.email || '';
-      document.getElementById('inputPhone').value = profile.phone || '+1 (212) 555-0144';
+      document.getElementById('inputPhone').value = profile.phone || '';
       document.getElementById('inputDietary').value = profile.dietaryNotes || '';
       if (profile.preferredCuisine) {
         document.getElementById('selectCuisine').value = profile.preferredCuisine;

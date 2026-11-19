@@ -210,7 +210,6 @@
           <li class="nav-link "><a href="../../pages/restaurants/index.html">Restaurants</a></li>
           <li class="nav-link "><a href="../../pages/food/search.html">Search Food</a></li>
           <li class="nav-link "><a href="../../pages/cart/index.html">Order Bag</a></li>
-          <li class="nav-link nav-demo-link "><a href="../../pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub</a></li>
           <li class="nav-link nav-admin-link" id="navAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
         </ul>
       </nav>
@@ -274,7 +273,6 @@
       <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
       <li><a href="../../pages/food/search.html">Search Food</a></li>
       <li><a href="../../pages/cart/index.html">Order Bag</a></li>
-      <li><a href="../../pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub & Pages Directory</a></li>
       <li><a href="../../pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
       <li class="mobile-admin-item" id="mobileAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">⚡ Admin Control Center</a></li>
     </ul>
@@ -437,7 +435,8 @@
       </div>
       <div class="footer-bottom">
         <div>&copy; 2026 FoodRun Technologies Inc. All rights reserved.</div>
-        <div style="display: flex; gap: var(--space-md);">
+        <div class="footer-credit">Developed by Spaghetti Coders 💖</div>
+        <div class="footer-legal">
           <a href="#">Privacy Policy</a>
           <a href="#">Terms of Service</a>
         </div>
@@ -476,15 +475,20 @@
       }
 
       if (!currentOrder) {
-        const all = await orderService.getAll();
-        currentOrder = all[0] || {
-          id: 'ord-101',
-          orderNumber: 'FR-83921',
-          restaurantName: 'The Truffle Room',
-          status: 'preparing',
-          items: [{ name: 'Wagyu Truffle Smash', quantity: 2, price: 16.50 }],
-          courier: { name: 'David Kim', vehicle: 'Electric Cargo Scooter #12' }
-        };
+        document.getElementById('orderIdTag').textContent = 'Order Not Found';
+        document.getElementById('currentStageTitle').textContent = 'No Active Tracking';
+        const trackingCard = document.querySelector('.tracking-status-card');
+        if (trackingCard) {
+          trackingCard.innerHTML = `
+            <div style="text-align: center; padding: 40px 20px;">
+              <div style="font-size: 2.5rem; margin-bottom: 12px;">📦</div>
+              <h2 style="color: var(--text-primary); margin-bottom: 8px;">Order Not Found</h2>
+              <p style="color: var(--text-muted); margin-bottom: 24px;">We could not locate tracking details for this order.</p>
+              <a href="orders.html" class="btn-primary">View My Orders</a>
+            </div>
+          `;
+        }
+        return;
       }
 
       // Map order status to stageIndex

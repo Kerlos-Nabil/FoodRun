@@ -1361,6 +1361,12 @@ body.has-admin-bar .navbar {
   gap: var(--space-md);
 }
 
+.footer-credit {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
 .delivery-free {
   color: var(--color-success);
   font-size: 0.95rem;
@@ -1392,11 +1398,5 @@ body.has-admin-bar .navbar {
 .nav-admin-link a,
 .mobile-admin-item a {
   color: #34D399;
-  font-weight: 700;
-}
-
-.nav-demo-link a,
-.mobile-demo-link a {
-  color: var(--color-accent-highlight, #FFC078);
   font-weight: 700;
 }

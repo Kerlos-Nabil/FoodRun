@@ -4,7 +4,7 @@
  * Purpose:
  * Renders and manages the sidebar and top navigation for all admin portal pages.
  * Handles:
- * 1. Role verification (ensures user is admin or falls back to demo admin)
+ * 1. Role verification (ensures user is admin, otherwise redirects to login)
  * 2. Active menu item highlighting
  * 3. Mobile sidebar drawer toggles and overlay clicks
  * 4. Admin logout
@@ -12,36 +12,19 @@
 
 import { resolvePath } from '../utils/helpers.js';
 import { authService } from '../services/auth-service.js';
-import { APP_CONFIG } from '../config/app-config.js';
-import { initDemoBadge } from './demo-badge.js';
 
 /**
  * Initializes the administrative layout on any admin page
- * @param {string} activeMenuKey - 'dashboard', 'products', 'categories', 'orders', 'restaurants', 'users', 'settings'
+ * @param {string} activeMenuKey - 'dashboard', 'products', 'categories', 'orders', 'restaurants', 'users'
  */
 export function initAdminLayout(activeMenuKey = 'dashboard') {
-  let currentUser = authService.getCurrentUser();
-  const isDemo = APP_CONFIG.isDemo();
+  const currentUser = authService.getCurrentUser();
 
-  // In API mode, enforce authentication
-  if (!isDemo && (!currentUser || currentUser.role !== 'admin')) {
+  // Enforce administrative authentication
+  if (!currentUser || currentUser.role !== 'admin') {
     window.location.href = resolvePath('pages/auth/login.html');
     return;
   }
-
-  // In Demo mode, provide default admin persona if none is logged in
-  if (!currentUser || currentUser.role !== 'admin') {
-    currentUser = {
-      id: 'admin-master',
-      fullName: 'Demo Administrator',
-      email: 'admin@gmail.com',
-      role: 'admin',
-      avatar: 'assets/images/avatar-2.jpg'
-    };
-  }
-
-  // Mount universal demo mode indicator
-  initDemoBadge();
 
   const sidebarElement = document.querySelector('.admin-sidebar');
 
@@ -80,10 +63,10 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
       </nav>
 
       <div style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
-        <img src="${resolvePath('assets/images/avatar-2.jpg')}" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent);">
+        <img src="${resolvePath(currentUser.avatar || 'assets/images/avatar-2.jpg')}" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent); object-fit: cover;">
         <div style="flex-grow: 1; overflow: hidden;">
           <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">${currentUser.fullName || 'Administrator'}</div>
-          <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">${currentUser.email || 'admin@gmail.com'}</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">${currentUser.email || 'Admin'}</div>
         </div>
         <button id="adminSidebarLogout" type="button" title="Sign out of admin" style="background: rgba(248,113,113,0.15); border: 1px solid rgba(248,113,113,0.3); color: #F87171; border-radius: var(--radius-sm); padding: 4px 8px; font-size: 0.76rem; cursor: pointer;">
           🚪
@@ -111,6 +94,12 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
         link.classList.add('active');
       }
     });
+
+    // Update static profile if already in markup
+    const staticEmail = sidebarElement.querySelector('.admin-sidebar-profile div div:last-child');
+    const staticName = sidebarElement.querySelector('.admin-sidebar-profile div div:first-child');
+    if (staticEmail) staticEmail.textContent = currentUser.email || '';
+    if (staticName) staticName.textContent = currentUser.fullName || 'Administrator';
   }
 
   // Mobile sidebar drawer toggle logic
@@ -147,5 +136,17 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
         closeSidebarDrawer();
       }
     });
+  }
+
+  // Mount unified admin footer
+  const adminMain = document.querySelector('.admin-main');
+  if (adminMain && !adminMain.querySelector('.admin-footer')) {
+    const adminFooter = document.createElement('footer');
+    adminFooter.className = 'admin-footer';
+    adminFooter.innerHTML = `
+      <div>FoodRun Administration System</div>
+      <div style="font-weight: 600; color: var(--text-secondary);">Connected to REST API</div>
+    `;
+    adminMain.appendChild(adminFooter);
   }
 }
