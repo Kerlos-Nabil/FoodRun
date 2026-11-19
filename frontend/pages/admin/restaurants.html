@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -24,8 +24,7 @@
 <body style="background: var(--bg-main);">
 
   <div class="admin-layout">
-    
-        <!-- Unified Admin Sidebar (Permanent Guaranteed Visible) -->
+    <!-- Admin Sidebar -->
     <aside class="admin-sidebar">
       <div class="admin-sidebar-header">
         <a href="../../index.html" class="brand" style="text-decoration: none;">
@@ -41,19 +40,19 @@
 
       <nav class="admin-nav" aria-label="Admin Navigation">
         <div class="admin-nav-heading">Platform Management</div>
-        <a href="index.html" class="admin-nav-link ">
+        <a href="index.html" class="admin-nav-link">
           <span>📊</span>
           <span>Dashboard</span>
         </a>
-        <a href="products.html" class="admin-nav-link ">
+        <a href="products.html" class="admin-nav-link">
           <span>🍲</span>
           <span>Products</span>
         </a>
-        <a href="categories.html" class="admin-nav-link ">
+        <a href="categories.html" class="admin-nav-link">
           <span>🏷️</span>
           <span>Categories</span>
         </a>
-        <a href="orders.html" class="admin-nav-link ">
+        <a href="orders.html" class="admin-nav-link">
           <span>📦</span>
           <span>Orders</span>
         </a>
@@ -61,7 +60,7 @@
           <span>🏪</span>
           <span>Restaurants</span>
         </a>
-        <a href="users.html" class="admin-nav-link ">
+        <a href="users.html" class="admin-nav-link">
           <span>👥</span>
           <span>Users & Access</span>
         </a>
@@ -78,8 +77,7 @@
 
     <!-- Main Content Area -->
     <div class="admin-main">
-      
-            <!-- Unified Admin Topbar (Permanent Guaranteed Visible) -->
+      <!-- Admin Topbar -->
       <header class="admin-topbar">
         <div style="display: flex; align-items: center; gap: 12px;">
           <button type="button" id="adminSidebarToggle" class="btn-icon" aria-label="Toggle Sidebar" style="display: inline-flex;">
@@ -109,7 +107,6 @@
 
       <!-- Restaurants Content -->
       <div class="admin-content">
-        
         <div class="admin-page-header">
           <div>
             <h1 class="admin-page-title">Partner Kitchens & Restaurants</h1>
@@ -159,7 +156,6 @@
             </table>
           </div>
         </div>
-
       </div>
 
       <!-- Admin Footer -->
@@ -168,43 +164,42 @@
         <div style="font-weight: 600; color: var(--text-secondary);">Developed by Spaghetti Coders 💖</div>
       </footer>
     </div>
-
   </div>
 
   <!-- Add Kitchen Dialog -->
   <dialog id="restaurantDialog" class="admin-modal" style="max-width: 520px;">
     <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: var(--space-md);">Onboard New Kitchen Partner</h3>
-    
+
     <form id="restaurantForm">
       <div class="form-group">
-        <label class="form-label">Kitchen Name *</label>
+        <label class="form-label" for="newRestName">Kitchen Name *</label>
         <input type="text" id="newRestName" class="form-input" required placeholder="e.g. Saffron & Wood Trattoria">
       </div>
 
       <div class="form-row" style="margin-bottom: var(--space-md);">
         <div class="form-group" style="flex: 1;">
-          <label class="form-label">Cuisine Style *</label>
+          <label class="form-label" for="newRestCuisine">Cuisine Style *</label>
           <input type="text" id="newRestCuisine" class="form-input" required placeholder="e.g. Italian & Truffle">
         </div>
         <div class="form-group" style="flex: 1;">
-          <label class="form-label">Est. Delivery (Mins)</label>
+          <label class="form-label" for="newRestTime">Est. Delivery (Mins)</label>
           <input type="number" id="newRestTime" class="form-input" value="30" min="10">
         </div>
       </div>
 
       <div class="form-row" style="margin-bottom: var(--space-md);">
         <div class="form-group" style="flex: 1;">
-          <label class="form-label">Delivery Fee ($)</label>
+          <label class="form-label" for="newRestFee">Delivery Fee ($)</label>
           <input type="number" id="newRestFee" class="form-input" step="0.5" value="0.00">
         </div>
         <div class="form-group" style="flex: 1;">
-          <label class="form-label">Min Order ($)</label>
+          <label class="form-label" for="newRestMinOrder">Min Order ($)</label>
           <input type="number" id="newRestMinOrder" class="form-input" value="25.00">
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Kitchen Photo</label>
+        <label class="form-label" for="newRestImage">Kitchen Photo</label>
         <select id="newRestImage" class="form-select">
           <option value="assets/images/restaurant-1.jpg">Artisanal Italian Kitchen Photo</option>
           <option value="assets/images/restaurant-2.jpg">Japanese Sushi Omakase Photo</option>
@@ -213,7 +208,7 @@
       </div>
 
       <div class="form-group" style="margin-bottom: var(--space-xl);">
-        <label class="form-label">Description</label>
+        <label class="form-label" for="newRestDesc">Description</label>
         <textarea id="newRestDesc" rows="3" class="form-textarea" placeholder="Overview of kitchen heritage and master chef..."></textarea>
       </div>
 
@@ -355,4 +350,3 @@
   </script>
 </body>
 </html>
-
