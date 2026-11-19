@@ -64,7 +64,6 @@ export function initFooter() {
             <h4 class="footer-col-title">Platform</h4>
             <ul class="footer-links">
               <li><a href="${resolvePath('index.html')}">Home</a></li>
-              <li><a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight); font-weight: 700;">  Demo Hub Directory</a></li>
               <li><a href="${resolvePath('pages/admin/index.html')}">Admin Dashboard</a></li>
               <li><a href="${resolvePath('pages/account/orders.html')}">Order Tracking</a></li>
               <li><a href="${resolvePath('pages/auth/login.html')}">Account Sign In</a></li>

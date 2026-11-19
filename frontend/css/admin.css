@@ -424,9 +424,8 @@ dialog::backdrop {
     gap: var(--space-sm);
   }
 
-  /* Hide verbose API demonstration pill on mobile viewports to prevent overflow */
-  .admin-api-badge,
-  .admin-topbar div[style*="Future REST API"] {
+  /* Hide API badge on mobile viewports to prevent overflow */
+  .admin-api-badge {
     display: none !important;
   }
 

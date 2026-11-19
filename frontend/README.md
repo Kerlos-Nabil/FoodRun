@@ -1,14 +1,17 @@
 # FoodRun — Frontend Application
 
-This directory contains the complete, decoupled frontend application for FoodRun.
+This directory contains the complete, decoupled frontend client for FoodRun, prepared for direct connection to your backend REST API.
 
-## Operational Modes
-The application supports two operational modes configured in `js/config/app-config.js`:
-* **`demo` (Default):** Operates 100% in the browser using static JSON mock data (`data/*.json`) and temporary client storage (`localStorage`). No PHP backend or database required.
-* **`api`:** Directs all data requests to the future PHP REST API (`API_BASE_URL`).
+## API Architecture
+The application connects to your backend REST API via the centralized API client layer:
+* **API Configuration:** [`js/config/api-config.js`](js/config/api-config.js)
+* **REST Client:** [`js/services/api-client.js`](js/services/api-client.js)
+* **Base URL:** Defaults to `http://localhost:5000/api` (changeable in `api-config.js` or via `localStorage.setItem('foodrun_api_url', 'YOUR_URL')`)
 
-## Quick Start (Local Static HTTP Server)
-Because modern browsers require HTTP/HTTPS to load ES Modules and JSON datasets, serve this directory using a local static server:
+All frontend services (`foodService`, `restaurantService`, `categoryService`, `orderService`, `userService`, `authService`) communicate using standard HTTP methods (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) with automatic JWT Bearer token authentication.
+
+## Quick Start (Serving the Frontend)
+Serve this directory using any local static HTTP server:
 
 ```bash
 # Using Node.js
@@ -17,6 +20,10 @@ npx serve frontend
 # Or using Python
 python -m http.server 3000 --directory frontend
 ```
-Then open: `http://localhost:3000` (or `http://localhost:3000/pages/demo.html` for the complete Demo Presentation Hub).
+Then open: `http://localhost:3000`
 
-For complete architecture details, deployment guides, and credentials, see the root [README.md](../README.md).
+## Backend Integration
+For endpoint specifications, database schema, and seed data, see:
+* [Backend Seed Data](../backend/seed-data/)
+* [Backend API Specification](../backend/API_SPECIFICATION.md)
+* [Frontend Integration Guide](BACKEND_INTEGRATION.md)

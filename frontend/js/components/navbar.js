@@ -13,18 +13,14 @@ import { resolvePath } from '../utils/helpers.js';
 import { cartService } from '../services/cart-service.js';
 import { authService } from '../services/auth-service.js';
 import { initAdminBar } from './admin-bar.js';
-import { initDemoBadge } from './demo-badge.js';
 
 /**
  * Initialize navbar on any page
- * @param {string} activePageKey - 'home', 'restaurants', 'search', 'food', 'cart', 'demo', 'admin'
+ * @param {string} activePageKey - 'home', 'restaurants', 'search', 'food', 'cart', 'account', 'admin'
  */
 export function initNavbar(activePageKey = 'home') {
   const navbarContainer = document.querySelector('.navbar');
   if (!navbarContainer) return;
-
-  // Mount universal Demo Mode helper
-  initDemoBadge();
 
   const currentUser = authService.getCurrentUser();
   const initialCartCount = cartService.getTotalCount();
@@ -50,7 +46,6 @@ export function initNavbar(activePageKey = 'home') {
             <li class="nav-link ${activePageKey === 'restaurants' ? 'active' : ''}"><a href="${resolvePath('pages/restaurants/index.html')}">Restaurants</a></li>
             <li class="nav-link ${activePageKey === 'search' || activePageKey === 'food' ? 'active' : ''}"><a href="${resolvePath('pages/food/search.html')}">Search Food</a></li>
             <li class="nav-link ${activePageKey === 'cart' ? 'active' : ''}"><a href="${resolvePath('pages/cart/index.html')}">Order Bag</a></li>
-            <li class="nav-link nav-demo-link ${activePageKey === 'demo' ? 'active' : ''}"><a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub</a></li>
             <li class="nav-link nav-admin-link" id="navAdminLink" style="display: ${currentUser && currentUser.role === 'admin' ? 'block' : 'none'};"><a href="${resolvePath('pages/admin/index.html')}" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
           </ul>
         </nav>
@@ -133,20 +128,6 @@ export function initNavbar(activePageKey = 'home') {
     initAdminBar();
   }
 
-  // Ensure Demo Hub link is in desktop nav
-  const desktopNavList = navbarContainer.querySelector('.nav-links');
-  if (desktopNavList && !desktopNavList.querySelector('.nav-demo-link')) {
-    const demoListItem = document.createElement('li');
-    demoListItem.className = `nav-link nav-demo-link ${activePageKey === 'demo' ? 'active' : ''}`;
-    demoListItem.innerHTML = `<a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub</a>`;
-    const adminLinkItem = desktopNavList.querySelector('.nav-admin-link');
-    if (adminLinkItem) {
-      desktopNavList.insertBefore(demoListItem, adminLinkItem);
-    } else {
-      desktopNavList.appendChild(demoListItem);
-    }
-  }
-
   // Helper: Checks if a link href corresponds to activePageKey
   function isNavLinkMatch(linkHref, key) {
     if (!linkHref || !key) return false;
@@ -163,8 +144,6 @@ export function initNavbar(activePageKey = 'home') {
         return cleanHref.includes('food') || cleanHref.includes('search');
       case 'cart':
         return cleanHref.includes('cart') || cleanHref.includes('checkout');
-      case 'demo':
-        return cleanHref.includes('demo');
       case 'account':
         return cleanHref.includes('account') || cleanHref.includes('auth');
       case 'admin':

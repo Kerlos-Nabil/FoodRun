@@ -20,6 +20,7 @@ import { initNavbar } from './components/navbar.js';
 import { initAdminBar } from './components/admin-bar.js';
 import { showToast } from './components/toast.js';
 import { formatCurrency } from './utils/formatters.js';
+import { APP_CONFIG } from './config/api-config.js';
 
 (function () {
   'use strict';
@@ -519,6 +520,14 @@ import { formatCurrency } from './utils/formatters.js';
             card.style.display = (card.getAttribute('data-category') === activeCategory) ? 'flex' : 'none';
           });
         }
+      } else if (initialDishesGrid) {
+        initialDishesGrid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--text-muted);">
+            <div style="font-size: 2.2rem; margin-bottom: 8px;">🍽️</div>
+            <p style="font-size: 1.05rem; color: var(--text-primary); font-weight: 700; margin-bottom: 4px;">Dishes Ready for API</p>
+            <p style="font-size: 0.86rem; color: var(--text-muted);">Start your backend API server to stream live menu items from <code>${APP_CONFIG.API_BASE_URL}/foods</code></p>
+          </div>
+        `;
       }
 
       // 2. Populate Restaurants Grid
@@ -558,7 +567,16 @@ import { formatCurrency } from './utils/formatters.js';
       initAdminBar();
 
     } catch (error) {
-      console.warn('[main.js] Fallback: static cards in HTML remain functional.', error);
+      console.warn('[main.js] API server connection waiting:', error.message);
+      if (initialDishesGrid) {
+        initialDishesGrid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--text-muted);">
+            <div style="font-size: 2.2rem; margin-bottom: 8px;">🔌</div>
+            <p style="font-size: 1.05rem; color: var(--text-primary); font-weight: 700; margin-bottom: 4px;">Ready to Connect with API</p>
+            <p style="font-size: 0.86rem; color: var(--text-muted);">Configure and start your backend server at <code>${APP_CONFIG.API_BASE_URL}</code></p>
+          </div>
+        `;
+      }
     }
   }
 

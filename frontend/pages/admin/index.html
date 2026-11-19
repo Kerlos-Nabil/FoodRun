@@ -96,7 +96,7 @@
 
         <div class="admin-topbar-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <div class="admin-api-badge" style="background: rgba(255, 112, 67, 0.12); border: 1px solid rgba(255,112,67,0.3); border-radius: var(--radius-sm); padding: 5px 12px; font-size: 0.78rem; color: var(--color-accent-highlight); font-weight: 700;">
-            ⚡ JSON / Future REST API Layer
+            ⚡ REST API Mode
           </div>
           <a href="../../index.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
             Customer View ↗
@@ -257,8 +257,8 @@
                   ${o.orderNumber || o.id}
                 </span>
               </td>
-              <td>${o.shippingAddress?.recipientName || 'Elena Rostova'}</td>
-              <td style="color: var(--text-secondary);">${o.restaurantName || 'Curated Kitchen'}</td>
+              <td>${o.shippingAddress?.recipientName || 'Customer'}</td>
+              <td style="color: var(--text-secondary);">${o.restaurantName || 'Restaurant'}</td>
               <td style="font-weight: 700; color: var(--text-primary);">${formatCurrency(o.total || 0)}</td>
               <td><span class="${status.cssClass}">${status.label}</span></td>
             </tr>
@@ -291,3 +291,4 @@
   </script>
 </body>
 </html>
+

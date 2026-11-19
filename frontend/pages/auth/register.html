@@ -42,7 +42,6 @@
           <li class="nav-link "><a href="../../pages/restaurants/index.html">Restaurants</a></li>
           <li class="nav-link "><a href="../../pages/food/search.html">Search Food</a></li>
           <li class="nav-link "><a href="../../pages/cart/index.html">Order Bag</a></li>
-          <li class="nav-link nav-demo-link "><a href="../../pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub</a></li>
           <li class="nav-link nav-admin-link" id="navAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
         </ul>
       </nav>
@@ -106,7 +105,6 @@
       <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
       <li><a href="../../pages/food/search.html">Search Food</a></li>
       <li><a href="../../pages/cart/index.html">Order Bag</a></li>
-      <li><a href="../../pages/demo.html" style="color: var(--color-accent-highlight, #FFC078); font-weight: 700;">⚡ Demo Hub & Pages Directory</a></li>
       <li><a href="../../pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
       <li class="mobile-admin-item" id="mobileAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">⚡ Admin Control Center</a></li>
     </ul>
@@ -250,7 +248,8 @@
       const userData = {
         fullName: document.getElementById('nameInput').value.trim(),
         email: document.getElementById('emailInput').value.trim(),
-        phone: document.getElementById('phoneInput').value.trim()
+        phone: document.getElementById('phoneInput').value.trim(),
+        password: document.getElementById('passwordInput').value
       };
 
       try {

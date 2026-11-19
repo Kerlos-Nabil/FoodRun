@@ -40,7 +40,6 @@
           <li class="nav-link"><a href="../../pages/restaurants/index.html">Restaurants</a></li>
           <li class="nav-link"><a href="../../pages/food/search.html">Search Food</a></li>
           <li class="nav-link"><a href="../../pages/cart/index.html">Order Bag</a></li>
-          <li class="nav-link nav-demo-link"><a href="../../pages/demo.html">⚡ Demo Hub</a></li>
           <li class="nav-link nav-admin-link" id="navAdminLink"><a href="../../pages/admin/index.html">Admin Portal</a></li>
         </ul>
       </nav>
@@ -99,7 +98,6 @@
       <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
       <li><a href="../../pages/food/search.html">Search Food</a></li>
       <li><a href="../../pages/cart/index.html">Order Bag</a></li>
-      <li class="mobile-demo-link"><a href="../../pages/demo.html">⚡ Demo Hub & Pages Directory</a></li>
       <li><a href="../../pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
       <li class="mobile-admin-item" id="mobileAdminLink"><a href="../../pages/admin/index.html">⚡ Admin Control Center</a></li>
     </ul>
@@ -215,10 +213,14 @@
     initNavbar('account');
     initFooter();
 
-    const currentUser = authService.getCurrentUser() || { id: 'user-1' };
+    const currentUser = authService.getCurrentUser();
+    if (!currentUser) {
+      window.location.href = '../auth/login.html';
+    }
     const container = document.getElementById('notificationsContainer');
 
     async function loadNotifications() {
+      if (!currentUser) return;
       const list = await userService.getNotifications(currentUser.id);
 
       if (!list || list.length === 0) {

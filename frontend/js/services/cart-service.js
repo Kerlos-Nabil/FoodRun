@@ -13,27 +13,6 @@ class CartService {
   constructor() {
     this.cartStorageKey = 'cart';
     this.couponStorageKey = 'active_coupon';
-    this._initializeDefaultCart();
-  }
-
-  /**
-   * Initializes the cart with a sample dish on first visit for demonstration.
-   */
-  _initializeDefaultCart() {
-    const existingItems = storage.get(this.cartStorageKey);
-    if (!existingItems) {
-      storage.set(this.cartStorageKey, [
-        {
-          id: 'dish-1',
-          restaurantId: 'rest-1',
-          restaurantName: 'The Truffle Room',
-          name: 'Wagyu Truffle Smash',
-          price: 16.50,
-          quantity: 1,
-          image: 'assets/images/dish-1.jpg'
-        }
-      ]);
-    }
   }
 
   /**

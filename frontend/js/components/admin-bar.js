@@ -10,14 +10,11 @@
 
 import { authService } from '../services/auth-service.js';
 import { resolvePath } from '../utils/helpers.js';
-import { initDemoBadge } from './demo-badge.js';
 
 /**
  * Initializes or updates admin controls based on current authentication state
  */
 export function initAdminBar() {
-  initDemoBadge();
-
   const currentUser = authService.getCurrentUser();
   const isAdminLoggedIn = currentUser && currentUser.role === 'admin';
 
@@ -58,7 +55,7 @@ export function initAdminBar() {
     adminTopBar.innerHTML = `
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <span style="background: var(--color-accent); color: #FFF; font-weight: 800; padding: 3px 10px; border-radius: var(--radius-full); font-size: 0.74rem; letter-spacing: 0.04em;">ADMINISTRATOR ACTIVE</span>
-        <span style="color: var(--text-primary); font-weight: 600;">Signed in as <strong>${currentUser.email || 'admin@gmail.com'}</strong></span>
+        <span style="color: var(--text-primary); font-weight: 600;">Signed in as <strong>${currentUser.email || 'Admin'}</strong></span>
       </div>
       <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
         <a href="${resolvePath('pages/admin/index.html')}" style="color: var(--color-accent-highlight); font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 4px;">
@@ -81,9 +78,6 @@ export function initAdminBar() {
         </a>
         <a href="${resolvePath('pages/admin/users.html')}" style="color: var(--text-primary); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 4px;">
           <span>👥</span> <span>Users</span>
-        </a>
-        <a href="${resolvePath('pages/demo.html')}" style="color: var(--color-accent-highlight); font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-          <span>⚡</span> <span>Demo Hub</span>
         </a>
         <button id="adminQuickLogoutBtn" type="button" style="background: rgba(248,113,113,0.15); border: 1px solid rgba(248,113,113,0.4); color: #F87171; border-radius: var(--radius-sm); padding: 4px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.2s;">
           Log Out
@@ -157,7 +151,8 @@ function attachManagementBadges() {
   // Dishes Badges
   document.querySelectorAll('.dish-card').forEach(card => {
     if (!card.querySelector('.admin-edit-badge')) {
-      const dishId = card.getAttribute('data-id') || card.getAttribute('data-food-id') || 'dish-1';
+      const dishId = card.getAttribute('data-id') || card.getAttribute('data-food-id');
+      if (!dishId) return;
       const badgeLink = document.createElement('a');
       badgeLink.className = 'admin-edit-badge';
       badgeLink.href = `${resolvePath('pages/admin/product-form.html')}?id=${dishId}`;

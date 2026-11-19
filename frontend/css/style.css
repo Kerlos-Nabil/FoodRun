@@ -1400,9 +1400,3 @@ body.has-admin-bar .navbar {
   color: #34D399;
   font-weight: 700;
 }
-
-.nav-demo-link a,
-.mobile-demo-link a {
-  color: var(--color-accent-highlight, #FFC078);
-  font-weight: 700;
-}

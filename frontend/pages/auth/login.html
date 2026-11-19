@@ -40,7 +40,6 @@
           <li class="nav-link"><a href="../../pages/restaurants/index.html">Restaurants</a></li>
           <li class="nav-link"><a href="../../pages/food/search.html">Search Food</a></li>
           <li class="nav-link"><a href="../../pages/cart/index.html">Order Bag</a></li>
-          <li class="nav-link nav-demo-link"><a href="../../pages/demo.html">⚡ Demo Hub</a></li>
           <li class="nav-link nav-admin-link" id="navAdminLink"><a href="../../pages/admin/index.html">Admin Portal</a></li>
         </ul>
       </nav>
@@ -99,7 +98,6 @@
       <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
       <li><a href="../../pages/food/search.html">Search Food</a></li>
       <li><a href="../../pages/cart/index.html">Order Bag</a></li>
-      <li class="mobile-demo-link"><a href="../../pages/demo.html">⚡ Demo Hub & Pages Directory</a></li>
       <li><a href="../../pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
       <li class="mobile-admin-item" id="mobileAdminLink"><a href="../../pages/admin/index.html">⚡ Admin Control Center</a></li>
     </ul>
@@ -123,26 +121,11 @@
             </p>
           </div>
 
-          <!-- Quick Sign In Helper -->
-          <div class="quick-fill-banner">
-            <strong style="color: var(--color-accent);">Quick Sign In:</strong> Click below to auto-fill credentials.
-          </div>
-
-          <!-- Quick Fill Profiles -->
-          <div class="quick-profiles-row">
-            <button type="button" id="btnFillCustomer" class="btn-secondary">
-              👤 Customer Account
-            </button>
-            <button type="button" id="btnFillAdmin" class="btn-secondary" style="border-color: rgba(255,112,67,0.5); color: var(--color-accent-highlight); font-weight: 700;">
-              ⚡ Admin (admin@gmail.com)
-            </button>
-          </div>
-
           <form id="loginForm">
             <!-- Email Field -->
             <div class="form-group">
               <label for="emailInput" class="form-label">Email Address</label>
-              <input type="email" id="emailInput" class="form-input" placeholder="elena.rostova@example.com" required>
+              <input type="email" id="emailInput" class="form-input" placeholder="you@example.com" required>
             </div>
 
             <!-- Password Field -->
@@ -241,19 +224,6 @@
     const emailInput = document.getElementById('emailInput');
     const passwordInput = document.getElementById('passwordInput');
     const btnSubmit = document.getElementById('btnSubmit');
-
-    // Quick fill handlers
-    document.getElementById('btnFillCustomer').addEventListener('click', () => {
-      emailInput.value = 'elena.rostova@example.com';
-      passwordInput.value = 'Customer@123';
-      showToast('Filled Elena Rostova (Customer) credentials', 'accent');
-    });
-
-    document.getElementById('btnFillAdmin').addEventListener('click', () => {
-      emailInput.value = 'admin@gmail.com';
-      passwordInput.value = 'Admin@123';
-      showToast('Filled Administrator credentials', 'accent');
-    });
 
     // Form submission
     form.addEventListener('submit', async (e) => {
