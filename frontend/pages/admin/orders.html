@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="app-root-depth" content="../../">
-  <title>Manage Orders — FoodRun Admin</title>
+  <title>Orders Dispatch Center — FoodRun Admin</title>
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF7043'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5v-7l6 3.5-6 3.5z'/></svg>">
@@ -21,95 +21,19 @@
   <link rel="stylesheet" href="../../css/admin.css">
   <link rel="stylesheet" href="../../css/responsive.css">
 </head>
-<body class="admin-body">
+<body style="background: var(--bg-main);">
 
   <div class="admin-layout">
-    
     <!-- Admin Sidebar -->
-    <aside class="admin-sidebar">
-      <div class="admin-sidebar-header">
-        <a href="../../index.html" class="brand" style="text-decoration: none;">
-          <div class="brand-symbol">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-            </svg>
-          </div>
-          <span class="brand-text">Food<span>Run</span></span>
-        </a>
-        <span class="admin-badge-tag">ADMIN</span>
-      </div>
-
-      <nav class="admin-nav" aria-label="Admin Navigation">
-        <div class="admin-nav-heading">Platform Management</div>
-        <a href="index.html" class="admin-nav-link">
-          <span>📊</span>
-          <span>Dashboard</span>
-        </a>
-        <a href="products.html" class="admin-nav-link">
-          <span>🍲</span>
-          <span>Products</span>
-        </a>
-        <a href="categories.html" class="admin-nav-link">
-          <span>🏷️</span>
-          <span>Categories</span>
-        </a>
-        <a href="orders.html" class="admin-nav-link active">
-          <span>📦</span>
-          <span>Orders</span>
-        </a>
-        <a href="restaurants.html" class="admin-nav-link">
-          <span>🏪</span>
-          <span>Restaurants</span>
-        </a>
-        <a href="users.html" class="admin-nav-link">
-          <span>👥</span>
-          <span>Users & Access</span>
-        </a>
-      </nav>
-
-      <div class="admin-sidebar-profile">
-        <img src="../../assets/images/avatar-2.jpg" alt="Admin" class="admin-sidebar-avatar">
-        <div style="flex-grow: 1; overflow: hidden;">
-          <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">Administrator</div>
-          <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">admin@gmail.com</div>
-        </div>
-      </div>
-    </aside>
+    <aside class="admin-sidebar"></aside>
 
     <!-- Main Content Area -->
     <div class="admin-main">
-      
       <!-- Admin Topbar -->
-      <header class="admin-topbar">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <button type="button" id="adminSidebarToggle" class="btn-icon" aria-label="Toggle Sidebar" style="display: inline-flex;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="3" y1="12" x2="21" y2="12"></line>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-          </button>
-          <span style="font-size: 0.86rem; color: var(--text-muted);" class="admin-topbar-breadcrumb">
-            FoodRun Admin &rsaquo; <strong style="color: var(--text-primary); text-transform: capitalize;">Orders</strong>
-          </span>
-        </div>
-
-        <div class="admin-topbar-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <div class="admin-api-badge" style="background: rgba(255, 112, 67, 0.12); border: 1px solid rgba(255,112,67,0.3); border-radius: var(--radius-sm); padding: 5px 12px; font-size: 0.78rem; color: var(--color-accent-highlight); font-weight: 700;">
-            ⚡ REST API Mode
-          </div>
-          <a href="../../index.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
-            Customer View ↗
-          </a>
-          <a href="../auth/login.html" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
-            Switch Account
-          </a>
-        </div>
-      </header>
+      <header class="admin-topbar"></header>
 
       <!-- Orders Content -->
       <div class="admin-content">
-        
         <div class="admin-page-header">
           <div>
             <h1 class="admin-page-title">Orders Dispatch Center</h1>
@@ -120,7 +44,7 @@
           </button>
         </div>
 
-        <!-- Filter & Search Toolbar -->
+        <!-- Toolbar -->
         <div class="admin-toolbar">
           <div style="display: flex; gap: var(--space-md); flex-grow: 1; max-width: 600px; flex-wrap: wrap;">
             <input type="text" id="orderSearch" class="form-input" placeholder="Search order #, customer, or kitchen..." style="flex: 1 1 200px;">
@@ -159,16 +83,11 @@
             </table>
           </div>
         </div>
-
       </div>
 
       <!-- Admin Footer -->
-      <footer class="admin-footer">
-        <div>FoodRun Administration System</div>
-        <div style="font-weight: 600; color: var(--text-secondary);">Developed by Spaghetti Coders 💖</div>
-      </footer>
+      <footer class="admin-footer"></footer>
     </div>
-
   </div>
 
   <!-- Order Details Modal -->
@@ -178,9 +97,7 @@
       <button type="button" id="btnCloseOrderModal" class="btn-icon">✕</button>
     </div>
 
-    <div id="modalOrderContent">
-      <!-- Dynamic detailed summary -->
-    </div>
+    <div id="modalOrderContent"></div>
   </dialog>
 
   <!-- Scripts -->
@@ -268,7 +185,6 @@
         `;
       }).join('');
 
-      // Status change handler
       document.querySelectorAll('.status-updater').forEach(select => {
         select.addEventListener('change', async (e) => {
           const id = e.currentTarget.dataset.id;
@@ -279,7 +195,6 @@
         });
       });
 
-      // View details handler
       document.querySelectorAll('.btn-view-order').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const id = e.currentTarget.dataset.id;

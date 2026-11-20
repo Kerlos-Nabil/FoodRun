@@ -1,25 +1,17 @@
-/**
- * FoodRun — Reusable Footer Component
- * 
- * Purpose: Renders a consistent brand footer across all pages with automatically
- * resolved relative paths so links work regardless of folder depth.
- */
-
 import { resolvePath } from '../utils/helpers.js';
 
-/**
- * Mounts or populates the brand footer
- */
 export function initFooter() {
-  const footerContainer = document.querySelector('.footer');
-  if (!footerContainer) return;
+  let footerContainer = document.querySelector('.footer');
+  if (!footerContainer) {
+    footerContainer = document.createElement('footer');
+    footerContainer.className = 'footer';
+    document.body.appendChild(footerContainer);
+  }
 
-  // Only dynamically generate HTML if footer has data-dynamic="true" or is empty
   if (footerContainer.dataset.dynamic === 'true' || footerContainer.innerHTML.trim() === '') {
     footerContainer.innerHTML = `
       <div class="container-narrow">
         <div class="footer-grid">
-          <!-- Brand Description -->
           <div class="footer-brand-col">
             <div class="brand">
               <div class="brand-symbol">
@@ -48,18 +40,16 @@ export function initFooter() {
             </div>
           </div>
 
-          <!-- Navigation Links: Explore -->
           <div>
             <h4 class="footer-col-title">Explore</h4>
             <ul class="footer-links">
               <li><a href="${resolvePath('pages/restaurants/index.html')}">Explore Restaurants</a></li>
               <li><a href="${resolvePath('pages/food/search.html')}">Search Dishes</a></li>
               <li><a href="${resolvePath('index.html#categories')}">Food Categories</a></li>
-              <li><a href="${resolvePath('pages/cart/index.html')}">My Order Cart</a></li>
+              <li><a href="${resolvePath('pages/cart/index.html')}">My Order Bag</a></li>
             </ul>
           </div>
 
-          <!-- Navigation Links: Platform & Admin -->
           <div>
             <h4 class="footer-col-title">Platform</h4>
             <ul class="footer-links">
@@ -70,19 +60,17 @@ export function initFooter() {
             </ul>
           </div>
 
-          <!-- Navigation Links: Support -->
           <div>
             <h4 class="footer-col-title">Support</h4>
             <ul class="footer-links">
-              <li><a href="#">Help Center</a></li>
-              <li><a href="#">Delivery Coverage</a></li>
-              <li><a href="#">Kitchen Partnerships</a></li>
-              <li><a href="#">Contact Concierge</a></li>
+              <li><a href="${resolvePath('pages/account/order-tracking.html')}">Live Order Tracking</a></li>
+              <li><a href="${resolvePath('pages/account/orders.html')}">Order History</a></li>
+              <li><a href="${resolvePath('pages/account/addresses.html')}">Saved Places</a></li>
+              <li><a href="${resolvePath('pages/auth/login.html')}">Help & Concierge</a></li>
             </ul>
           </div>
         </div>
 
-        <!-- Bottom Bar -->
         <div class="footer-bottom">
           <div>&copy; 2026 FoodRun Technologies Inc. All rights reserved.</div>
           <div class="footer-credit">Developed by Spaghetti Coders 💖</div>

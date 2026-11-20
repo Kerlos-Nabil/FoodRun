@@ -23,87 +23,10 @@
 <body>
 
   <!-- Navigation Bar -->
-  <header class="navbar">
-    <div class="container-narrow nav-container">
-      <a href="../../index.html" class="brand" aria-label="FoodRun Home">
-        <div class="brand-symbol">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </div>
-        <span class="brand-text">Food<span>Run</span></span>
-      </a>
-
-      <nav aria-label="Main Navigation">
-        <ul class="nav-links">
-          <li class="nav-link"><a href="../../index.html">Home</a></li>
-          <li class="nav-link"><a href="../../pages/restaurants/index.html">Restaurants</a></li>
-          <li class="nav-link active"><a href="../../pages/food/search.html">Search Food</a></li>
-          <li class="nav-link"><a href="../../pages/cart/index.html">Order Bag</a></li>
-          <li class="nav-link nav-admin-link" id="navAdminLink"><a href="../../pages/admin/index.html">Admin Portal</a></li>
-        </ul>
-      </nav>
-
-      <div class="nav-actions">
-        <a href="../../pages/food/search.html" class="btn-icon" id="navSearchTrigger" aria-label="Search dishes and kitchens" title="Search">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </a>
-
-        <a href="../../pages/cart/index.html" class="cart-btn" id="cartBtn" aria-label="Shopping Cart" title="View Cart">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <path d="M16 10a4 4 0 0 1-8 0"></path>
-          </svg>
-          <span class="cart-badge" id="cartBadge">0</span>
-        </a>
-
-        <a href="../../pages/auth/login.html" id="navAuthBtn" class="btn-secondary">Sign In</a>
-
-        <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle navigation menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Mobile Drawer Menu -->
-  <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
-  <aside class="mobile-nav" id="mobileNav" aria-label="Mobile Menu">
-    <div class="mobile-nav-header">
-      <div class="brand">
-        <div class="brand-symbol">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </div>
-        <span class="brand-text">Food<span>Run</span></span>
-      </div>
-      <button class="mobile-nav-close" id="mobileNavClose" aria-label="Close menu">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-    <ul class="mobile-nav-links">
-      <li><a href="../../index.html">Home</a></li>
-      <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
-      <li><a href="../../pages/food/search.html">Search Food</a></li>
-      <li><a href="../../pages/cart/index.html">Order Bag</a></li>
-      <li><a href="../../pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
-      <li class="mobile-admin-item" id="mobileAdminLink"><a href="../../pages/admin/index.html">⚡ Admin Control Center</a></li>
-    </ul>
-  </aside>
+  <header class="navbar"></header>
 
   <main>
+    <!-- Banner -->
     <section class="page-banner">
       <div class="container-narrow">
         <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -114,7 +37,6 @@
 
         <h1 class="page-banner-title">Search Food & Kitchens</h1>
         
-        <!-- Live Search Box -->
         <div style="max-width: 640px; margin-top: var(--space-md); position: relative;">
           <input type="text" id="searchInput" class="form-input" placeholder="Search wagyu, sushi, woodfired pizza, pastries..." style="padding: 14px 18px 14px 44px; font-size: 1rem; border-radius: var(--radius-md);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--color-accent);">
@@ -123,7 +45,6 @@
           </svg>
         </div>
 
-        <!-- Quick Trending Search Tags -->
         <div style="display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding: 4px 0; margin-top: var(--space-md); align-items: center; -webkit-overflow-scrolling: touch;">
           <span style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">Quick tags:</span>
           <button class="filter-pill-btn quick-tag" data-val="Wagyu">Wagyu Smash</button>
@@ -136,10 +57,8 @@
       </div>
     </section>
 
-    <!-- Results Section -->
     <section class="section-spacing">
       <div class="container-narrow">
-        
         <div style="margin-bottom: var(--space-lg); display: flex; justify-content: space-between; align-items: center;">
           <div id="resultsCount" style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">
             Showing all dishes & restaurants
@@ -151,76 +70,24 @@
           <div class="loading-text">Searching menus...</div>
         </div>
 
-        <!-- Dishes Grid -->
         <h3 id="dishesHeading" style="font-size: 1.25rem; font-weight: 700; margin-bottom: var(--space-md);">Signature Dishes</h3>
         <div id="dishesGrid" class="dishes-grid" style="margin-bottom: var(--space-3xl);"></div>
 
-        <!-- Restaurants Grid -->
         <h3 id="restHeading" style="font-size: 1.25rem; font-weight: 700; margin-bottom: var(--space-md);">Matching Kitchens</h3>
         <div id="restaurantsGrid" class="restaurants-grid"></div>
 
-        <!-- Empty Results -->
         <div id="searchEmpty" class="empty-state" style="display: none;">
           <div class="empty-state-icon">🔍</div>
           <h3 class="empty-state-title">No culinary matches found</h3>
           <p class="empty-state-desc">We couldn't find any meals or kitchens matching your search. Try different keywords or browse our categories.</p>
           <a href="../restaurants/index.html" class="btn-primary">Browse All Restaurants</a>
         </div>
-
       </div>
     </section>
   </main>
 
   <!-- Footer -->
-  <footer class="footer">
-    <div class="container-narrow">
-      <div class="footer-grid">
-        <div class="footer-brand-col">
-          <div class="brand">
-            <div class="brand-symbol">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-            </div>
-            <span class="brand-text">Food<span>Run</span></span>
-          </div>
-          <p class="footer-brand-desc">Curated food delivery connecting discerning diners with the city's finest independent kitchens.</p>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Explore</h4>
-          <ul class="footer-links">
-            <li><a href="../../pages/restaurants/index.html">Popular Restaurants</a></li>
-            <li><a href="../../pages/food/search.html">Signature Dishes</a></li>
-            <li><a href="../../pages/cart/index.html">Shopping Bag</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Company</h4>
-          <ul class="footer-links">
-            <li><a href="../../index.html#hero">About FoodRun</a></li>
-            <li><a href="../../pages/account/profile.html">My Account</a></li>
-            <li><a href="../../pages/admin/index.html">Admin Portal</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Support</h4>
-          <ul class="footer-links">
-            <li><a href="../../pages/account/order-tracking.html">Live Order Tracking</a></li>
-            <li><a href="../../pages/account/orders.html">Order History</a></li>
-            <li><a href="../../pages/auth/login.html">Sign In / Switch Role</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <div>&copy; 2026 FoodRun Technologies Inc. All rights reserved.</div>
-        <div class="footer-credit">Developed by Spaghetti Coders 💖</div>
-        <div class="footer-legal">
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Service</a>
-        </div>
-      </div>
-    </div>
-  </footer>
+  <footer class="footer"></footer>
 
   <!-- Scripts -->
   <script type="module">
@@ -279,7 +146,6 @@
           return;
         }
 
-        // Render Dishes
         if (dishes.length > 0) {
           dishesHeading.style.display = 'block';
           dishesGrid.style.display = 'grid';
@@ -317,7 +183,6 @@
           dishesGrid.style.display = 'none';
         }
 
-        // Render Restaurants
         if (restaurants.length > 0) {
           restHeading.style.display = 'block';
           restaurantsGrid.style.display = 'grid';
