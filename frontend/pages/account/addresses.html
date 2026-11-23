@@ -22,97 +22,12 @@
 </head>
 <body>
 
-    <!-- Persistent Shared Navbar (Guaranteed Visible on All Pages) -->
-    <header class="navbar">
-    <div class="container-narrow nav-container">
-      <!-- Brand Logo -->
-      <a href="../../index.html" class="brand" aria-label="FoodRun Home">
-        <div class="brand-symbol">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </div>
-        <span class="brand-text">Food<span>Run</span></span>
-      </a>
-
-      <!-- Desktop Navigation Links -->
-      <nav aria-label="Main Navigation">
-        <ul class="nav-links">
-          <li class="nav-link "><a href="../../index.html">Home</a></li>
-          <li class="nav-link "><a href="../../pages/restaurants/index.html">Restaurants</a></li>
-          <li class="nav-link "><a href="../../pages/food/search.html">Search Food</a></li>
-          <li class="nav-link "><a href="../../pages/cart/index.html">Order Bag</a></li>
-          <li class="nav-link nav-admin-link" id="navAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
-        </ul>
-      </nav>
-
-      <!-- Nav Controls -->
-      <div class="nav-actions">
-        <!-- Search Trigger / Button -->
-        <a href="../../pages/food/search.html" class="btn-icon" id="navSearchTrigger" aria-label="Search dishes and kitchens" title="Search">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </a>
-
-        <!-- Cart Button -->
-        <a href="../../pages/cart/index.html" class="cart-btn" id="cartBtn" aria-label="Shopping Cart" title="View Cart">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <path d="M16 10a4 4 0 0 1-8 0"></path>
-          </svg>
-          <span class="cart-badge" id="cartBadge">0</span>
-        </a>
-
-        <!-- User / Auth Button -->
-        <a href="../../pages/auth/login.html" id="navAuthBtn" class="btn-secondary" style="padding: 8px 16px; font-size: 0.88rem;">Sign In</a>
-
-        <!-- Mobile Menu Toggle -->
-        <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Toggle navigation menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Mobile Drawer Menu -->
-  <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
-  <aside class="mobile-nav" id="mobileNav" aria-label="Mobile Menu">
-    <div class="mobile-nav-header">
-      <div class="brand">
-        <div class="brand-symbol">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </div>
-        <span class="brand-text">Food<span>Run</span></span>
-      </div>
-      <button class="mobile-nav-close" id="mobileNavClose" aria-label="Close menu">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-    <ul class="mobile-nav-links">
-      <li><a href="../../index.html">Home</a></li>
-      <li><a href="../../pages/restaurants/index.html">Restaurants</a></li>
-      <li><a href="../../pages/food/search.html">Search Food</a></li>
-      <li><a href="../../pages/cart/index.html">Order Bag</a></li>
-      <li><a href="../../pages/auth/login.html" id="mobileAuthLink">Sign In / Account</a></li>
-      <li class="mobile-admin-item" id="mobileAdminLink" style="display: none;"><a href="../../pages/admin/index.html" style="color: #34D399; font-weight: 700;">⚡ Admin Control Center</a></li>
-    </ul>
-  </aside>
+  <!-- Navigation Bar -->
+  <header class="navbar"></header>
 
   <main>
     <!-- Banner -->
-    <section class="page-banner" style="padding-top: var(--space-xl); padding-bottom: var(--space-xl);">
+    <section class="page-banner">
       <div class="container-narrow">
         <nav class="breadcrumb-nav" aria-label="Breadcrumb">
           <a href="../../index.html">Home</a>
@@ -126,21 +41,20 @@
     </section>
 
     <!-- Account Navigation Tabs -->
-    <section class="account-nav-bar">
+    <nav class="account-nav-bar" aria-label="Account Sub Navigation">
       <div class="container-narrow account-nav-container">
-        <a href="profile.html" class="btn-secondary account-nav-link">👤 Profile</a>
-        <a href="orders.html" class="btn-secondary account-nav-link">📦 Orders</a>
-        <a href="addresses.html" class="btn-primary account-nav-link">📍 Addresses</a>
-        <a href="wishlist.html" class="btn-secondary account-nav-link">❤️ Favorites</a>
-        <a href="notifications.html" class="btn-secondary account-nav-link">🔔 Notifications</a>
+        <a href="profile.html" class="account-nav-link btn-secondary">👤 Profile</a>
+        <a href="orders.html" class="account-nav-link btn-secondary">📦 Orders</a>
+        <a href="addresses.html" class="account-nav-link btn-primary">📍 Addresses</a>
+        <a href="wishlist.html" class="account-nav-link btn-secondary">❤️ Favorites</a>
+        <a href="notifications.html" class="account-nav-link btn-secondary">🔔 Notifications</a>
       </div>
-    </section>
+    </nav>
 
+    <!-- Addresses Section -->
     <section class="section-spacing">
       <div class="container-narrow">
-        
         <div class="addresses-layout-grid">
-          
           <!-- Addresses Grid -->
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); flex-wrap: wrap; gap: 8px;">
@@ -167,7 +81,7 @@
 
             <form id="addAddressForm">
               <div class="form-group">
-                <label class="form-label">Location Label</label>
+                <label for="addrLabel" class="form-label">Location Label</label>
                 <select id="addrLabel" class="form-select">
                   <option value="Home">🏡 Home</option>
                   <option value="Work / Office">🏢 Work / Office</option>
@@ -177,34 +91,34 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label">Recipient Name</label>
+                <label for="addrRecipient" class="form-label">Recipient Name</label>
                 <input type="text" id="addrRecipient" class="form-input" placeholder="e.g. Full Name" required>
               </div>
 
               <div class="form-group">
-                <label class="form-label">Street Address</label>
+                <label for="addrStreet" class="form-label">Street Address</label>
                 <input type="text" id="addrStreet" class="form-input" placeholder="e.g. 500 Park Avenue" required>
               </div>
 
               <div class="form-row" style="margin-bottom: var(--space-md);">
                 <div class="form-group" style="flex: 1;">
-                  <label class="form-label">Building / Tower</label>
+                  <label for="addrBuilding" class="form-label">Building / Tower</label>
                   <input type="text" id="addrBuilding" class="form-input" placeholder="e.g. Tower B">
                 </div>
                 <div class="form-group" style="flex: 1;">
-                  <label class="form-label">Apt / Suite</label>
+                  <label for="addrApt" class="form-label">Apt / Suite</label>
                   <input type="text" id="addrApt" class="form-input" placeholder="e.g. Apt 18C">
                 </div>
               </div>
 
               <div class="form-row" style="margin-bottom: var(--space-lg);">
                 <div class="form-group" style="flex: 1;">
-                  <label class="form-label">City & ZIP</label>
-                  <input type="text" id="addrCity" class="form-input" value="New York, NY 10022" required>
+                  <label for="addrCity" class="form-label">City & ZIP</label>
+                  <input type="text" id="addrCity" class="form-input" placeholder="e.g. New York, NY 10022" required>
                 </div>
                 <div class="form-group" style="flex: 1;">
-                  <label class="form-label">Phone</label>
-                  <input type="tel" id="addrPhone" class="form-input" value="+1 (212) 555-0144" required>
+                  <label for="addrPhone" class="form-label">Phone</label>
+                  <input type="tel" id="addrPhone" class="form-input" placeholder="e.g. +1 (212) 555-0144" required>
                 </div>
               </div>
 
@@ -213,63 +127,13 @@
               </button>
             </form>
           </div>
-
         </div>
-
       </div>
     </section>
   </main>
 
-    <!-- Persistent Shared Footer -->
-  <footer class="footer">
-    <div class="container-narrow">
-      <div class="footer-grid">
-        <div class="footer-brand-col">
-          <div class="brand">
-            <div class="brand-symbol">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-            </div>
-            <span class="brand-text">Food<span>Run</span></span>
-          </div>
-          <p class="footer-brand-desc">Curated food delivery connecting discerning diners with the city's finest independent kitchens.</p>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Explore</h4>
-          <ul class="footer-links">
-            <li><a href="../../pages/restaurants/index.html">Popular Restaurants</a></li>
-            <li><a href="../../pages/food/search.html">Signature Dishes</a></li>
-            <li><a href="../../pages/cart/index.html">Shopping Bag</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Company</h4>
-          <ul class="footer-links">
-            <li><a href="../../index.html#hero">About FoodRun</a></li>
-            <li><a href="../../pages/account/profile.html">My Account</a></li>
-            <li><a href="../../pages/admin/index.html">Admin Portal</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="footer-col-title">Support</h4>
-          <ul class="footer-links">
-            <li><a href="../../pages/account/order-tracking.html">Live Order Tracking</a></li>
-            <li><a href="../../pages/account/orders.html">Order History</a></li>
-            <li><a href="../../pages/auth/login.html">Sign In / Switch Role</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <div>&copy; 2026 FoodRun Technologies Inc. All rights reserved.</div>
-        <div class="footer-credit">Developed by Spaghetti Coders 💖</div>
-        <div class="footer-legal">
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Service</a>
-        </div>
-      </div>
-    </div>
-  </footer>
+  <!-- Footer -->
+  <footer class="footer"></footer>
 
   <!-- Scripts -->
   <script type="module">

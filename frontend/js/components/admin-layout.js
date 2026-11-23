@@ -1,32 +1,16 @@
-/**
- * FoodRun — Reusable Admin Layout Component
- * 
- * Purpose:
- * Renders and manages the sidebar and top navigation for all admin portal pages.
- * Handles:
- * 1. Role verification (ensures user is admin, otherwise redirects to login)
- * 2. Active menu item highlighting
- * 3. Mobile sidebar drawer toggles and overlay clicks
- * 4. Admin logout
- */
-
 import { resolvePath } from '../utils/helpers.js';
 import { authService } from '../services/auth-service.js';
 
-/**
- * Initializes the administrative layout on any admin page
- * @param {string} activeMenuKey - 'dashboard', 'products', 'categories', 'orders', 'restaurants', 'users'
- */
 export function initAdminLayout(activeMenuKey = 'dashboard') {
   const currentUser = authService.getCurrentUser();
 
-  // Enforce administrative authentication
   if (!currentUser || currentUser.role !== 'admin') {
     window.location.href = resolvePath('pages/auth/login.html');
     return;
   }
 
   const sidebarElement = document.querySelector('.admin-sidebar');
+  const topbarElement = document.querySelector('.admin-topbar');
 
   const adminNavItems = [
     { key: 'dashboard', label: 'Dashboard', url: 'index.html', icon: '📊' },
@@ -37,7 +21,6 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
     { key: 'users', label: 'Users & Access', url: 'users.html', icon: '👥' }
   ];
 
-  // Dynamically inject sidebar HTML if empty
   if (sidebarElement && sidebarElement.innerHTML.trim() === '') {
     sidebarElement.innerHTML = `
       <div class="admin-sidebar-header">
@@ -62,7 +45,7 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
         `).join('')}
       </nav>
 
-      <div style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
+      <div class="admin-sidebar-profile" style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
         <img src="${resolvePath(currentUser.avatar || 'assets/images/avatar-2.jpg')}" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent); object-fit: cover;">
         <div style="flex-grow: 1; overflow: hidden;">
           <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">${currentUser.fullName || 'Administrator'}</div>
@@ -83,7 +66,43 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
     }
   }
 
-  // Ensure active class is set on links
+  if (topbarElement && topbarElement.innerHTML.trim() === '') {
+    const keyTitleMap = {
+      dashboard: 'Dashboard',
+      products: 'Products',
+      categories: 'Categories',
+      orders: 'Orders',
+      restaurants: 'Restaurants',
+      users: 'Users & Access'
+    };
+    const currentTitle = keyTitleMap[activeMenuKey] || 'Admin Portal';
+    topbarElement.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button type="button" id="adminSidebarToggle" class="btn-icon" aria-label="Toggle Sidebar" style="display: inline-flex;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <span style="font-size: 0.86rem; color: var(--text-muted);" class="admin-topbar-breadcrumb">
+          FoodRun Admin &rsaquo; <strong style="color: var(--text-primary); text-transform: capitalize;">${currentTitle}</strong>
+        </span>
+      </div>
+      <div class="admin-topbar-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <div class="admin-api-badge" style="background: rgba(255, 112, 67, 0.12); border: 1px solid rgba(255,112,67,0.3); border-radius: var(--radius-sm); padding: 5px 12px; font-size: 0.78rem; color: var(--color-accent-highlight); font-weight: 700;">
+          ⚡ REST API Mode
+        </div>
+        <a href="${resolvePath('index.html')}" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
+          Customer View ↗
+        </a>
+        <a href="${resolvePath('pages/auth/login.html')}" class="btn-secondary" style="padding: 7px 14px; font-size: 0.82rem;">
+          Switch Account
+        </a>
+      </div>
+    `;
+  }
+
   if (sidebarElement) {
     sidebarElement.querySelectorAll('.admin-nav-link').forEach(link => {
       const linkHref = link.getAttribute('href') || '';
@@ -95,14 +114,12 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
       }
     });
 
-    // Update static profile if already in markup
     const staticEmail = sidebarElement.querySelector('.admin-sidebar-profile div div:last-child');
     const staticName = sidebarElement.querySelector('.admin-sidebar-profile div div:first-child');
     if (staticEmail) staticEmail.textContent = currentUser.email || '';
     if (staticName) staticName.textContent = currentUser.fullName || 'Administrator';
   }
 
-  // Mobile sidebar drawer toggle logic
   const toggleButton = document.getElementById('adminSidebarToggle');
   let adminOverlay = document.getElementById('adminSidebarOverlay');
   if (!adminOverlay) {
@@ -138,15 +155,17 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
     });
   }
 
-  // Mount unified admin footer
   const adminMain = document.querySelector('.admin-main');
-  if (adminMain && !adminMain.querySelector('.admin-footer')) {
-    const adminFooter = document.createElement('footer');
+  let adminFooter = document.querySelector('.admin-footer');
+  if (!adminFooter && adminMain) {
+    adminFooter = document.createElement('footer');
     adminFooter.className = 'admin-footer';
+    adminMain.appendChild(adminFooter);
+  }
+  if (adminFooter && adminFooter.innerHTML.trim() === '') {
     adminFooter.innerHTML = `
       <div>FoodRun Administration System</div>
-      <div style="font-weight: 600; color: var(--text-secondary);">Connected to REST API</div>
+      <div style="font-weight: 600; color: var(--text-secondary);">Developed by Spaghetti Coders 💖</div>
     `;
-    adminMain.appendChild(adminFooter);
   }
 }

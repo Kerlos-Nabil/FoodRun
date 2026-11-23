@@ -17,6 +17,7 @@ import { foodService } from './services/food-service.js';
 import { restaurantService } from './services/restaurant-service.js';
 import { cartService } from './services/cart-service.js';
 import { initNavbar } from './components/navbar.js';
+import { initFooter } from './components/footer.js';
 import { initAdminBar } from './components/admin-bar.js';
 import { showToast } from './components/toast.js';
 import { formatCurrency } from './utils/formatters.js';
@@ -32,7 +33,10 @@ import { APP_CONFIG } from './config/api-config.js';
     // 1. Mount universal top navbar and active navigation indicator
     initNavbar('home');
 
-    // 2. Mount admin bar & floating quick hub (only displays if logged in as Admin)
+    // 2. Mount footer
+    initFooter();
+
+    // 3. Mount admin bar & floating quick hub (only displays if logged in as Admin)
     initAdminBar();
 
     // 3. Setup individual interactive features
