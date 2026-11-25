@@ -10,4 +10,9 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\FoodRun.Application\FoodRun.Application.csproj" />
+    <ProjectReference Include="..\FoodRun.Infrastructure\FoodRun.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
