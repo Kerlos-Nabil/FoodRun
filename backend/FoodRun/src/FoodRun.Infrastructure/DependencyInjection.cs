@@ -30,7 +30,7 @@ public static class DependencyInjection
 
         // 2. DbContext & SQL Server
         var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? "Server=(localdb)\\mssqllocaldb;Database=FoodRunDb;Trusted_Connection=True;MultipleActiveResultSets=true";
+            ?? "Server=.;Database=FoodRun;Integrated Security=True;TrustServerCertificate=True;";
 
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(connectionString, b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
