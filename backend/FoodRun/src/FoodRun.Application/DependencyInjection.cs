@@ -2,6 +2,7 @@ using System.Reflection;
 using FluentValidation;
 using FoodRun.Application.Features.Authentication;
 using FoodRun.Application.Features.Categories;
+using FoodRun.Application.Features.Restaurants;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FoodRun.Application;
@@ -16,6 +17,7 @@ public static class DependencyInjection
         // Application Services registration
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IRestaurantService, RestaurantService>();
 
         return services;
     }
