@@ -1,0 +1,20 @@
+using System.Reflection;
+using FluentValidation;
+using FoodRun.Application.Features.Authentication;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FoodRun.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplicationServices(this IServiceCollection services)
+    {
+        // FluentValidation validators registration
+        services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+
+        // Application Services registration
+        services.AddScoped<IAuthenticationService, AuthenticationService>();
+
+        return services;
+    }
+}

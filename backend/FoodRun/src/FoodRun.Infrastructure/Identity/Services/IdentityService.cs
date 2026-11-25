@@ -1,0 +1,102 @@
+using FoodRun.Application.Common.Interfaces;
+using FoodRun.Application.Features.Authentication.Dtos;
+using FoodRun.Infrastructure.Identity.Models;
+using Microsoft.AspNetCore.Identity;
+
+namespace FoodRun.Infrastructure.Identity.Services;
+
+public class IdentityService : IIdentityService
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
+
+    public IdentityService(
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager)
+    {
+        _userManager = userManager;
+        _signInManager = signInManager;
+    }
+
+    public async Task<(bool Success, string? Error, UserDto? User, IList<string>? Roles)> AuthenticateAsync(
+        string email, string password, CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            return (false, "Invalid email or password.", null, null);
+        }
+
+        if (!user.IsActive)
+        {
+            return (false, "This account has been deactivated.", null, null);
+        }
+
+        var result = await _signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: false);
+        if (!result.Succeeded)
+        {
+            return (false, "Invalid email or password.", null, null);
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+        var primaryRole = roles.FirstOrDefault() ?? "Customer";
+        var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc);
+
+        return (true, null, userDto, roles);
+    }
+
+    public async Task<(bool Success, string? Error, UserDto? User, IList<string>? Roles)> RegisterAsync(
+        string email, string password, string fullName, string? phone = null, string? role = null, CancellationToken cancellationToken = default)
+    {
+        var existingUser = await _userManager.FindByEmailAsync(email);
+        if (existingUser is not null)
+        {
+            return (false, "A user with this email address already exists.", null, null);
+        }
+
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = email,
+            Email = email,
+            FullName = fullName,
+            PhoneNumber = phone,
+            IsActive = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        var result = await _userManager.CreateAsync(user, password);
+        if (!result.Succeeded)
+        {
+            var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+            return (false, errors, null, null);
+        }
+
+        var assignedRole = string.IsNullOrWhiteSpace(role) ? "Customer" : role;
+        await _userManager.AddToRoleAsync(user, assignedRole);
+
+        var roles = new List<string> { assignedRole };
+        var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, assignedRole, user.IsActive, user.CreatedAtUtc);
+
+        return (true, null, userDto, roles);
+    }
+
+    public async Task<UserDto?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user is null) return null;
+
+        var roles = await _userManager.GetRolesAsync(user);
+        var primaryRole = roles.FirstOrDefault() ?? "Customer";
+
+        return new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc);
+    }
+
+    public async Task<IList<string>> GetUserRolesAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user is null) return [];
+
+        return await _userManager.GetRolesAsync(user);
+    }
+}
