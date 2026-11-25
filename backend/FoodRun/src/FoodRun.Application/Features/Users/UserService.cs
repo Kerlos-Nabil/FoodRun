@@ -1,0 +1,86 @@
+using FoodRun.Application.Common.Constants;
+using FoodRun.Application.Common.Exceptions;
+using FoodRun.Application.Common.Interfaces;
+using FoodRun.Application.Features.Authentication.Dtos;
+using FoodRun.Application.Features.Users.Dtos;
+
+namespace FoodRun.Application.Features.Users;
+
+public class UserService : IUserService
+{
+    private readonly IIdentityService _identityService;
+    private readonly ICurrentUserService _currentUserService;
+
+    public UserService(
+        IIdentityService identityService,
+        ICurrentUserService currentUserService)
+    {
+        _identityService = identityService;
+        _currentUserService = currentUserService;
+    }
+
+    public async Task<IReadOnlyList<UserDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        if (!_currentUserService.IsAuthenticated)
+        {
+            throw new UnauthorizedException("User is not authenticated.");
+        }
+
+        if (!_currentUserService.Roles.Contains(AppRoles.Admin))
+        {
+            throw new ForbiddenException("Only administrators can view the user directory.");
+        }
+
+        return await _identityService.GetAllUsersAsync(cancellationToken);
+    }
+
+    public async Task<UserDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        {
+            throw new UnauthorizedException("User is not authenticated.");
+        }
+
+        var currentUserId = _currentUserService.UserId.Value;
+        var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
+
+        if (!isAdmin && currentUserId != id)
+        {
+            throw new ForbiddenException("You do not have permission to view this profile.");
+        }
+
+        var user = await _identityService.GetUserByIdAsync(id, cancellationToken);
+        if (user is null)
+        {
+            throw new NotFoundException("User", id);
+        }
+
+        return user;
+    }
+
+    public async Task<UserDto> UpdateAsync(Guid id, UpdateProfileRequest request, CancellationToken cancellationToken = default)
+    {
+        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        {
+            throw new UnauthorizedException("User is not authenticated.");
+        }
+
+        var currentUserId = _currentUserService.UserId.Value;
+        var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
+
+        if (!isAdmin && currentUserId != id)
+        {
+            throw new ForbiddenException("You do not have permission to update this profile.");
+        }
+
+        var (success, error, user) = await _identityService.UpdateProfileAsync(
+            id, request.FullName, request.Phone, request.AvatarUrl, cancellationToken);
+
+        if (!success)
+        {
+            throw new ValidationException(error ?? "Failed to update profile.");
+        }
+
+        return user!;
+    }
+}

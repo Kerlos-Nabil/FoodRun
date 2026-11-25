@@ -2,6 +2,7 @@ using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Features.Authentication.Dtos;
 using FoodRun.Infrastructure.Identity.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Infrastructure.Identity.Services;
 
@@ -98,5 +99,53 @@ public class IdentityService : IIdentityService
         if (user is null) return [];
 
         return await _userManager.GetRolesAsync(user);
+    }
+
+    public async Task<IReadOnlyList<UserDto>> GetAllUsersAsync(CancellationToken cancellationToken = default)
+    {
+        var users = await _userManager.Users
+            .OrderByDescending(u => u.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+
+        var result = new List<UserDto>();
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            var primaryRole = roles.FirstOrDefault() ?? "Customer";
+            result.Add(new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc));
+        }
+
+        return result;
+    }
+
+    public async Task<(bool Success, string? Error, UserDto? User)> UpdateProfileAsync(
+        Guid userId, string fullName, string? phone, string? avatarUrl = null, CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
+        {
+            return (false, "User was not found.", null);
+        }
+
+        user.FullName = fullName;
+        user.PhoneNumber = phone;
+        if (avatarUrl is not null)
+        {
+            user.AvatarUrl = avatarUrl;
+        }
+        user.UpdatedAtUtc = DateTime.UtcNow;
+
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+            return (false, errors, null);
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+        var primaryRole = roles.FirstOrDefault() ?? "Customer";
+        var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc);
+
+        return (true, null, userDto);
     }
 }

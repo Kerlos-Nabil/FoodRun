@@ -12,4 +12,7 @@ public interface IIdentityService
 
     Task<UserDto?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<IList<string>> GetUserRolesAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<UserDto>> GetAllUsersAsync(CancellationToken cancellationToken = default);
+    Task<(bool Success, string? Error, UserDto? User)> UpdateProfileAsync(
+        Guid userId, string fullName, string? phone, string? avatarUrl = null, CancellationToken cancellationToken = default);
 }
