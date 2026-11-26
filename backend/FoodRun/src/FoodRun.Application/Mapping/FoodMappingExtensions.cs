@@ -25,7 +25,8 @@ public static class FoodMappingExtensions
             food.Calories,
             food.Ingredients,
             food.Restaurant?.Name,
-            food.Category?.Name
+            food.Category?.Name,
+            food.Category?.Slug
         );
     }
 }

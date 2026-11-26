@@ -18,5 +18,6 @@ public record FoodDto(
     int? Calories,
     string? Ingredients,
     string? RestaurantName = null,
-    string? CategoryName = null
+    string? CategoryName = null,
+    string? CategorySlug = null
 );
