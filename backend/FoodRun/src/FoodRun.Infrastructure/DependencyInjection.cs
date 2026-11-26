@@ -92,6 +92,7 @@ public static class DependencyInjection
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
         services.AddScoped<IdentityDataSeeder>();
+        services.AddScoped<FoodRun.Infrastructure.Persistence.DataSeed.FoodRunDataSeeder>();
 
         services.AddHttpContextAccessor();
 

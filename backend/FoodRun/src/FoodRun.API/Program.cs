@@ -41,4 +41,11 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapGet("/", () => Results.Redirect("/swagger"));
 
+// 6. Database Seeding (Runs automatically if DB is connected)
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<FoodRun.Infrastructure.Persistence.DataSeed.FoodRunDataSeeder>();
+    await seeder.SeedAllAsync();
+}
+
 app.Run();
