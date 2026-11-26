@@ -1,9 +1,11 @@
 using System.Reflection;
 using FluentValidation;
 using FoodRun.Application.Features.Addresses;
+using FoodRun.Application.Features.Analytics;
 using FoodRun.Application.Features.Authentication;
 using FoodRun.Application.Features.Categories;
 using FoodRun.Application.Features.Foods;
+using FoodRun.Application.Features.Notifications;
 using FoodRun.Application.Features.Orders;
 using FoodRun.Application.Features.Restaurants;
 using FoodRun.Application.Features.Users;
@@ -26,6 +28,8 @@ public static class DependencyInjection
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IAddressService, AddressService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IAnalyticsService, AnalyticsService>();
 
         return services;
     }
