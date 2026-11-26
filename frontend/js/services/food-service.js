@@ -16,7 +16,7 @@ class FoodService {
    */
   async getAll(filters = {}) {
     const response = await apiClient.get('/foods', filters);
-    const list = Array.isArray(response) ? response : (response?.data || []);
+    const list = Array.isArray(response) ? response : (response?.items || response?.data || []);
     return Array.isArray(list) ? list : [];
   }
 

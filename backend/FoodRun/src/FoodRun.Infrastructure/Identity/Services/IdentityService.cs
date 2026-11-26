@@ -40,7 +40,7 @@ public class IdentityService : IIdentityService
         }
 
         var roles = await _userManager.GetRolesAsync(user);
-        var primaryRole = roles.FirstOrDefault() ?? "Customer";
+        var primaryRole = roles.FirstOrDefault()?.ToLowerInvariant() ?? "customer";
         var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc);
 
         return (true, null, userDto, roles);
@@ -77,7 +77,7 @@ public class IdentityService : IIdentityService
         await _userManager.AddToRoleAsync(user, assignedRole);
 
         var roles = new List<string> { assignedRole };
-        var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, assignedRole, user.IsActive, user.CreatedAtUtc);
+        var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, assignedRole.ToLowerInvariant(), user.IsActive, user.CreatedAtUtc);
 
         return (true, null, userDto, roles);
     }
@@ -88,7 +88,7 @@ public class IdentityService : IIdentityService
         if (user is null) return null;
 
         var roles = await _userManager.GetRolesAsync(user);
-        var primaryRole = roles.FirstOrDefault() ?? "Customer";
+        var primaryRole = roles.FirstOrDefault()?.ToLowerInvariant() ?? "customer";
 
         return new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc);
     }
@@ -111,7 +111,7 @@ public class IdentityService : IIdentityService
         foreach (var user in users)
         {
             var roles = await _userManager.GetRolesAsync(user);
-            var primaryRole = roles.FirstOrDefault() ?? "Customer";
+            var primaryRole = roles.FirstOrDefault()?.ToLowerInvariant() ?? "customer";
             result.Add(new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc));
         }
 
@@ -143,7 +143,7 @@ public class IdentityService : IIdentityService
         }
 
         var roles = await _userManager.GetRolesAsync(user);
-        var primaryRole = roles.FirstOrDefault() ?? "Customer";
+        var primaryRole = roles.FirstOrDefault()?.ToLowerInvariant() ?? "customer";
         var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc);
 
         return (true, null, userDto);

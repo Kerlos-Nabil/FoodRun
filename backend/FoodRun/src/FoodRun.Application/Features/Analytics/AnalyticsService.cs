@@ -49,7 +49,7 @@ public class AnalyticsService : IAnalyticsService
         var totalOrders = orders.Count;
         var pendingOrders = orders.Count(o => o.Status == OrderStatus.Pending);
         var totalRestaurants = restaurants.Count;
-        var activeCustomers = users.Count(u => u.IsActive && u.Role == AppRoles.Customer);
+        var activeCustomers = users.Count(u => u.IsActive && string.Equals(u.Role, AppRoles.Customer, StringComparison.OrdinalIgnoreCase));
 
         return new DashboardStatsDto(
             totalRevenue,

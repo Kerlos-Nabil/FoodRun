@@ -19,13 +19,13 @@ public class FoodsController : BaseApiController
 
     [HttpGet]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(ApiResponse<PagedResult<FoodDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<PagedResult<FoodDto>>>> GetAll(
+    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<FoodDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<FoodDto>>>> GetAll(
         [FromQuery] FoodFilterParams filterParams,
         CancellationToken cancellationToken = default)
     {
         var result = await _foodService.GetAllAsync(filterParams, cancellationToken);
-        return Success(result);
+        return Success(result.Items);
     }
 
     [HttpGet("{id}")]
