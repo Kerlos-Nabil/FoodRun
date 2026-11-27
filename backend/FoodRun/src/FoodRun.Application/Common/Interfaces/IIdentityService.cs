@@ -10,9 +10,9 @@ public interface IIdentityService
     Task<(bool Success, string? Error, UserDto? User, IList<string>? Roles)> RegisterAsync(
         string email, string password, string fullName, string? phone = null, string? role = null, CancellationToken cancellationToken = default);
 
-    Task<UserDto?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken = default);
-    Task<IList<string>> GetUserRolesAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task<UserDto?> GetUserByIdAsync(string userId, CancellationToken cancellationToken = default);
+    Task<IList<string>> GetUserRolesAsync(string userId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<UserDto>> GetAllUsersAsync(CancellationToken cancellationToken = default);
     Task<(bool Success, string? Error, UserDto? User)> UpdateProfileAsync(
-        Guid userId, string fullName, string? phone, string? avatarUrl = null, CancellationToken cancellationToken = default);
+        string userId, string fullName, string? phone, string? avatarUrl = null, CancellationToken cancellationToken = default);
 }

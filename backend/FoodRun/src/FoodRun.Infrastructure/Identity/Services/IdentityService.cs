@@ -57,11 +57,12 @@ public class IdentityService : IIdentityService
 
         var user = new ApplicationUser
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.NewGuid().ToString(),
             UserName = email,
             Email = email,
             FullName = fullName,
             PhoneNumber = phone,
+            EmailConfirmed = true,
             IsActive = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -73,18 +74,18 @@ public class IdentityService : IIdentityService
             return (false, errors, null, null);
         }
 
-        var assignedRole = string.IsNullOrWhiteSpace(role) ? "Customer" : role;
+        var assignedRole = string.IsNullOrWhiteSpace(role) ? "customer" : role;
         await _userManager.AddToRoleAsync(user, assignedRole);
 
-        var roles = new List<string> { assignedRole };
+        var roles = await _userManager.GetRolesAsync(user);
         var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, assignedRole.ToLowerInvariant(), user.IsActive, user.CreatedAtUtc);
 
         return (true, null, userDto, roles);
     }
 
-    public async Task<UserDto?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<UserDto?> GetUserByIdAsync(string userId, CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userId.ToString());
+        var user = await _userManager.FindByIdAsync(userId);
         if (user is null) return null;
 
         var roles = await _userManager.GetRolesAsync(user);
@@ -93,9 +94,9 @@ public class IdentityService : IIdentityService
         return new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc);
     }
 
-    public async Task<IList<string>> GetUserRolesAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<IList<string>> GetUserRolesAsync(string userId, CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userId.ToString());
+        var user = await _userManager.FindByIdAsync(userId);
         if (user is null) return [];
 
         return await _userManager.GetRolesAsync(user);
@@ -119,9 +120,9 @@ public class IdentityService : IIdentityService
     }
 
     public async Task<(bool Success, string? Error, UserDto? User)> UpdateProfileAsync(
-        Guid userId, string fullName, string? phone, string? avatarUrl = null, CancellationToken cancellationToken = default)
+        string userId, string fullName, string? phone, string? avatarUrl = null, CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userId.ToString());
+        var user = await _userManager.FindByIdAsync(userId);
         if (user is null)
         {
             return (false, "User was not found.", null);

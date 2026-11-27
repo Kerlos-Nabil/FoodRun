@@ -14,7 +14,7 @@ public class FoodRunDataSeeder
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly RoleManager<IdentityRole<Guid>> _roleManager;
+    private readonly RoleManager<IdentityRole> _roleManager;
     private readonly ILogger<FoodRunDataSeeder> _logger;
 
     // Static Deterministic IDs
@@ -31,9 +31,9 @@ public class FoodRunDataSeeder
     public static readonly Guid GreenGlowId = Guid.Parse("22222222-2222-2222-2222-222222222204");
     public static readonly Guid SweetVelvetId = Guid.Parse("22222222-2222-2222-2222-222222222205");
 
-    public static readonly Guid AdminUserId = Guid.Parse("33333333-3333-3333-3333-333333333301");
-    public static readonly Guid CustomerUserId = Guid.Parse("33333333-3333-3333-3333-333333333302");
-    public static readonly Guid CourierUserId = Guid.Parse("33333333-3333-3333-3333-333333333303");
+    public const string AdminUserId = "33333333-3333-3333-3333-333333333301";
+    public const string CustomerUserId = "33333333-3333-3333-3333-333333333302";
+    public const string CourierUserId = "33333333-3333-3333-3333-333333333303";
 
     public static readonly Guid WagyuSmashId = Guid.Parse("44444444-4444-4444-4444-444444444401");
     public static readonly Guid TrufflePastaId = Guid.Parse("44444444-4444-4444-4444-444444444402");
@@ -44,7 +44,7 @@ public class FoodRunDataSeeder
     public FoodRunDataSeeder(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole<Guid>> roleManager,
+        RoleManager<IdentityRole> roleManager,
         ILogger<FoodRunDataSeeder> logger)
     {
         _context = context;
@@ -88,7 +88,7 @@ public class FoodRunDataSeeder
         {
             if (!await _roleManager.RoleExistsAsync(role))
             {
-                await _roleManager.CreateAsync(new IdentityRole<Guid>(role));
+                await _roleManager.CreateAsync(new IdentityRole(role));
             }
         }
 

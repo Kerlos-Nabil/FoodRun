@@ -4,7 +4,7 @@ namespace FoodRun.Domain.ValueObjects;
 
 public class CourierInfo : ValueObject
 {
-    public Guid? CourierId { get; }
+    public string? CourierId { get; }
     public string Name { get; }
     public string Phone { get; }
     public string? VehicleType { get; }
@@ -16,7 +16,7 @@ public class CourierInfo : ValueObject
         Phone = string.Empty;
     }
 
-    public CourierInfo(Guid? courierId, string name, string phone, string? vehicleType = null)
+    public CourierInfo(string? courierId, string name, string phone, string? vehicleType = null)
     {
         CourierId = courierId;
         Name = name;

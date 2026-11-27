@@ -9,13 +9,13 @@ namespace FoodRun.Infrastructure.Identity.DataSeed;
 
 public class IdentityDataSeeder
 {
-    private readonly RoleManager<IdentityRole<Guid>> _roleManager;
+    private readonly RoleManager<IdentityRole> _roleManager;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly AdminSeedSettings _adminSettings;
     private readonly ILogger<IdentityDataSeeder> _logger;
 
     public IdentityDataSeeder(
-        RoleManager<IdentityRole<Guid>> roleManager,
+        RoleManager<IdentityRole> roleManager,
         UserManager<ApplicationUser> userManager,
         IOptions<AdminSeedSettings> adminOptions,
         ILogger<IdentityDataSeeder> logger)
@@ -33,7 +33,7 @@ public class IdentityDataSeeder
         {
             if (!await _roleManager.RoleExistsAsync(role))
             {
-                await _roleManager.CreateAsync(new IdentityRole<Guid>(role));
+                await _roleManager.CreateAsync(new IdentityRole(role));
                 _logger.LogInformation("Role '{Role}' was seeded successfully.", role);
             }
         }
@@ -50,7 +50,7 @@ public class IdentityDataSeeder
         {
             var adminUser = new ApplicationUser
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.NewGuid().ToString(),
                 UserName = _adminSettings.Email,
                 Email = _adminSettings.Email,
                 FullName = _adminSettings.FullName,

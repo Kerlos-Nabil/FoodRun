@@ -11,7 +11,7 @@ public class AddressRepository : Repository<Address>, IAddressRepository
     {
     }
 
-    public async Task<IReadOnlyList<Address>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Address>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .AsNoTracking()
@@ -21,7 +21,7 @@ public class AddressRepository : Repository<Address>, IAddressRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<Address?> GetDefaultByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<Address?> GetDefaultByUserIdAsync(string userId, CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .FirstOrDefaultAsync(a => a.UserId == userId && a.IsDefault, cancellationToken);

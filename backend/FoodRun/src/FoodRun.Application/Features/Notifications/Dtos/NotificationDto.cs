@@ -2,7 +2,7 @@ namespace FoodRun.Application.Features.Notifications.Dtos;
 
 public record NotificationDto(
     Guid Id,
-    Guid UserId,
+    string UserId,
     string Title,
     string Message,
     string Type,

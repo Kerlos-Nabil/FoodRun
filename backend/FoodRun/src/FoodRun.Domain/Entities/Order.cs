@@ -1,20 +1,48 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using FoodRun.Domain.Common;
 using FoodRun.Domain.Enums;
 using FoodRun.Domain.ValueObjects;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Domain.Entities;
 
+[Table("Orders")]
+[Index(nameof(OrderNumber), IsUnique = true)]
+[Index(nameof(UserId))]
 public class Order : BaseEntity
 {
+    [Required]
+    [MaxLength(50)]
     public string OrderNumber { get; set; } = string.Empty;
-    public Guid UserId { get; set; }
+
+    [Required]
+    [MaxLength(450)]
+    public string UserId { get; set; } = string.Empty;
+
+    [Required]
     public Guid RestaurantId { get; set; }
+
+    [ForeignKey(nameof(RestaurantId))]
+    public virtual Restaurant? Restaurant { get; set; }
+
+    [Required]
+    [MaxLength(150)]
     public string RestaurantName { get; set; } = string.Empty;
 
+    [Precision(18, 2)]
     public decimal Subtotal { get; set; }
+
+    [Precision(18, 2)]
     public decimal DeliveryFee { get; set; }
+
+    [Precision(18, 2)]
     public decimal Discount { get; set; }
+
+    [Precision(18, 2)]
     public decimal Tax { get; set; }
+
+    [Precision(18, 2)]
     public decimal Total { get; set; }
 
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
@@ -27,5 +55,6 @@ public class Order : BaseEntity
     public DateTime? DeliveredAtUtc { get; set; }
 
     // Navigation collection
-    public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
+    [InverseProperty(nameof(OrderItem.Order))]
+    public virtual ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
 }

@@ -19,8 +19,8 @@ public class NotificationsController : BaseApiController
     [HttpGet]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<NotificationDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<NotificationDto>>>> GetAll(
-        [FromQuery] Guid? userId,
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<NotificationDto>>>> Get(
+        [FromQuery] string? userId,
         [FromQuery] bool unreadOnly = false,
         CancellationToken cancellationToken = default)
     {
@@ -33,11 +33,10 @@ public class NotificationsController : BaseApiController
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ApiResponse<int>>> GetUnreadCount(CancellationToken cancellationToken = default)
     {
-        var result = await _notificationService.GetUnreadCountAsync(cancellationToken);
-        return Success(result);
+        var count = await _notificationService.GetUnreadCountAsync(cancellationToken);
+        return Success(count);
     }
 
-    [HttpPatch("{id:guid}/read")]
     [HttpPut("{id:guid}/read")]
     [ProducesResponseType(typeof(ApiResponse<NotificationDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
@@ -45,20 +44,19 @@ public class NotificationsController : BaseApiController
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<NotificationDto>>> MarkAsRead(
         Guid id,
-        [FromBody] MarkNotificationReadRequest? request = null,
+        [FromQuery] bool isRead = true,
         CancellationToken cancellationToken = default)
     {
-        var isRead = request?.IsRead ?? true;
         var result = await _notificationService.MarkAsReadAsync(id, isRead, cancellationToken);
         return Success(result);
     }
 
     [HttpPost("mark-all-read")]
-    [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<ApiResponse<string>>> MarkAllAsRead(CancellationToken cancellationToken = default)
+    public async Task<ActionResult<ApiResponse<bool>>> MarkAllAsRead(CancellationToken cancellationToken = default)
     {
         await _notificationService.MarkAllAsReadAsync(cancellationToken);
-        return Success("All notifications marked as read.");
+        return Success(true);
     }
 }

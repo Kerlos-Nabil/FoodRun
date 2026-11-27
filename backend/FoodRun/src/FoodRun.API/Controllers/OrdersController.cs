@@ -21,8 +21,8 @@ public class OrdersController : BaseApiController
     [HttpGet]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<OrderDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<OrderDto>>>> GetAll(
-        [FromQuery] Guid? userId,
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<OrderDto>>>> Get(
+        [FromQuery] string? userId,
         [FromQuery] OrderStatus? status,
         CancellationToken cancellationToken = default)
     {
@@ -30,31 +30,32 @@ public class OrdersController : BaseApiController
         return Success(result);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(ApiResponse<OrderDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<OrderDto>>> GetById(
-        string id,
-        CancellationToken cancellationToken = default)
+    public async Task<ActionResult<ApiResponse<OrderDto>>> GetById(Guid id, CancellationToken cancellationToken = default)
     {
-        // Support lookup by Guid or by orderNumber string (e.g. FR-98214)
-        if (Guid.TryParse(id, out var guidId))
-        {
-            var byId = await _orderService.GetByIdAsync(guidId, cancellationToken);
-            return Success(byId);
-        }
+        var result = await _orderService.GetByIdAsync(id, cancellationToken);
+        return Success(result);
+    }
 
-        var byOrderNumber = await _orderService.GetByOrderNumberAsync(id, cancellationToken);
-        return Success(byOrderNumber);
+    [HttpGet("number/{orderNumber}")]
+    [ProducesResponseType(typeof(ApiResponse<OrderDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<OrderDto>>> GetByNumber(string orderNumber, CancellationToken cancellationToken = default)
+    {
+        var result = await _orderService.GetByOrderNumberAsync(orderNumber, cancellationToken);
+        return Success(result);
     }
 
     [HttpPost]
     [ProducesResponseType(typeof(ApiResponse<OrderDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<OrderDto>>> Create(
         [FromBody] CreateOrderRequest request,
         CancellationToken cancellationToken = default)
@@ -63,15 +64,13 @@ public class OrdersController : BaseApiController
         return Created(nameof(GetById), new { id = result.Id }, result);
     }
 
-    [HttpPatch("{id:guid}/status")]
-    [HttpPut("{id:guid}")]
+    [HttpPut("{id:guid}/status")]
     [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Courier}")]
     [ProducesResponseType(typeof(ApiResponse<OrderDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ApiResponse<OrderDto>>> UpdateStatus(
         Guid id,
         [FromBody] UpdateOrderStatusRequest request,

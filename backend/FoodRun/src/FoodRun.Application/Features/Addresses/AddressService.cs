@@ -24,16 +24,16 @@ public class AddressService : IAddressService
         _currentUserService = currentUserService;
     }
 
-    public async Task<IReadOnlyList<AddressDto>> GetByUserIdAsync(Guid? userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<AddressDto>> GetByUserIdAsync(string? userId, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
 
-        var currentUserId = _currentUserService.UserId.Value;
+        var currentUserId = _currentUserService.UserId;
         var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
-        var targetUserId = (isAdmin && userId.HasValue) ? userId.Value : currentUserId;
+        var targetUserId = (isAdmin && !string.IsNullOrWhiteSpace(userId)) ? userId : currentUserId;
 
         var addresses = await _addressRepository.GetByUserIdAsync(targetUserId, cancellationToken);
         return addresses.Select(a => a.ToDto()).ToList();
@@ -41,7 +41,7 @@ public class AddressService : IAddressService
 
     public async Task<AddressDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
@@ -49,26 +49,32 @@ public class AddressService : IAddressService
         var address = await _addressRepository.GetByIdAsync(id, cancellationToken);
         if (address is null)
         {
-            throw new NotFoundException("Address", id);
+            throw new NotFoundException($"Address with ID '{id}' was not found.");
         }
 
-        AuthorizeAddressAccess(address);
+        var currentUserId = _currentUserService.UserId;
+        var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
+
+        if (!isAdmin && !string.Equals(address.UserId, currentUserId, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ForbiddenException("You do not have permission to view this address.");
+        }
+
         return address.ToDto();
     }
 
     public async Task<AddressDto> CreateAsync(CreateAddressRequest request, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
 
-        var currentUserId = _currentUserService.UserId.Value;
+        var currentUserId = _currentUserService.UserId;
         var existing = await _addressRepository.GetByUserIdAsync(currentUserId, cancellationToken);
 
-        var isDefault = request.IsDefault || existing.Count == 0;
-
-        if (isDefault)
+        // If this is set as default, reset previous default
+        if (request.IsDefault && existing.Any())
         {
             var currentDefault = await _addressRepository.GetDefaultByUserIdAsync(currentUserId, cancellationToken);
             if (currentDefault is not null)
@@ -81,7 +87,7 @@ public class AddressService : IAddressService
         var address = new Address
         {
             UserId = currentUserId,
-            Label = string.IsNullOrWhiteSpace(request.Label) ? "Home" : request.Label,
+            Label = request.Label,
             RecipientName = request.RecipientName,
             Phone = request.Phone,
             Street = request.Street,
@@ -90,18 +96,18 @@ public class AddressService : IAddressService
             City = request.City,
             Area = request.Area,
             DeliveryNotes = request.DeliveryNotes,
-            IsDefault = isDefault
+            IsDefault = !existing.Any() || request.IsDefault // First address is automatically default
         };
 
-        await _addressRepository.AddAsync(address, cancellationToken);
+        var created = await _addressRepository.AddAsync(address, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return address.ToDto();
+        return created.ToDto();
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
@@ -109,23 +115,18 @@ public class AddressService : IAddressService
         var address = await _addressRepository.GetByIdAsync(id, cancellationToken);
         if (address is null)
         {
-            throw new NotFoundException("Address", id);
+            throw new NotFoundException($"Address with ID '{id}' was not found.");
         }
 
-        AuthorizeAddressAccess(address);
+        var currentUserId = _currentUserService.UserId;
+        var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
+
+        if (!isAdmin && !string.Equals(address.UserId, currentUserId, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ForbiddenException("You do not have permission to delete this address.");
+        }
 
         await _addressRepository.DeleteAsync(address, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-    }
-
-    private void AuthorizeAddressAccess(Address address)
-    {
-        var currentUserId = _currentUserService.UserId!.Value;
-        var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
-
-        if (!isAdmin && address.UserId != currentUserId)
-        {
-            throw new ForbiddenException("You do not have permission to access this address.");
-        }
     }
 }

@@ -1,7 +1,7 @@
 namespace FoodRun.Application.Features.Authentication.Dtos;
 
 public record UserDto(
-    Guid Id,
+    string Id,
     string Email,
     string FullName,
     string? Phone,

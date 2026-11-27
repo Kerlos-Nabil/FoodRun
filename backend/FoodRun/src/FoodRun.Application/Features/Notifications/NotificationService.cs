@@ -24,18 +24,18 @@ public class NotificationService : INotificationService
     }
 
     public async Task<IReadOnlyList<NotificationDto>> GetNotificationsAsync(
-        Guid? userId,
+        string? userId,
         bool unreadOnly = false,
         CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
 
-        var currentUserId = _currentUserService.UserId.Value;
+        var currentUserId = _currentUserService.UserId;
         var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
-        var targetUserId = (isAdmin && userId.HasValue) ? userId.Value : currentUserId;
+        var targetUserId = (isAdmin && !string.IsNullOrWhiteSpace(userId)) ? userId : currentUserId;
 
         var notifications = await _notificationRepository.GetByUserIdAsync(targetUserId, cancellationToken);
         if (unreadOnly)
@@ -48,20 +48,17 @@ public class NotificationService : INotificationService
 
     public async Task<int> GetUnreadCountAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
 
-        return await _notificationRepository.GetUnreadCountByUserIdAsync(_currentUserService.UserId.Value, cancellationToken);
+        return await _notificationRepository.GetUnreadCountByUserIdAsync(_currentUserService.UserId, cancellationToken);
     }
 
-    public async Task<NotificationDto> MarkAsReadAsync(
-        Guid id,
-        bool isRead = true,
-        CancellationToken cancellationToken = default)
+    public async Task<NotificationDto> MarkAsReadAsync(Guid id, bool isRead = true, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
@@ -69,14 +66,15 @@ public class NotificationService : INotificationService
         var notification = await _notificationRepository.GetByIdAsync(id, cancellationToken);
         if (notification is null)
         {
-            throw new NotFoundException("Notification", id);
+            throw new NotFoundException($"Notification with ID '{id}' was not found.");
         }
 
-        var currentUserId = _currentUserService.UserId.Value;
+        var currentUserId = _currentUserService.UserId;
         var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
-        if (!isAdmin && notification.UserId != currentUserId)
+
+        if (!isAdmin && !string.Equals(notification.UserId, currentUserId, StringComparison.OrdinalIgnoreCase))
         {
-            throw new ForbiddenException("You do not have permission to modify this notification.");
+            throw new ForbiddenException("You do not have permission to update this notification.");
         }
 
         notification.IsRead = isRead;
@@ -88,20 +86,24 @@ public class NotificationService : INotificationService
 
     public async Task MarkAllAsReadAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
 
-        var currentUserId = _currentUserService.UserId.Value;
+        var currentUserId = _currentUserService.UserId;
         var notifications = await _notificationRepository.GetByUserIdAsync(currentUserId, cancellationToken);
+        var unread = notifications.Where(n => !n.IsRead).ToList();
 
-        foreach (var notification in notifications.Where(n => !n.IsRead))
+        foreach (var n in unread)
         {
-            notification.IsRead = true;
-            await _notificationRepository.UpdateAsync(notification, cancellationToken);
+            n.IsRead = true;
+            await _notificationRepository.UpdateAsync(n, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        if (unread.Any())
+        {
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
     }
 }

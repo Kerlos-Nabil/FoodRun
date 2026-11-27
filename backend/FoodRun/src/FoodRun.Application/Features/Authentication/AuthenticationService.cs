@@ -1,4 +1,3 @@
-using FoodRun.Application.Common.Constants;
 using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Features.Authentication.Dtos;
@@ -12,11 +11,11 @@ public class AuthenticationService : IAuthenticationService
     private readonly ICurrentUserService _currentUserService;
 
     public AuthenticationService(
-        IIdentityService _identityService,
+        IIdentityService identityService,
         IJwtTokenGenerator jwtTokenGenerator,
         ICurrentUserService currentUserService)
     {
-        this._identityService = _identityService;
+        _identityService = identityService;
         _jwtTokenGenerator = jwtTokenGenerator;
         _currentUserService = currentUserService;
     }
@@ -28,7 +27,7 @@ public class AuthenticationService : IAuthenticationService
 
         if (!success || user is null || roles is null)
         {
-            throw new UnauthorizedException(error ?? "Invalid email or password.");
+            throw new UnauthorizedException(error ?? "Invalid credentials.");
         }
 
         var token = _jwtTokenGenerator.GenerateToken(user, roles);
@@ -38,12 +37,7 @@ public class AuthenticationService : IAuthenticationService
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
     {
         var (success, error, user, roles) = await _identityService.RegisterAsync(
-            request.Email,
-            request.Password,
-            request.FullName,
-            request.Phone,
-            AppRoles.Customer,
-            cancellationToken);
+            request.Email, request.Password, request.FullName, request.Phone, role: null, cancellationToken: cancellationToken);
 
         if (!success || user is null || roles is null)
         {
@@ -56,12 +50,12 @@ public class AuthenticationService : IAuthenticationService
 
     public async Task<UserDto> GetCurrentUserAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || _currentUserService.UserId is null)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
 
-        var user = await _identityService.GetUserByIdAsync(_currentUserService.UserId.Value, cancellationToken);
+        var user = await _identityService.GetUserByIdAsync(_currentUserService.UserId, cancellationToken);
         if (user is null)
         {
             throw new NotFoundException("User was not found.");

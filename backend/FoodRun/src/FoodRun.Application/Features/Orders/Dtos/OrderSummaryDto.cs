@@ -5,7 +5,7 @@ namespace FoodRun.Application.Features.Orders.Dtos;
 public record OrderSummaryDto(
     Guid Id,
     string OrderNumber,
-    Guid UserId,
+    string UserId,
     Guid RestaurantId,
     string RestaurantName,
     decimal Total,

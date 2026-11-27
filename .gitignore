@@ -119,3 +119,4 @@ API_ENDPOINTS.md
 *.userosscache
 *.sln.docstates
 /backend/FoodRun/src/FoodRun.API/appsettings.json
+/docs

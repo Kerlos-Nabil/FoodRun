@@ -34,17 +34,17 @@ public class UserService : IUserService
         return await _identityService.GetAllUsersAsync(cancellationToken);
     }
 
-    public async Task<UserDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<UserDto> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
 
-        var currentUserId = _currentUserService.UserId.Value;
+        var currentUserId = _currentUserService.UserId;
         var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
 
-        if (!isAdmin && currentUserId != id)
+        if (!isAdmin && !string.Equals(currentUserId, id, StringComparison.OrdinalIgnoreCase))
         {
             throw new ForbiddenException("You do not have permission to view this profile.");
         }
@@ -52,35 +52,35 @@ public class UserService : IUserService
         var user = await _identityService.GetUserByIdAsync(id, cancellationToken);
         if (user is null)
         {
-            throw new NotFoundException("User", id);
+            throw new NotFoundException($"User with ID '{id}' was not found.");
         }
 
         return user;
     }
 
-    public async Task<UserDto> UpdateAsync(Guid id, UpdateProfileRequest request, CancellationToken cancellationToken = default)
+    public async Task<UserDto> UpdateAsync(string id, UpdateProfileRequest request, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || !_currentUserService.UserId.HasValue)
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
             throw new UnauthorizedException("User is not authenticated.");
         }
 
-        var currentUserId = _currentUserService.UserId.Value;
+        var currentUserId = _currentUserService.UserId;
         var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
 
-        if (!isAdmin && currentUserId != id)
+        if (!isAdmin && !string.Equals(currentUserId, id, StringComparison.OrdinalIgnoreCase))
         {
-            throw new ForbiddenException("You do not have permission to update this profile.");
+            throw new ForbiddenException("You do not have permission to edit this profile.");
         }
 
-        var (success, error, user) = await _identityService.UpdateProfileAsync(
+        var (success, error, updatedUser) = await _identityService.UpdateProfileAsync(
             id, request.FullName, request.Phone, request.AvatarUrl, cancellationToken);
 
-        if (!success)
+        if (!success || updatedUser is null)
         {
             throw new ValidationException(error ?? "Failed to update profile.");
         }
 
-        return user!;
+        return updatedUser;
     }
 }

@@ -11,7 +11,7 @@ public class NotificationRepository : Repository<Notification>, INotificationRep
     {
     }
 
-    public async Task<IReadOnlyList<Notification>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Notification>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .AsNoTracking()
@@ -20,7 +20,7 @@ public class NotificationRepository : Repository<Notification>, INotificationRep
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<int> GetUnreadCountByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<int> GetUnreadCountByUserIdAsync(string userId, CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .CountAsync(n => n.UserId == userId && !n.IsRead, cancellationToken);

@@ -19,11 +19,22 @@ public class AddressesController : BaseApiController
     [HttpGet]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<AddressDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<AddressDto>>>> GetAll(
-        [FromQuery] Guid? userId,
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<AddressDto>>>> Get(
+        [FromQuery] string? userId,
         CancellationToken cancellationToken = default)
     {
         var result = await _addressService.GetByUserIdAsync(userId, cancellationToken);
+        return Success(result);
+    }
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(ApiResponse<AddressDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<AddressDto>>> GetById(Guid id, CancellationToken cancellationToken = default)
+    {
+        var result = await _addressService.GetByIdAsync(id, cancellationToken);
         return Success(result);
     }
 
@@ -36,19 +47,17 @@ public class AddressesController : BaseApiController
         CancellationToken cancellationToken = default)
     {
         var result = await _addressService.CreateAsync(request, cancellationToken);
-        return Created(nameof(GetAll), new { id = result.Id }, result);
+        return Created(nameof(GetById), new { id = result.Id }, result);
     }
 
     [HttpDelete("{id:guid}")]
-    [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<string>>> Delete(
-        Guid id,
-        CancellationToken cancellationToken = default)
+    public async Task<ActionResult<ApiResponse<bool>>> Delete(Guid id, CancellationToken cancellationToken = default)
     {
         await _addressService.DeleteAsync(id, cancellationToken);
-        return Success("Address deleted successfully.");
+        return Success(true);
     }
 }

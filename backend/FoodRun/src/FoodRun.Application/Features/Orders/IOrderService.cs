@@ -5,7 +5,7 @@ namespace FoodRun.Application.Features.Orders;
 
 public interface IOrderService
 {
-    Task<IReadOnlyList<OrderDto>> GetOrdersAsync(Guid? userId, OrderStatus? status, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<OrderDto>> GetOrdersAsync(string? userId, OrderStatus? status, CancellationToken cancellationToken = default);
     Task<OrderDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<OrderDto> GetByOrderNumberAsync(string orderNumber, CancellationToken cancellationToken = default);
     Task<OrderDto> CreateAsync(CreateOrderRequest request, CancellationToken cancellationToken = default);
