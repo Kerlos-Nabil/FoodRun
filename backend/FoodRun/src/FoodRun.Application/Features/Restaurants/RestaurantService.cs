@@ -65,7 +65,7 @@ public class RestaurantService : IRestaurantService
         return new PagedResult<RestaurantSummaryDto>(items, totalCount, filterParams.PageNumber, filterParams.PageSize);
     }
 
-    public async Task<RestaurantDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<RestaurantDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         var restaurant = await _restaurantRepository.GetWithFoodsAsync(id, cancellationToken);
         if (restaurant is null)
@@ -84,7 +84,6 @@ public class RestaurantService : IRestaurantService
             throw new NotFoundException($"Restaurant with slug '{slug}' was not found.");
         }
 
-        // Also fetch with foods if available
         var withFoods = await _restaurantRepository.GetWithFoodsAsync(restaurant.Id, cancellationToken);
         return (withFoods ?? restaurant).ToDto();
     }
@@ -126,7 +125,7 @@ public class RestaurantService : IRestaurantService
         return restaurant.ToDto();
     }
 
-    public async Task<RestaurantDto> UpdateAsync(Guid id, UpdateRestaurantRequest request, CancellationToken cancellationToken = default)
+    public async Task<RestaurantDto> UpdateAsync(int id, UpdateRestaurantRequest request, CancellationToken cancellationToken = default)
     {
         var restaurant = await _restaurantRepository.GetWithFoodsAsync(id, cancellationToken);
         if (restaurant is null)
@@ -167,7 +166,7 @@ public class RestaurantService : IRestaurantService
         return restaurant.ToDto();
     }
 
-    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var restaurant = await _restaurantRepository.GetByIdAsync(id, cancellationToken);
         if (restaurant is null)

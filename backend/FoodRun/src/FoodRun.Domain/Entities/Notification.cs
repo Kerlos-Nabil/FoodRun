@@ -1,14 +1,17 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using FoodRun.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Domain.Entities;
 
 [Table("Notifications")]
 [Index(nameof(UserId))]
-public class Notification : BaseEntity
+public class Notification
 {
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public int Id { get; set; }
+
     [Required]
     [MaxLength(450)]
     public string UserId { get; set; } = string.Empty;
@@ -29,4 +32,7 @@ public class Notification : BaseEntity
 
     [MaxLength(250)]
     public string? Link { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAtUtc { get; set; }
 }

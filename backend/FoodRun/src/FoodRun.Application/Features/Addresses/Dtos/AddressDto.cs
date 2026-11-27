@@ -1,7 +1,7 @@
 namespace FoodRun.Application.Features.Addresses.Dtos;
 
 public record AddressDto(
-    Guid Id,
+    int Id,
     string UserId,
     string Label,
     string RecipientName,

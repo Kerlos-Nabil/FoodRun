@@ -39,7 +39,7 @@ public class AddressService : IAddressService
         return addresses.Select(a => a.ToDto()).ToList();
     }
 
-    public async Task<AddressDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<AddressDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
@@ -96,7 +96,7 @@ public class AddressService : IAddressService
             City = request.City,
             Area = request.Area,
             DeliveryNotes = request.DeliveryNotes,
-            IsDefault = !existing.Any() || request.IsDefault // First address is automatically default
+            IsDefault = !existing.Any() || request.IsDefault
         };
 
         var created = await _addressRepository.AddAsync(address, cancellationToken);
@@ -105,7 +105,7 @@ public class AddressService : IAddressService
         return created.ToDto();
     }
 
-    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {

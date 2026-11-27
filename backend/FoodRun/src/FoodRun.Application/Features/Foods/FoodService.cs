@@ -89,7 +89,7 @@ public class FoodService : IFoodService
         return new PagedResult<FoodDto>(items, totalCount, filterParams.PageNumber, filterParams.PageSize);
     }
 
-    public async Task<FoodDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<FoodDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         var food = await _foodRepository.GetWithDetailsAsync(id, cancellationToken);
         if (food is null)
@@ -163,7 +163,7 @@ public class FoodService : IFoodService
         return food.ToDto();
     }
 
-    public async Task<FoodDto> UpdateAsync(Guid id, UpdateFoodRequest request, CancellationToken cancellationToken = default)
+    public async Task<FoodDto> UpdateAsync(int id, UpdateFoodRequest request, CancellationToken cancellationToken = default)
     {
         var food = await _foodRepository.GetByIdAsync(id, cancellationToken);
         if (food is null)
@@ -217,7 +217,7 @@ public class FoodService : IFoodService
         return food.ToDto();
     }
 
-    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var food = await _foodRepository.GetByIdAsync(id, cancellationToken);
         if (food is null)

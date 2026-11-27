@@ -1,14 +1,17 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using FoodRun.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Domain.Entities;
 
 [Table("Addresses")]
 [Index(nameof(UserId))]
-public class Address : BaseEntity
+public class Address
 {
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public int Id { get; set; }
+
     [Required]
     [MaxLength(450)]
     public string UserId { get; set; } = string.Empty;
@@ -48,4 +51,7 @@ public class Address : BaseEntity
     public string? DeliveryNotes { get; set; }
 
     public bool IsDefault { get; set; } = false;
+
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAtUtc { get; set; }
 }

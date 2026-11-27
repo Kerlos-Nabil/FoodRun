@@ -31,7 +31,7 @@ public class CategoryService : ICategoryService
             .ToList();
     }
 
-    public async Task<CategoryDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<CategoryDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
         if (category is null)
@@ -82,7 +82,7 @@ public class CategoryService : ICategoryService
         return category.ToDto();
     }
 
-    public async Task<CategoryDto> UpdateAsync(Guid id, UpdateCategoryRequest request, CancellationToken cancellationToken = default)
+    public async Task<CategoryDto> UpdateAsync(int id, UpdateCategoryRequest request, CancellationToken cancellationToken = default)
     {
         var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
         if (category is null)
@@ -117,7 +117,7 @@ public class CategoryService : ICategoryService
         return category.ToDto();
     }
 
-    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
         if (category is null)

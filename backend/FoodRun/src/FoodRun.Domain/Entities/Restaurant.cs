@@ -1,14 +1,17 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using FoodRun.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Domain.Entities;
 
 [Table("Restaurants")]
 [Index(nameof(Slug), IsUnique = true)]
-public class Restaurant : BaseEntity
+public class Restaurant
 {
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public int Id { get; set; }
+
     [Required]
     [MaxLength(150)]
     public string Name { get; set; } = string.Empty;
@@ -53,6 +56,9 @@ public class Restaurant : BaseEntity
     [Required]
     [MaxLength(50)]
     public string Phone { get; set; } = string.Empty;
+
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAtUtc { get; set; }
 
     // Navigation collection
     [InverseProperty(nameof(Food.Restaurant))]

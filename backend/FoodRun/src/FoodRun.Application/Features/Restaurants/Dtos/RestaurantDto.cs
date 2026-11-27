@@ -3,7 +3,7 @@ using FoodRun.Application.Features.Foods.Dtos;
 namespace FoodRun.Application.Features.Restaurants.Dtos;
 
 public record RestaurantDto(
-    Guid Id,
+    int Id,
     string Name,
     string Slug,
     string? Description,

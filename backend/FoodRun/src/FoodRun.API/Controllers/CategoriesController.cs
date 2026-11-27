@@ -35,10 +35,9 @@ public class CategoriesController : BaseApiController
         string id,
         CancellationToken cancellationToken = default)
     {
-        // Support lookup by Guid or by slug string
-        if (Guid.TryParse(id, out var guidId))
+        if (int.TryParse(id, out var intId))
         {
-            var byId = await _categoryService.GetByIdAsync(guidId, cancellationToken);
+            var byId = await _categoryService.GetByIdAsync(intId, cancellationToken);
             return Success(byId);
         }
 
@@ -60,7 +59,7 @@ public class CategoriesController : BaseApiController
         return Created(nameof(GetById), new { id = result.Id }, result);
     }
 
-    [HttpPut("{id:guid}")]
+    [HttpPut("{id:int}")]
     [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -68,7 +67,7 @@ public class CategoriesController : BaseApiController
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<CategoryDto>>> Update(
-        Guid id,
+        int id,
         [FromBody] UpdateCategoryRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -76,14 +75,14 @@ public class CategoriesController : BaseApiController
         return Success(result);
     }
 
-    [HttpDelete("{id:guid}")]
+    [HttpDelete("{id:int}")]
     [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<string>>> Delete(
-        Guid id,
+        int id,
         CancellationToken cancellationToken = default)
     {
         await _categoryService.DeleteAsync(id, cancellationToken);

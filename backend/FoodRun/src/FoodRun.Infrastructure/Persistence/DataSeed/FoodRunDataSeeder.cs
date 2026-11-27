@@ -17,29 +17,10 @@ public class FoodRunDataSeeder
     private readonly RoleManager<IdentityRole> _roleManager;
     private readonly ILogger<FoodRunDataSeeder> _logger;
 
-    // Static Deterministic IDs
-    public static readonly Guid BurgersCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111101");
-    public static readonly Guid PizzaCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111102");
-    public static readonly Guid AsianCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111103");
-    public static readonly Guid DessertsCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111104");
-    public static readonly Guid HealthyCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111105");
-    public static readonly Guid DrinksCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111106");
-
-    public static readonly Guid TruffleRoomId = Guid.Parse("22222222-2222-2222-2222-222222222201");
-    public static readonly Guid SaffronWoodId = Guid.Parse("22222222-2222-2222-2222-222222222202");
-    public static readonly Guid KyotoSmokehouseId = Guid.Parse("22222222-2222-2222-2222-222222222203");
-    public static readonly Guid GreenGlowId = Guid.Parse("22222222-2222-2222-2222-222222222204");
-    public static readonly Guid SweetVelvetId = Guid.Parse("22222222-2222-2222-2222-222222222205");
-
+    // Static Deterministic User GUIDs (Preserved as GUID strings)
     public const string AdminUserId = "33333333-3333-3333-3333-333333333301";
     public const string CustomerUserId = "33333333-3333-3333-3333-333333333302";
     public const string CourierUserId = "33333333-3333-3333-3333-333333333303";
-
-    public static readonly Guid WagyuSmashId = Guid.Parse("44444444-4444-4444-4444-444444444401");
-    public static readonly Guid TrufflePastaId = Guid.Parse("44444444-4444-4444-4444-444444444402");
-    public static readonly Guid ChashuRamenId = Guid.Parse("44444444-4444-4444-4444-444444444403");
-    public static readonly Guid GreenGlowBowlId = Guid.Parse("44444444-4444-4444-4444-444444444404");
-    public static readonly Guid PistachioTartId = Guid.Parse("44444444-4444-4444-4444-444444444405");
 
     public FoodRunDataSeeder(
         ApplicationDbContext context,
@@ -167,7 +148,6 @@ public class FoodRunDataSeeder
         {
             new()
             {
-                Id = BurgersCategoryId,
                 Name = "Burgers",
                 Slug = "burgers",
                 Description = "Gourmet smash burgers, wagyu patties, and artisan buns",
@@ -178,7 +158,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = PizzaCategoryId,
                 Name = "Artisan Pizzas",
                 Slug = "artisan-pizzas",
                 Description = "Wood-fired sourdough pizzas with authentic Neapolitan toppings",
@@ -189,7 +168,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = AsianCategoryId,
                 Name = "Asian & Noodles",
                 Slug = "asian-noodles",
                 Description = "Ramen bowls, bao buns, hand-rolled sushi, and stir-fries",
@@ -200,7 +178,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = DessertsCategoryId,
                 Name = "Desserts & Bakeries",
                 Slug = "desserts-bakeries",
                 Description = "Decadent cakes, French pastries, artisanal gelato, and cookies",
@@ -211,7 +188,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = HealthyCategoryId,
                 Name = "Healthy & Bowls",
                 Slug = "healthy-bowls",
                 Description = "Nutrient-packed grain bowls, superfood salads, and fresh smoothies",
@@ -222,7 +198,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = DrinksCategoryId,
                 Name = "Beverages & Coffee",
                 Slug = "beverages-coffee",
                 Description = "Specialty cold brews, craft sodas, organic juices, and bubble teas",
@@ -245,7 +220,6 @@ public class FoodRunDataSeeder
         {
             new()
             {
-                Id = TruffleRoomId,
                 Name = "The Truffle Room",
                 Slug = "the-truffle-room",
                 Description = "Artisanal truffle creations, dry-aged steaks, and modern European plates.",
@@ -264,7 +238,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = SaffronWoodId,
                 Name = "Saffron & Wood Trattoria",
                 Slug = "saffron-wood-trattoria",
                 Description = "Artisanal pasta handcrafted daily with imported Italian grains.",
@@ -283,7 +256,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = KyotoSmokehouseId,
                 Name = "Kyoto Smokehouse & Ramen",
                 Slug = "kyoto-smokehouse-ramen",
                 Description = "Traditional rich tonkotsu broth simmered for 18 hours with charred chashu.",
@@ -302,7 +274,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = GreenGlowId,
                 Name = "Green Glow Organic Bowls",
                 Slug = "green-glow-organic-bowls",
                 Description = "Farm-to-table organic macro bowls, cold-pressed elixirs, and keto treats.",
@@ -321,7 +292,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = SweetVelvetId,
                 Name = "Sweet Velvet Patisserie",
                 Slug = "sweet-velvet-patisserie",
                 Description = "French gourmet macarons, chocolate éclairs, and artisan croissants.",
@@ -348,13 +318,24 @@ public class FoodRunDataSeeder
     {
         if (await _context.Foods.AnyAsync()) return;
 
+        var truffleRoom = await _context.Restaurants.FirstAsync(r => r.Slug == "the-truffle-room");
+        var saffronWood = await _context.Restaurants.FirstAsync(r => r.Slug == "saffron-wood-trattoria");
+        var kyotoSmokehouse = await _context.Restaurants.FirstAsync(r => r.Slug == "kyoto-smokehouse-ramen");
+        var greenGlow = await _context.Restaurants.FirstAsync(r => r.Slug == "green-glow-organic-bowls");
+        var sweetVelvet = await _context.Restaurants.FirstAsync(r => r.Slug == "sweet-velvet-patisserie");
+
+        var burgersCat = await _context.Categories.FirstAsync(c => c.Slug == "burgers");
+        var pizzaCat = await _context.Categories.FirstAsync(c => c.Slug == "artisan-pizzas");
+        var asianCat = await _context.Categories.FirstAsync(c => c.Slug == "asian-noodles");
+        var healthyCat = await _context.Categories.FirstAsync(c => c.Slug == "healthy-bowls");
+        var dessertsCat = await _context.Categories.FirstAsync(c => c.Slug == "desserts-bakeries");
+
         var foods = new List<Food>
         {
             new()
             {
-                Id = WagyuSmashId,
-                RestaurantId = TruffleRoomId,
-                CategoryId = BurgersCategoryId,
+                RestaurantId = truffleRoom.Id,
+                CategoryId = burgersCat.Id,
                 Name = "Wagyu Truffle Smash",
                 Slug = "wagyu-truffle-smash",
                 Description = "Double American wagyu beef patties, black truffle aioli, aged Gruyère, brioche bun",
@@ -371,9 +352,8 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = TrufflePastaId,
-                RestaurantId = SaffronWoodId,
-                CategoryId = PizzaCategoryId,
+                RestaurantId = saffronWood.Id,
+                CategoryId = pizzaCat.Id,
                 Name = "Black Truffle Tagliatelle",
                 Slug = "black-truffle-tagliatelle",
                 Description = "Handmade tagliatelle, cultured butter, shaved fresh black Norcia truffle, Parmigiano Reggiano 24-month",
@@ -390,9 +370,8 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = ChashuRamenId,
-                RestaurantId = KyotoSmokehouseId,
-                CategoryId = AsianCategoryId,
+                RestaurantId = kyotoSmokehouse.Id,
+                CategoryId = asianCat.Id,
                 Name = "Smoked Chashu Tonkotsu Ramen",
                 Slug = "smoked-chashu-tonkotsu-ramen",
                 Description = "18-hour pork bone broth, hickory-smoked pork belly, marinated ajitsuke egg, wood ear mushrooms, handmade noodles",
@@ -409,9 +388,8 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = GreenGlowBowlId,
-                RestaurantId = GreenGlowId,
-                CategoryId = HealthyCategoryId,
+                RestaurantId = greenGlow.Id,
+                CategoryId = healthyCat.Id,
                 Name = "Superfood Green Glow Bowl",
                 Slug = "superfood-green-glow-bowl",
                 Description = "Wild rice, Tuscan kale, avocado, edamame, roasted sweet potatoes, tahini ginger drizzle",
@@ -428,9 +406,8 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = PistachioTartId,
-                RestaurantId = SweetVelvetId,
-                CategoryId = DessertsCategoryId,
+                RestaurantId = sweetVelvet.Id,
+                CategoryId = dessertsCat.Id,
                 Name = "Raspberry Pistachio Tart",
                 Slug = "raspberry-pistachio-tart",
                 Description = "Crisp almond tart shell filled with Sicilian pistachio ganache and topped with fresh organic raspberries",
@@ -457,7 +434,6 @@ public class FoodRunDataSeeder
 
         var address = new Address
         {
-            Id = Guid.NewGuid(),
             UserId = CustomerUserId,
             Label = "Home",
             RecipientName = "Elena Rostova",
@@ -479,13 +455,17 @@ public class FoodRunDataSeeder
     {
         if (await _context.Orders.AnyAsync()) return;
 
+        var truffleRoom = await _context.Restaurants.FirstAsync(r => r.Slug == "the-truffle-room");
+        var saffronWood = await _context.Restaurants.FirstAsync(r => r.Slug == "saffron-wood-trattoria");
+        var wagyuSmash = await _context.Foods.FirstAsync(f => f.Slug == "wagyu-truffle-smash");
+        var trufflePasta = await _context.Foods.FirstAsync(f => f.Slug == "black-truffle-tagliatelle");
+
         var order1 = new Order
         {
-            Id = Guid.NewGuid(),
             OrderNumber = "FR-98214",
             UserId = CustomerUserId,
-            RestaurantId = TruffleRoomId,
-            RestaurantName = "The Truffle Room",
+            RestaurantId = truffleRoom.Id,
+            RestaurantName = truffleRoom.Name,
             Subtotal = 33.00m,
             DeliveryFee = 0.00m,
             Discount = 6.60m,
@@ -500,8 +480,7 @@ public class FoodRunDataSeeder
             [
                 new OrderItem
                 {
-                    Id = Guid.NewGuid(),
-                    FoodId = WagyuSmashId,
+                    FoodId = wagyuSmash.Id,
                     FoodName = "Wagyu Truffle Smash",
                     FoodImage = "assets/images/dish-1.jpg",
                     UnitPrice = 16.50m,
@@ -513,11 +492,10 @@ public class FoodRunDataSeeder
 
         var order2 = new Order
         {
-            Id = Guid.NewGuid(),
             OrderNumber = "FR-97103",
             UserId = CustomerUserId,
-            RestaurantId = SaffronWoodId,
-            RestaurantName = "Saffron & Wood Trattoria",
+            RestaurantId = saffronWood.Id,
+            RestaurantName = saffronWood.Name,
             Subtotal = 44.00m,
             DeliveryFee = 0.00m,
             Discount = 0.00m,
@@ -533,8 +511,7 @@ public class FoodRunDataSeeder
             [
                 new OrderItem
                 {
-                    Id = Guid.NewGuid(),
-                    FoodId = TrufflePastaId,
+                    FoodId = trufflePasta.Id,
                     FoodName = "Black Truffle Tagliatelle",
                     FoodImage = "assets/images/dish-2.jpg",
                     UnitPrice = 22.00m,
@@ -556,7 +533,6 @@ public class FoodRunDataSeeder
         {
             new()
             {
-                Id = Guid.NewGuid(),
                 UserId = CustomerUserId,
                 Title = "Order Confirmed!",
                 Message = "Your order FR-98214 from The Truffle Room has been received and is being prepared.",
@@ -566,7 +542,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = Guid.NewGuid(),
                 UserId = CustomerUserId,
                 Title = "Flash Promo: 20% OFF",
                 Message = "Use code FOODRUN20 on all artisanal pasta dishes today!",
@@ -576,7 +551,6 @@ public class FoodRunDataSeeder
             },
             new()
             {
-                Id = Guid.NewGuid(),
                 UserId = CustomerUserId,
                 Title = "Welcome to FoodRun!",
                 Message = "Explore top gourmet restaurants and chef specials in your neighborhood.",

@@ -11,7 +11,7 @@ public class FoodRepository : Repository<Food>, IFoodRepository
     {
     }
 
-    public async Task<Food?> GetWithDetailsAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Food?> GetWithDetailsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .Include(f => f.Category)
@@ -19,7 +19,7 @@ public class FoodRepository : Repository<Food>, IFoodRepository
             .FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Food>> GetByRestaurantIdAsync(Guid restaurantId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Food>> GetByRestaurantIdAsync(int restaurantId, CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .AsNoTracking()
@@ -27,7 +27,7 @@ public class FoodRepository : Repository<Food>, IFoodRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Food>> GetByCategoryIdAsync(Guid categoryId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Food>> GetByCategoryIdAsync(int categoryId, CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .AsNoTracking()

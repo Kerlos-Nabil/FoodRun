@@ -1,14 +1,17 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using FoodRun.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Domain.Entities;
 
 [Table("Categories")]
 [Index(nameof(Slug), IsUnique = true)]
-public class Category : BaseEntity
+public class Category
 {
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public int Id { get; set; }
+
     [Required]
     [MaxLength(100)]
     public string Name { get; set; } = string.Empty;
@@ -28,6 +31,9 @@ public class Category : BaseEntity
 
     public int DisplayOrder { get; set; }
     public bool IsActive { get; set; } = true;
+
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAtUtc { get; set; }
 
     // Navigation collection
     [InverseProperty(nameof(Food.Category))]

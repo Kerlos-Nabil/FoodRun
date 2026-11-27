@@ -37,13 +37,13 @@ public class NotificationsController : BaseApiController
         return Success(count);
     }
 
-    [HttpPut("{id:guid}/read")]
+    [HttpPut("{id:int}/read")]
     [ProducesResponseType(typeof(ApiResponse<NotificationDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<NotificationDto>>> MarkAsRead(
-        Guid id,
+        int id,
         [FromQuery] bool isRead = true,
         CancellationToken cancellationToken = default)
     {

@@ -1,7 +1,7 @@
 namespace FoodRun.Application.Features.Categories.Dtos;
 
 public record CategoryDto(
-    Guid Id,
+    int Id,
     string Name,
     string Slug,
     string? Description,

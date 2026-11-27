@@ -1,11 +1,10 @@
 using System.Linq.Expressions;
-using FoodRun.Domain.Common;
 
 namespace FoodRun.Application.Common.Interfaces.Repositories;
 
-public interface IRepository<T> where T : BaseEntity
+public interface IRepository<T> where T : class
 {
-    Task<T?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<T?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<T>> ListAllAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<T>> ListAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
     Task<T> AddAsync(T entity, CancellationToken cancellationToken = default);

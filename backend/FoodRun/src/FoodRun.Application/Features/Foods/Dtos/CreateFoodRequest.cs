@@ -1,8 +1,8 @@
 namespace FoodRun.Application.Features.Foods.Dtos;
 
 public record CreateFoodRequest(
-    Guid RestaurantId,
-    Guid CategoryId,
+    int RestaurantId,
+    int CategoryId,
     string Name,
     string? Slug,
     string? Description,

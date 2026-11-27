@@ -1,23 +1,26 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using FoodRun.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Domain.Entities;
 
 [Table("Foods")]
 [Index(nameof(RestaurantId), nameof(Slug), IsUnique = true)]
-public class Food : BaseEntity
+public class Food
 {
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public int Id { get; set; }
+
     [Required]
-    public Guid RestaurantId { get; set; }
+    public int RestaurantId { get; set; }
 
     [ForeignKey(nameof(RestaurantId))]
     [InverseProperty(nameof(Entities.Restaurant.Foods))]
     public virtual Restaurant? Restaurant { get; set; }
 
     [Required]
-    public Guid CategoryId { get; set; }
+    public int CategoryId { get; set; }
 
     [ForeignKey(nameof(CategoryId))]
     [InverseProperty(nameof(Entities.Category.Foods))]
@@ -55,4 +58,7 @@ public class Food : BaseEntity
 
     [MaxLength(1000)]
     public string? Ingredients { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAtUtc { get; set; }
 }

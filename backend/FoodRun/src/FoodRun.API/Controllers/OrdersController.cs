@@ -30,12 +30,12 @@ public class OrdersController : BaseApiController
         return Success(result);
     }
 
-    [HttpGet("{id:guid}")]
+    [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ApiResponse<OrderDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<OrderDto>>> GetById(Guid id, CancellationToken cancellationToken = default)
+    public async Task<ActionResult<ApiResponse<OrderDto>>> GetById(int id, CancellationToken cancellationToken = default)
     {
         var result = await _orderService.GetByIdAsync(id, cancellationToken);
         return Success(result);
@@ -64,7 +64,7 @@ public class OrdersController : BaseApiController
         return Created(nameof(GetById), new { id = result.Id }, result);
     }
 
-    [HttpPut("{id:guid}/status")]
+    [HttpPut("{id:int}/status")]
     [Authorize(Roles = $"{AppRoles.Admin},{AppRoles.Courier}")]
     [ProducesResponseType(typeof(ApiResponse<OrderDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -72,7 +72,7 @@ public class OrdersController : BaseApiController
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<OrderDto>>> UpdateStatus(
-        Guid id,
+        int id,
         [FromBody] UpdateOrderStatusRequest request,
         CancellationToken cancellationToken = default)
     {

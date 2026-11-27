@@ -36,10 +36,9 @@ public class FoodsController : BaseApiController
         string id,
         CancellationToken cancellationToken = default)
     {
-        // Support lookup by Guid or by slug string
-        if (Guid.TryParse(id, out var guidId))
+        if (int.TryParse(id, out var intId))
         {
-            var byId = await _foodService.GetByIdAsync(guidId, cancellationToken);
+            var byId = await _foodService.GetByIdAsync(intId, cancellationToken);
             return Success(byId);
         }
 
@@ -62,7 +61,7 @@ public class FoodsController : BaseApiController
         return Created(nameof(GetById), new { id = result.Id }, result);
     }
 
-    [HttpPut("{id:guid}")]
+    [HttpPut("{id:int}")]
     [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<FoodDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -70,7 +69,7 @@ public class FoodsController : BaseApiController
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<FoodDto>>> Update(
-        Guid id,
+        int id,
         [FromBody] UpdateFoodRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -78,14 +77,14 @@ public class FoodsController : BaseApiController
         return Success(result);
     }
 
-    [HttpDelete("{id:guid}")]
+    [HttpDelete("{id:int}")]
     [Authorize(Roles = AppRoles.Admin)]
     [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<string>>> Delete(
-        Guid id,
+        int id,
         CancellationToken cancellationToken = default)
     {
         await _foodService.DeleteAsync(id, cancellationToken);

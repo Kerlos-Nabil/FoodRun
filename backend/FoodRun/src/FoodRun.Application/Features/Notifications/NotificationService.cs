@@ -56,7 +56,7 @@ public class NotificationService : INotificationService
         return await _notificationRepository.GetUnreadCountByUserIdAsync(_currentUserService.UserId, cancellationToken);
     }
 
-    public async Task<NotificationDto> MarkAsReadAsync(Guid id, bool isRead = true, CancellationToken cancellationToken = default)
+    public async Task<NotificationDto> MarkAsReadAsync(int id, bool isRead = true, CancellationToken cancellationToken = default)
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {

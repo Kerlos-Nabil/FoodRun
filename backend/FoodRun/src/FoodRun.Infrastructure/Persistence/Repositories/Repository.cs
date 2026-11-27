@@ -1,12 +1,11 @@
 using System.Linq.Expressions;
 using FoodRun.Application.Common.Interfaces.Repositories;
-using FoodRun.Domain.Common;
 using FoodRun.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Infrastructure.Persistence.Repositories;
 
-public class Repository<T> : IRepository<T> where T : BaseEntity
+public class Repository<T> : IRepository<T> where T : class
 {
     protected readonly ApplicationDbContext _context;
     protected readonly DbSet<T> _dbSet;
@@ -17,7 +16,7 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
         _dbSet = context.Set<T>();
     }
 
-    public virtual async Task<T?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public virtual async Task<T?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbSet.FindAsync([id], cancellationToken);
     }
@@ -40,7 +39,12 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
 
     public virtual Task UpdateAsync(T entity, CancellationToken cancellationToken = default)
     {
-        entity.UpdatedAtUtc = DateTime.UtcNow;
+        var prop = typeof(T).GetProperty("UpdatedAtUtc");
+        if (prop != null && prop.CanWrite && prop.PropertyType == typeof(DateTime?))
+        {
+            prop.SetValue(entity, DateTime.UtcNow);
+        }
+
         _dbSet.Update(entity);
         return Task.CompletedTask;
     }

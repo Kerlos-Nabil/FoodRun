@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using FoodRun.Domain.Common;
 using FoodRun.Domain.Enums;
 using FoodRun.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
@@ -10,8 +9,12 @@ namespace FoodRun.Domain.Entities;
 [Table("Orders")]
 [Index(nameof(OrderNumber), IsUnique = true)]
 [Index(nameof(UserId))]
-public class Order : BaseEntity
+public class Order
 {
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public int Id { get; set; }
+
     [Required]
     [MaxLength(50)]
     public string OrderNumber { get; set; } = string.Empty;
@@ -21,7 +24,7 @@ public class Order : BaseEntity
     public string UserId { get; set; } = string.Empty;
 
     [Required]
-    public Guid RestaurantId { get; set; }
+    public int RestaurantId { get; set; }
 
     [ForeignKey(nameof(RestaurantId))]
     public virtual Restaurant? Restaurant { get; set; }
@@ -52,6 +55,8 @@ public class Order : BaseEntity
     public ShippingAddress ShippingAddress { get; set; } = null!;
     public CourierInfo? Courier { get; set; }
 
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAtUtc { get; set; }
     public DateTime? DeliveredAtUtc { get; set; }
 
     // Navigation collection

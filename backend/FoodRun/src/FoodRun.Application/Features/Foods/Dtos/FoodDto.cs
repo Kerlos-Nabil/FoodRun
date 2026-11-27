@@ -1,9 +1,9 @@
 namespace FoodRun.Application.Features.Foods.Dtos;
 
 public record FoodDto(
-    Guid Id,
-    Guid RestaurantId,
-    Guid CategoryId,
+    int Id,
+    int RestaurantId,
+    int CategoryId,
     string Name,
     string Slug,
     string? Description,

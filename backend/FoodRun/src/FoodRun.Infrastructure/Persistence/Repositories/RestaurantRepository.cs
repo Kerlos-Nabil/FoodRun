@@ -16,7 +16,7 @@ public class RestaurantRepository : Repository<Restaurant>, IRestaurantRepositor
         return await _dbSet.AsNoTracking().FirstOrDefaultAsync(r => r.Slug == slug, cancellationToken);
     }
 
-    public async Task<Restaurant?> GetWithFoodsAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Restaurant?> GetWithFoodsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .Include(r => r.Foods)

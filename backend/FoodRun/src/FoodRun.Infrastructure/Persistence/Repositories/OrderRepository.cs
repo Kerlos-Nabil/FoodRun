@@ -11,7 +11,7 @@ public class OrderRepository : Repository<Order>, IOrderRepository
     {
     }
 
-    public async Task<Order?> GetWithItemsAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Order?> GetWithItemsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .Include(o => o.Items)

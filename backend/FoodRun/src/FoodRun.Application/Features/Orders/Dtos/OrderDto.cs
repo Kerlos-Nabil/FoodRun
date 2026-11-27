@@ -3,10 +3,10 @@ using FoodRun.Domain.Enums;
 namespace FoodRun.Application.Features.Orders.Dtos;
 
 public record OrderDto(
-    Guid Id,
+    int Id,
     string OrderNumber,
     string UserId,
-    Guid RestaurantId,
+    int RestaurantId,
     string RestaurantName,
     decimal Subtotal,
     decimal DeliveryFee,

@@ -77,7 +77,7 @@ public class OrderService : IOrderService
         return orders.Select(o => o.ToDto()).ToList();
     }
 
-    public async Task<OrderDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<OrderDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
@@ -226,7 +226,7 @@ public class OrderService : IOrderService
         return created.ToDto();
     }
 
-    public async Task<OrderDto> UpdateStatusAsync(Guid id, UpdateOrderStatusRequest request, CancellationToken cancellationToken = default)
+    public async Task<OrderDto> UpdateStatusAsync(int id, UpdateOrderStatusRequest request, CancellationToken cancellationToken = default)
     {
         if (!_currentUserService.IsAuthenticated)
         {

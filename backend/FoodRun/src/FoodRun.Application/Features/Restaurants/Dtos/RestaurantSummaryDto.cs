@@ -1,7 +1,7 @@
 namespace FoodRun.Application.Features.Restaurants.Dtos;
 
 public record RestaurantSummaryDto(
-    Guid Id,
+    int Id,
     string Name,
     string Slug,
     string? Description,
