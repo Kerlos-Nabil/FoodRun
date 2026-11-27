@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Infrastructure.Persistence.Repositories;
 
-public class OrderRepository : Repository<Order>, IOrderRepository
+public class OrderRepository : GenericRepository<Order>, IOrderRepository
 {
     public OrderRepository(ApplicationDbContext context) : base(context)
     {

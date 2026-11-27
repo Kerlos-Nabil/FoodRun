@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Infrastructure.Persistence.Repositories;
 
-public class NotificationRepository : Repository<Notification>, INotificationRepository
+public class NotificationRepository : GenericRepository<Notification>, INotificationRepository
 {
     public NotificationRepository(ApplicationDbContext context) : base(context)
     {

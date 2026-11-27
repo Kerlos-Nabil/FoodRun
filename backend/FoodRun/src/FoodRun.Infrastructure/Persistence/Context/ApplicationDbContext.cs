@@ -12,14 +12,13 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
     }
 
-    public DbSet<Category> Categories => Set<Category>();
-    public DbSet<Restaurant> Restaurants => Set<Restaurant>();
-    public DbSet<Food> Foods => Set<Food>();
-    public DbSet<Order> Orders => Set<Order>();
-    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
-    public DbSet<Address> Addresses => Set<Address>();
-    public DbSet<Notification> Notifications => Set<Notification>();
-
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<Restaurant> Restaurants { get; set; }
+    public DbSet<Food> Foods { get; set; }
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<OrderItem> OrderItems { get; set; }
+    public DbSet<Address> Addresses { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Infrastructure.Persistence.Repositories;
 
-public class FoodRepository : Repository<Food>, IFoodRepository
+public class FoodRepository : GenericRepository<Food>, IFoodRepository
 {
     public FoodRepository(ApplicationDbContext context) : base(context)
     {

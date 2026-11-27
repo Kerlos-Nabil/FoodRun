@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Infrastructure.Persistence.Repositories;
 
-public class AddressRepository : Repository<Address>, IAddressRepository
+public class AddressRepository : GenericRepository<Address>, IAddressRepository
 {
     public AddressRepository(ApplicationDbContext context) : base(context)
     {

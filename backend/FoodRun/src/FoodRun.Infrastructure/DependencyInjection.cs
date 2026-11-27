@@ -77,7 +77,7 @@ public static class DependencyInjection
         });
 
         // 5. Repositories & Unit of Work
-        services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IRestaurantRepository, RestaurantRepository>();
         services.AddScoped<IFoodRepository, FoodRepository>();

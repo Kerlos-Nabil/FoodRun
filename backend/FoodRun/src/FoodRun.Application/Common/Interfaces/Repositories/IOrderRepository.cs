@@ -2,7 +2,7 @@ using FoodRun.Domain.Entities;
 
 namespace FoodRun.Application.Common.Interfaces.Repositories;
 
-public interface IOrderRepository : IRepository<Order>
+public interface IOrderRepository : IGenericRepository<Order>
 {
     Task<Order?> GetWithItemsAsync(int id, CancellationToken cancellationToken = default);
     Task<Order?> GetByOrderNumberAsync(string orderNumber, CancellationToken cancellationToken = default);

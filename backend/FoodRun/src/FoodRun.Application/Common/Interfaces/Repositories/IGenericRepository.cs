@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 
 namespace FoodRun.Application.Common.Interfaces.Repositories;
 
-public interface IRepository<T> where T : class
+public interface IGenericRepository<T> where T : class
 {
     Task<T?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<T>> ListAllAsync(CancellationToken cancellationToken = default);

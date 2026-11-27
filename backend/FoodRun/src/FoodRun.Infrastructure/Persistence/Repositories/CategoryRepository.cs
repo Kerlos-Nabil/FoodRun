@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Infrastructure.Persistence.Repositories;
 
-public class CategoryRepository : Repository<Category>, ICategoryRepository
+public class CategoryRepository : GenericRepository<Category>, ICategoryRepository
 {
     public CategoryRepository(ApplicationDbContext context) : base(context)
     {
