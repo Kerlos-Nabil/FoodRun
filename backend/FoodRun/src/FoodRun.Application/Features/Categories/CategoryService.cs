@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces.Repositories;
 using FoodRun.Application.Features.Categories.Dtos;
 using FoodRun.Application.Mapping;
@@ -36,7 +35,7 @@ public class CategoryService : ICategoryService
         var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
         if (category is null)
         {
-            throw new NotFoundException("Category", id);
+            throw new KeyNotFoundException($"Category with ID '{id}' was not found.");
         }
 
         return category.ToDto();
@@ -47,7 +46,7 @@ public class CategoryService : ICategoryService
         var category = await _categoryRepository.GetBySlugAsync(slug, cancellationToken);
         if (category is null)
         {
-            throw new NotFoundException($"Category with slug '{slug}' was not found.");
+            throw new KeyNotFoundException($"Category with slug '{slug}' was not found.");
         }
 
         return category.ToDto();
@@ -87,7 +86,7 @@ public class CategoryService : ICategoryService
         var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
         if (category is null)
         {
-            throw new NotFoundException("Category", id);
+            throw new KeyNotFoundException($"Category with ID '{id}' was not found.");
         }
 
         var slug = string.IsNullOrWhiteSpace(request.Slug)
@@ -99,7 +98,7 @@ public class CategoryService : ICategoryService
             var slugExists = await _categoryRepository.ExistsAsync(c => c.Slug == slug && c.Id != id, cancellationToken);
             if (slugExists)
             {
-                throw new ConflictException($"Category with slug '{slug}' already exists.");
+                throw new InvalidOperationException($"Category with slug '{slug}' already exists.");
             }
             category.Slug = slug;
         }
@@ -122,7 +121,7 @@ public class CategoryService : ICategoryService
         var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
         if (category is null)
         {
-            throw new NotFoundException("Category", id);
+            throw new KeyNotFoundException($"Category with ID '{id}' was not found.");
         }
 
         await _categoryRepository.DeleteAsync(category, cancellationToken);

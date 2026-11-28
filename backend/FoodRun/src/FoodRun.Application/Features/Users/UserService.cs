@@ -1,5 +1,4 @@
 using FoodRun.Application.Common.Constants;
-using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Features.Authentication.Dtos;
 using FoodRun.Application.Features.Users.Dtos;
@@ -23,12 +22,12 @@ public class UserService : IUserService
     {
         if (!_currentUserService.IsAuthenticated)
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         if (!_currentUserService.Roles.Contains(AppRoles.Admin))
         {
-            throw new ForbiddenException("Only administrators can view the user directory.");
+            throw new UnauthorizedAccessException("Only administrators can view the user directory.");
         }
 
         return await _identityService.GetAllUsersAsync(cancellationToken);
@@ -38,7 +37,7 @@ public class UserService : IUserService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var currentUserId = _currentUserService.UserId;
@@ -46,13 +45,13 @@ public class UserService : IUserService
 
         if (!isAdmin && !string.Equals(currentUserId, id, StringComparison.OrdinalIgnoreCase))
         {
-            throw new ForbiddenException("You do not have permission to view this profile.");
+            throw new UnauthorizedAccessException("You do not have permission to view this profile.");
         }
 
         var user = await _identityService.GetUserByIdAsync(id, cancellationToken);
         if (user is null)
         {
-            throw new NotFoundException($"User with ID '{id}' was not found.");
+            throw new KeyNotFoundException($"User with ID '{id}' was not found.");
         }
 
         return user;
@@ -62,7 +61,7 @@ public class UserService : IUserService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var currentUserId = _currentUserService.UserId;
@@ -70,7 +69,7 @@ public class UserService : IUserService
 
         if (!isAdmin && !string.Equals(currentUserId, id, StringComparison.OrdinalIgnoreCase))
         {
-            throw new ForbiddenException("You do not have permission to edit this profile.");
+            throw new UnauthorizedAccessException("You do not have permission to edit this profile.");
         }
 
         var (success, error, updatedUser) = await _identityService.UpdateProfileAsync(
@@ -78,7 +77,7 @@ public class UserService : IUserService
 
         if (!success || updatedUser is null)
         {
-            throw new ValidationException(error ?? "Failed to update profile.");
+            throw new InvalidOperationException(error ?? "Failed to update profile.");
         }
 
         return updatedUser;

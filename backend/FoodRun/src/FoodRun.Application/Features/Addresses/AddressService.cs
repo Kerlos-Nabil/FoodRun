@@ -1,5 +1,4 @@
 using FoodRun.Application.Common.Constants;
-using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Common.Interfaces.Repositories;
 using FoodRun.Application.Features.Addresses.Dtos;
@@ -28,7 +27,7 @@ public class AddressService : IAddressService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var currentUserId = _currentUserService.UserId;
@@ -43,13 +42,13 @@ public class AddressService : IAddressService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var address = await _addressRepository.GetByIdAsync(id, cancellationToken);
         if (address is null)
         {
-            throw new NotFoundException($"Address with ID '{id}' was not found.");
+            throw new KeyNotFoundException($"Address with ID '{id}' was not found.");
         }
 
         var currentUserId = _currentUserService.UserId;
@@ -57,7 +56,7 @@ public class AddressService : IAddressService
 
         if (!isAdmin && !string.Equals(address.UserId, currentUserId, StringComparison.OrdinalIgnoreCase))
         {
-            throw new ForbiddenException("You do not have permission to view this address.");
+            throw new UnauthorizedAccessException("You do not have permission to view this address.");
         }
 
         return address.ToDto();
@@ -67,7 +66,7 @@ public class AddressService : IAddressService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var currentUserId = _currentUserService.UserId;
@@ -109,13 +108,13 @@ public class AddressService : IAddressService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var address = await _addressRepository.GetByIdAsync(id, cancellationToken);
         if (address is null)
         {
-            throw new NotFoundException($"Address with ID '{id}' was not found.");
+            throw new KeyNotFoundException($"Address with ID '{id}' was not found.");
         }
 
         var currentUserId = _currentUserService.UserId;
@@ -123,7 +122,7 @@ public class AddressService : IAddressService
 
         if (!isAdmin && !string.Equals(address.UserId, currentUserId, StringComparison.OrdinalIgnoreCase))
         {
-            throw new ForbiddenException("You do not have permission to delete this address.");
+            throw new UnauthorizedAccessException("You do not have permission to delete this address.");
         }
 
         await _addressRepository.DeleteAsync(address, cancellationToken);

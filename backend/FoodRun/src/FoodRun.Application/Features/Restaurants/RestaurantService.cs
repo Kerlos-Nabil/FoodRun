@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces.Repositories;
 using FoodRun.Application.Common.Models;
 using FoodRun.Application.Features.Restaurants.Dtos;
@@ -70,7 +69,7 @@ public class RestaurantService : IRestaurantService
         var restaurant = await _restaurantRepository.GetWithFoodsAsync(id, cancellationToken);
         if (restaurant is null)
         {
-            throw new NotFoundException("Restaurant", id);
+            throw new KeyNotFoundException($"Restaurant with ID '{id}' was not found.");
         }
 
         return restaurant.ToDto();
@@ -81,7 +80,7 @@ public class RestaurantService : IRestaurantService
         var restaurant = await _restaurantRepository.GetBySlugAsync(slug, cancellationToken);
         if (restaurant is null)
         {
-            throw new NotFoundException($"Restaurant with slug '{slug}' was not found.");
+            throw new KeyNotFoundException($"Restaurant with slug '{slug}' was not found.");
         }
 
         var withFoods = await _restaurantRepository.GetWithFoodsAsync(restaurant.Id, cancellationToken);
@@ -130,7 +129,7 @@ public class RestaurantService : IRestaurantService
         var restaurant = await _restaurantRepository.GetWithFoodsAsync(id, cancellationToken);
         if (restaurant is null)
         {
-            throw new NotFoundException("Restaurant", id);
+            throw new KeyNotFoundException($"Restaurant with ID '{id}' was not found.");
         }
 
         var slug = string.IsNullOrWhiteSpace(request.Slug)
@@ -142,7 +141,7 @@ public class RestaurantService : IRestaurantService
             var slugExists = await _restaurantRepository.ExistsAsync(r => r.Slug == slug && r.Id != id, cancellationToken);
             if (slugExists)
             {
-                throw new ConflictException($"Restaurant with slug '{slug}' already exists.");
+                throw new InvalidOperationException($"Restaurant with slug '{slug}' already exists.");
             }
             restaurant.Slug = slug;
         }
@@ -171,7 +170,7 @@ public class RestaurantService : IRestaurantService
         var restaurant = await _restaurantRepository.GetByIdAsync(id, cancellationToken);
         if (restaurant is null)
         {
-            throw new NotFoundException("Restaurant", id);
+            throw new KeyNotFoundException($"Restaurant with ID '{id}' was not found.");
         }
 
         await _restaurantRepository.DeleteAsync(restaurant, cancellationToken);

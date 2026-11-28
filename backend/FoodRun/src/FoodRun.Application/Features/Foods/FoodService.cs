@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces.Repositories;
 using FoodRun.Application.Common.Models;
 using FoodRun.Application.Features.Foods.Dtos;
@@ -94,7 +93,7 @@ public class FoodService : IFoodService
         var food = await _foodRepository.GetWithDetailsAsync(id, cancellationToken);
         if (food is null)
         {
-            throw new NotFoundException("Food", id);
+            throw new KeyNotFoundException($"Food with ID '{id}' was not found.");
         }
 
         return food.ToDto();
@@ -106,7 +105,7 @@ public class FoodService : IFoodService
         var food = foods.FirstOrDefault();
         if (food is null)
         {
-            throw new NotFoundException($"Food with slug '{slug}' was not found.");
+            throw new KeyNotFoundException($"Food with slug '{slug}' was not found.");
         }
 
         var withDetails = await _foodRepository.GetWithDetailsAsync(food.Id, cancellationToken);
@@ -118,13 +117,13 @@ public class FoodService : IFoodService
         var restaurantExists = await _restaurantRepository.ExistsAsync(r => r.Id == request.RestaurantId, cancellationToken);
         if (!restaurantExists)
         {
-            throw new NotFoundException("Restaurant", request.RestaurantId);
+            throw new KeyNotFoundException($"Restaurant with ID '{request.RestaurantId}' was not found.");
         }
 
         var categoryExists = await _categoryRepository.ExistsAsync(c => c.Id == request.CategoryId, cancellationToken);
         if (!categoryExists)
         {
-            throw new NotFoundException("Category", request.CategoryId);
+            throw new KeyNotFoundException($"Category with ID '{request.CategoryId}' was not found.");
         }
 
         var slug = string.IsNullOrWhiteSpace(request.Slug)
@@ -168,19 +167,19 @@ public class FoodService : IFoodService
         var food = await _foodRepository.GetByIdAsync(id, cancellationToken);
         if (food is null)
         {
-            throw new NotFoundException("Food", id);
+            throw new KeyNotFoundException($"Food with ID '{id}' was not found.");
         }
 
         var restaurantExists = await _restaurantRepository.ExistsAsync(r => r.Id == request.RestaurantId, cancellationToken);
         if (!restaurantExists)
         {
-            throw new NotFoundException("Restaurant", request.RestaurantId);
+            throw new KeyNotFoundException($"Restaurant with ID '{request.RestaurantId}' was not found.");
         }
 
         var categoryExists = await _categoryRepository.ExistsAsync(c => c.Id == request.CategoryId, cancellationToken);
         if (!categoryExists)
         {
-            throw new NotFoundException("Category", request.CategoryId);
+            throw new KeyNotFoundException($"Category with ID '{request.CategoryId}' was not found.");
         }
 
         var slug = string.IsNullOrWhiteSpace(request.Slug)
@@ -193,7 +192,7 @@ public class FoodService : IFoodService
                 f => f.RestaurantId == request.RestaurantId && f.Slug == slug && f.Id != id, cancellationToken);
             if (slugExists)
             {
-                throw new ConflictException($"Food with slug '{slug}' already exists for this restaurant.");
+                throw new InvalidOperationException($"Food with slug '{slug}' already exists for this restaurant.");
             }
             food.Slug = slug;
         }
@@ -222,7 +221,7 @@ public class FoodService : IFoodService
         var food = await _foodRepository.GetByIdAsync(id, cancellationToken);
         if (food is null)
         {
-            throw new NotFoundException("Food", id);
+            throw new KeyNotFoundException($"Food with ID '{id}' was not found.");
         }
 
         await _foodRepository.DeleteAsync(food, cancellationToken);

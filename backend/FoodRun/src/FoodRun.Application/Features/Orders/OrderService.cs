@@ -1,5 +1,4 @@
 using FoodRun.Application.Common.Constants;
-using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Common.Interfaces.Repositories;
 using FoodRun.Application.Features.Orders.Dtos;
@@ -42,7 +41,7 @@ public class OrderService : IOrderService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var currentUserId = _currentUserService.UserId;
@@ -81,13 +80,13 @@ public class OrderService : IOrderService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var order = await _orderRepository.GetWithItemsAsync(id, cancellationToken);
         if (order is null)
         {
-            throw new NotFoundException($"Order with ID '{id}' was not found.");
+            throw new KeyNotFoundException($"Order with ID '{id}' was not found.");
         }
 
         EnsureOrderAccess(order);
@@ -98,13 +97,13 @@ public class OrderService : IOrderService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var order = await _orderRepository.GetByOrderNumberAsync(orderNumber, cancellationToken);
         if (order is null)
         {
-            throw new NotFoundException($"Order with number '{orderNumber}' was not found.");
+            throw new KeyNotFoundException($"Order with number '{orderNumber}' was not found.");
         }
 
         EnsureOrderAccess(order);
@@ -115,7 +114,7 @@ public class OrderService : IOrderService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var currentUserId = _currentUserService.UserId;
@@ -124,18 +123,18 @@ public class OrderService : IOrderService
         var restaurant = await _restaurantRepository.GetByIdAsync(request.RestaurantId, cancellationToken);
         if (restaurant is null)
         {
-            throw new NotFoundException($"Restaurant with ID '{request.RestaurantId}' was not found.");
+            throw new KeyNotFoundException($"Restaurant with ID '{request.RestaurantId}' was not found.");
         }
 
         if (!restaurant.IsOpen)
         {
-            throw new ValidationException($"Restaurant '{restaurant.Name}' is currently closed.");
+            throw new InvalidOperationException($"Restaurant '{restaurant.Name}' is currently closed.");
         }
 
         // 2. Fetch and validate food items
         if (request.Items == null || !request.Items.Any())
         {
-            throw new ValidationException("An order must contain at least one item.");
+            throw new InvalidOperationException("An order must contain at least one item.");
         }
 
         var orderItems = new List<OrderItem>();
@@ -146,22 +145,22 @@ public class OrderService : IOrderService
             var food = await _foodRepository.GetByIdAsync(itemReq.FoodId, cancellationToken);
             if (food is null)
             {
-                throw new NotFoundException($"Food item with ID '{itemReq.FoodId}' was not found.");
+                throw new KeyNotFoundException($"Food item with ID '{itemReq.FoodId}' was not found.");
             }
 
             if (food.RestaurantId != restaurant.Id)
             {
-                throw new ValidationException($"Item '{food.Name}' does not belong to '{restaurant.Name}'.");
+                throw new InvalidOperationException($"Item '{food.Name}' does not belong to '{restaurant.Name}'.");
             }
 
             if (!food.IsAvailable)
             {
-                throw new ValidationException($"Item '{food.Name}' is currently unavailable.");
+                throw new InvalidOperationException($"Item '{food.Name}' is currently unavailable.");
             }
 
             if (itemReq.Quantity <= 0)
             {
-                throw new ValidationException($"Quantity for item '{food.Name}' must be greater than 0.");
+                throw new InvalidOperationException($"Quantity for item '{food.Name}' must be greater than 0.");
             }
 
             var itemTotal = food.Price * itemReq.Quantity;
@@ -181,7 +180,7 @@ public class OrderService : IOrderService
         // 3. Minimum order check
         if (restaurant.MinimumOrder > 0 && subtotal < restaurant.MinimumOrder)
         {
-            throw new ValidationException($"Order subtotal (${subtotal:F2}) does not meet the minimum order requirement (${restaurant.MinimumOrder:F2}) for this restaurant.");
+            throw new InvalidOperationException($"Order subtotal (${subtotal:F2}) does not meet the minimum order requirement (${restaurant.MinimumOrder:F2}) for this restaurant.");
         }
 
         // 4. Calculate Financials
@@ -230,7 +229,7 @@ public class OrderService : IOrderService
     {
         if (!_currentUserService.IsAuthenticated)
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var roles = _currentUserService.Roles;
@@ -238,13 +237,13 @@ public class OrderService : IOrderService
 
         if (!isAdminOrCourier)
         {
-            throw new ForbiddenException("Only administrators and couriers can update order status.");
+            throw new UnauthorizedAccessException("Only administrators and couriers can update order status.");
         }
 
         var order = await _orderRepository.GetWithItemsAsync(id, cancellationToken);
         if (order is null)
         {
-            throw new NotFoundException($"Order with ID '{id}' was not found.");
+            throw new KeyNotFoundException($"Order with ID '{id}' was not found.");
         }
 
         order.Status = request.Status;
@@ -278,7 +277,7 @@ public class OrderService : IOrderService
 
         if (!isAdminOrCourier && !string.Equals(order.UserId, currentUserId, StringComparison.OrdinalIgnoreCase))
         {
-            throw new ForbiddenException("You do not have permission to access this order.");
+            throw new UnauthorizedAccessException("You do not have permission to access this order.");
         }
     }
 }

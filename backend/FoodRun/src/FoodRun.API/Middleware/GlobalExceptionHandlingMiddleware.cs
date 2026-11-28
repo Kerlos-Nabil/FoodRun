@@ -1,8 +1,6 @@
 using System.Net;
 using System.Text.Json;
 using FoodRun.API.Contracts.Responses;
-using FoodRun.Application.Common.Exceptions;
-using FoodRun.Domain.Exceptions;
 
 namespace FoodRun.API.Middleware;
 
@@ -38,50 +36,57 @@ public class GlobalExceptionHandlingMiddleware
     {
         var (statusCode, message) = exception switch
         {
-            ValidationException validationEx => (
-                HttpStatusCode.BadRequest,
-                validationEx.Errors.Any()
-                    ? string.Join(" ", validationEx.Errors.Select(e => $"{e.Key}: {string.Join(", ", e.Value)}"))
-                    : validationEx.Message),
-
-            DomainException domainEx => (
-                HttpStatusCode.BadRequest,
-                domainEx.Message),
-
-            UnauthorizedException unauthorizedEx => (
-                HttpStatusCode.Unauthorized,
-                unauthorizedEx.Message),
-
-            UnauthorizedAccessException unauthorizedAccessEx => (
-                HttpStatusCode.Unauthorized,
-                unauthorizedAccessEx.Message),
-
-            ForbiddenException forbiddenEx => (
-                HttpStatusCode.Forbidden,
-                forbiddenEx.Message),
-
-            NotFoundException notFoundEx => (
+            KeyNotFoundException notFoundEx => (
                 HttpStatusCode.NotFound,
                 notFoundEx.Message),
 
-            ConflictException conflictEx => (
-                HttpStatusCode.Conflict,
-                conflictEx.Message),
+            UnauthorizedAccessException unauthorizedAccessEx => (
+                unauthorizedAccessEx.Message.Contains("permission", StringComparison.OrdinalIgnoreCase) ||
+                unauthorizedAccessEx.Message.Contains("administrators", StringComparison.OrdinalIgnoreCase) ||
+                unauthorizedAccessEx.Message.Contains("forbidden", StringComparison.OrdinalIgnoreCase)
+                    ? HttpStatusCode.Forbidden
+                    : HttpStatusCode.Unauthorized,
+                unauthorizedAccessEx.Message),
+
+            ArgumentException argumentEx => (
+                HttpStatusCode.BadRequest,
+                argumentEx.Message),
+
+            InvalidOperationException invalidOpEx => (
+                invalidOpEx.Message.Contains("already exists", StringComparison.OrdinalIgnoreCase)
+                    ? HttpStatusCode.Conflict
+                    : HttpStatusCode.BadRequest,
+                invalidOpEx.Message),
+
+            BadHttpRequestException badHttpEx => (
+                HttpStatusCode.BadRequest,
+                badHttpEx.Message),
+
+            FormatException formatEx => (
+                HttpStatusCode.BadRequest,
+                formatEx.Message),
 
             _ => (
                 HttpStatusCode.InternalServerError,
-                "An unexpected error occurred. Please try again later.")
+                exception.Message)
         };
 
         if (statusCode == HttpStatusCode.InternalServerError)
         {
-            _logger.LogError(exception, "An unhandled exception occurred while processing HTTP request {Method} {Path}",
-                context.Request.Method, context.Request.Path);
+            _logger.LogError(exception, "Unhandled exception occurred while processing HTTP request {Method} {Path}: {Message}",
+                context.Request.Method, context.Request.Path, exception.Message);
         }
         else
         {
             _logger.LogWarning("Handled application exception ({StatusCode}) for {Method} {Path}: {Message}",
                 (int)statusCode, context.Request.Method, context.Request.Path, message);
+        }
+
+        if (context.Response.HasStarted)
+        {
+            _logger.LogWarning("The response has already started, cannot write error response for {Method} {Path}",
+                context.Request.Method, context.Request.Path);
+            return;
         }
 
         context.Response.ContentType = "application/json";

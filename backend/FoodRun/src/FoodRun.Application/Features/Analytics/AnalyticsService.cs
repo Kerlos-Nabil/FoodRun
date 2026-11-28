@@ -1,5 +1,4 @@
 using FoodRun.Application.Common.Constants;
-using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Common.Interfaces.Repositories;
 using FoodRun.Application.Features.Analytics.Dtos;
@@ -30,12 +29,12 @@ public class AnalyticsService : IAnalyticsService
     {
         if (!_currentUserService.IsAuthenticated)
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         if (!_currentUserService.Roles.Contains(AppRoles.Admin))
         {
-            throw new ForbiddenException("Only administrators can view dashboard analytics.");
+            throw new UnauthorizedAccessException("Only administrators can view dashboard analytics.");
         }
 
         var orders = await _orderRepository.GetAllWithItemsAsync(cancellationToken);

@@ -1,5 +1,4 @@
 using FoodRun.Application.Common.Constants;
-using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Common.Interfaces.Repositories;
 using FoodRun.Application.Features.Notifications.Dtos;
@@ -30,7 +29,7 @@ public class NotificationService : INotificationService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var currentUserId = _currentUserService.UserId;
@@ -50,7 +49,7 @@ public class NotificationService : INotificationService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         return await _notificationRepository.GetUnreadCountByUserIdAsync(_currentUserService.UserId, cancellationToken);
@@ -60,13 +59,13 @@ public class NotificationService : INotificationService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var notification = await _notificationRepository.GetByIdAsync(id, cancellationToken);
         if (notification is null)
         {
-            throw new NotFoundException($"Notification with ID '{id}' was not found.");
+            throw new KeyNotFoundException($"Notification with ID '{id}' was not found.");
         }
 
         var currentUserId = _currentUserService.UserId;
@@ -74,7 +73,7 @@ public class NotificationService : INotificationService
 
         if (!isAdmin && !string.Equals(notification.UserId, currentUserId, StringComparison.OrdinalIgnoreCase))
         {
-            throw new ForbiddenException("You do not have permission to update this notification.");
+            throw new UnauthorizedAccessException("You do not have permission to update this notification.");
         }
 
         notification.IsRead = isRead;
@@ -88,7 +87,7 @@ public class NotificationService : INotificationService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var currentUserId = _currentUserService.UserId;

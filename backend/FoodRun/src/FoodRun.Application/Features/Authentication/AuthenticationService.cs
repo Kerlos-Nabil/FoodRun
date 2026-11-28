@@ -1,4 +1,3 @@
-using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Features.Authentication.Dtos;
 
@@ -27,7 +26,7 @@ public class AuthenticationService : IAuthenticationService
 
         if (!success || user is null || roles is null)
         {
-            throw new UnauthorizedException(error ?? "Invalid credentials.");
+            throw new UnauthorizedAccessException(error ?? "Invalid credentials.");
         }
 
         var token = _jwtTokenGenerator.GenerateToken(user, roles);
@@ -41,7 +40,7 @@ public class AuthenticationService : IAuthenticationService
 
         if (!success || user is null || roles is null)
         {
-            throw new ValidationException(error ?? "Registration failed.");
+            throw new InvalidOperationException(error ?? "Registration failed.");
         }
 
         var token = _jwtTokenGenerator.GenerateToken(user, roles);
@@ -52,13 +51,13 @@ public class AuthenticationService : IAuthenticationService
     {
         if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var user = await _identityService.GetUserByIdAsync(_currentUserService.UserId, cancellationToken);
         if (user is null)
         {
-            throw new NotFoundException("User was not found.");
+            throw new KeyNotFoundException("User was not found.");
         }
 
         return user;
