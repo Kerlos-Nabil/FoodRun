@@ -19,7 +19,6 @@ public class FoodsController : BaseApiController
 
     [HttpGet]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<FoodDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<FoodDto>>>> GetAll(
         [FromQuery] FoodFilterParams filterParams,
         CancellationToken cancellationToken = default)
@@ -30,8 +29,6 @@ public class FoodsController : BaseApiController
 
     [HttpGet("{id}")]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(ApiResponse<FoodDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<FoodDto>>> GetById(
         string id,
         CancellationToken cancellationToken = default)
@@ -48,11 +45,6 @@ public class FoodsController : BaseApiController
 
     [HttpPost]
     [Authorize(Roles = AppRoles.Admin)]
-    [ProducesResponseType(typeof(ApiResponse<FoodDto>), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<FoodDto>>> Create(
         [FromBody] CreateFoodRequest request,
         CancellationToken cancellationToken = default)
@@ -63,11 +55,6 @@ public class FoodsController : BaseApiController
 
     [HttpPut("{id:int}")]
     [Authorize(Roles = AppRoles.Admin)]
-    [ProducesResponseType(typeof(ApiResponse<FoodDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<FoodDto>>> Update(
         int id,
         [FromBody] UpdateFoodRequest request,
@@ -79,10 +66,6 @@ public class FoodsController : BaseApiController
 
     [HttpDelete("{id:int}")]
     [Authorize(Roles = AppRoles.Admin)]
-    [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<string>>> Delete(
         int id,
         CancellationToken cancellationToken = default)

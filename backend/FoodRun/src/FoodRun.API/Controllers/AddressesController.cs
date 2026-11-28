@@ -17,8 +17,6 @@ public class AddressesController : BaseApiController
     }
 
     [HttpGet]
-    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<AddressDto>>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<AddressDto>>>> Get(
         [FromQuery] string? userId,
         CancellationToken cancellationToken = default)
@@ -28,10 +26,6 @@ public class AddressesController : BaseApiController
     }
 
     [HttpGet("{id:int}")]
-    [ProducesResponseType(typeof(ApiResponse<AddressDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<AddressDto>>> GetById(int id, CancellationToken cancellationToken = default)
     {
         var result = await _addressService.GetByIdAsync(id, cancellationToken);
@@ -39,9 +33,6 @@ public class AddressesController : BaseApiController
     }
 
     [HttpPost]
-    [ProducesResponseType(typeof(ApiResponse<AddressDto>), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ApiResponse<AddressDto>>> Create(
         [FromBody] CreateAddressRequest request,
         CancellationToken cancellationToken = default)
@@ -51,10 +42,6 @@ public class AddressesController : BaseApiController
     }
 
     [HttpDelete("{id:int}")]
-    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<bool>>> Delete(int id, CancellationToken cancellationToken = default)
     {
         await _addressService.DeleteAsync(id, cancellationToken);

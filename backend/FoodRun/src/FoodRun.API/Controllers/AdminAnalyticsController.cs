@@ -19,9 +19,6 @@ public class AdminAnalyticsController : BaseApiController
     }
 
     [HttpGet("dashboard-stats")]
-    [ProducesResponseType(typeof(ApiResponse<DashboardStatsDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ApiResponse<DashboardStatsDto>>> GetDashboardStats(CancellationToken cancellationToken = default)
     {
         var result = await _analyticsService.GetDashboardStatsAsync(cancellationToken);

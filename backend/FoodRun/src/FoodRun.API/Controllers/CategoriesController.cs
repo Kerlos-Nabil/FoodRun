@@ -18,7 +18,6 @@ public class CategoriesController : BaseApiController
 
     [HttpGet]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<CategoryDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<CategoryDto>>>> GetAll(
         [FromQuery] bool activeOnly = false,
         CancellationToken cancellationToken = default)
@@ -29,8 +28,6 @@ public class CategoriesController : BaseApiController
 
     [HttpGet("{id}")]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<CategoryDto>>> GetById(
         string id,
         CancellationToken cancellationToken = default)
@@ -47,10 +44,6 @@ public class CategoriesController : BaseApiController
 
     [HttpPost]
     [Authorize(Roles = AppRoles.Admin)]
-    [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<ApiResponse<CategoryDto>>> Create(
         [FromBody] CreateCategoryRequest request,
         CancellationToken cancellationToken = default)
@@ -61,11 +54,6 @@ public class CategoriesController : BaseApiController
 
     [HttpPut("{id:int}")]
     [Authorize(Roles = AppRoles.Admin)]
-    [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<CategoryDto>>> Update(
         int id,
         [FromBody] UpdateCategoryRequest request,
@@ -77,10 +65,6 @@ public class CategoriesController : BaseApiController
 
     [HttpDelete("{id:int}")]
     [Authorize(Roles = AppRoles.Admin)]
-    [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<string>>> Delete(
         int id,
         CancellationToken cancellationToken = default)

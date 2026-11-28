@@ -17,8 +17,6 @@ public class NotificationsController : BaseApiController
     }
 
     [HttpGet]
-    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<NotificationDto>>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<NotificationDto>>>> Get(
         [FromQuery] string? userId,
         [FromQuery] bool unreadOnly = false,
@@ -29,8 +27,6 @@ public class NotificationsController : BaseApiController
     }
 
     [HttpGet("unread-count")]
-    [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ApiResponse<int>>> GetUnreadCount(CancellationToken cancellationToken = default)
     {
         var count = await _notificationService.GetUnreadCountAsync(cancellationToken);
@@ -38,10 +34,6 @@ public class NotificationsController : BaseApiController
     }
 
     [HttpPut("{id:int}/read")]
-    [ProducesResponseType(typeof(ApiResponse<NotificationDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<NotificationDto>>> MarkAsRead(
         int id,
         [FromQuery] bool isRead = true,
@@ -52,8 +44,6 @@ public class NotificationsController : BaseApiController
     }
 
     [HttpPost("mark-all-read")]
-    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ApiResponse<bool>>> MarkAllAsRead(CancellationToken cancellationToken = default)
     {
         await _notificationService.MarkAllAsReadAsync(cancellationToken);
