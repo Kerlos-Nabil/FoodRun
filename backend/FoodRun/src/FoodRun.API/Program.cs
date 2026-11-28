@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using FoodRun.API.Contracts.Responses;
 using FoodRun.API.Extensions;
 using FoodRun.API.Filters;
@@ -19,23 +21,29 @@ builder.Services.AddControllers(options =>
     })
     .AddJsonOptions(options =>
     {
-        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
     });
 
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
     {
-        var errors = context.ModelState.Values
-            .SelectMany(v => v.Errors)
-            .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? e.Exception?.Message : e.ErrorMessage)
-            .Where(m => !string.IsNullOrWhiteSpace(m));
-        var message = string.Join(" ", errors);
+        var errors = context.ModelState
+            .Where(e => e.Value?.Errors.Count > 0)
+            .ToDictionary(
+                kvp => JsonNamingPolicy.CamelCase.ConvertName(kvp.Key),
+                kvp => kvp.Value!.Errors.Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? e.Exception?.Message ?? "Invalid value." : e.ErrorMessage).ToArray()
+            );
+
+        var errorMessages = errors.Values.SelectMany(v => v).Where(m => !string.IsNullOrWhiteSpace(m));
+        var message = string.Join(" ", errorMessages);
         if (string.IsNullOrWhiteSpace(message))
         {
             message = "One or more validation errors occurred.";
         }
-        return new BadRequestObjectResult(ErrorResponse.Create(message));
+        return new BadRequestObjectResult(ErrorResponse.Create(message, errors));
     };
 });
 builder.Services.AddSwaggerDocumentation();

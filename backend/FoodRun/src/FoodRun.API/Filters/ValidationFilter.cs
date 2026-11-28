@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FluentValidation;
 using FoodRun.API.Contracts.Responses;
 using Microsoft.AspNetCore.Mvc;
@@ -36,8 +37,15 @@ public class ValidationFilter : IAsyncActionFilter
 
                 if (!validationResult.IsValid)
                 {
-                    var errorMessage = string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage));
-                    context.Result = new BadRequestObjectResult(ErrorResponse.Create(errorMessage));
+                    var errors = validationResult.Errors
+                        .GroupBy(e => e.PropertyName)
+                        .ToDictionary(
+                            g => string.IsNullOrWhiteSpace(g.Key) ? "model" : JsonNamingPolicy.CamelCase.ConvertName(g.Key),
+                            g => g.Select(e => e.ErrorMessage).Distinct().ToArray()
+                        );
+
+                    var errorMessage = string.Join(" ", validationResult.Errors.Select(e => e.ErrorMessage).Distinct());
+                    context.Result = new BadRequestObjectResult(ErrorResponse.Create(errorMessage, errors));
                     return;
                 }
             }
