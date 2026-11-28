@@ -1,7 +1,10 @@
+using FoodRun.API.Contracts.Responses;
 using FoodRun.API.Extensions;
+using FoodRun.API.Filters;
 using FoodRun.API.Middleware;
 using FoodRun.Application;
 using FoodRun.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,12 +12,32 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
-// 2. Add API controllers & documentation
-builder.Services.AddControllers()
+// 2. Add API controllers & documentation with automatic FluentValidation
+builder.Services.AddControllers(options =>
+    {
+        options.Filters.Add<ValidationFilter>();
+    })
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
     });
+
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState.Values
+            .SelectMany(v => v.Errors)
+            .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? e.Exception?.Message : e.ErrorMessage)
+            .Where(m => !string.IsNullOrWhiteSpace(m));
+        var message = string.Join(" ", errors);
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            message = "One or more validation errors occurred.";
+        }
+        return new BadRequestObjectResult(ErrorResponse.Create(message));
+    };
+});
 builder.Services.AddSwaggerDocumentation();
 builder.Services.AddFoodRunCors(builder.Configuration);
 

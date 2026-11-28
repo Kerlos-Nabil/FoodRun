@@ -1,5 +1,6 @@
 namespace FoodRun.Application.Features.Addresses.Dtos;
 
+// this record represents the data required to create a new address in the system.
 public record CreateAddressRequest(
     string Label,
     string RecipientName,
