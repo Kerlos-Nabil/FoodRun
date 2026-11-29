@@ -1,0 +1,50 @@
+using FoodRun.API.Contracts.Responses;
+using FoodRun.Application.Features.Addresses;
+using FoodRun.Application.Features.Addresses.Dtos;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FoodRun.API.Controllers;
+
+[Authorize]
+public class AddressesController : BaseApiController
+{
+    private readonly IAddressService _addressService;
+
+    public AddressesController(IAddressService addressService)
+    {
+        _addressService = addressService;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<AddressDto>>>> Get(
+        [FromQuery] string? userId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _addressService.GetByUserIdAsync(userId, cancellationToken);
+        return Success(result);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<ApiResponse<AddressDto>>> GetById(int id, CancellationToken cancellationToken = default)
+    {
+        var result = await _addressService.GetByIdAsync(id, cancellationToken);
+        return Success(result);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<ApiResponse<AddressDto>>> Create(
+        [FromBody] CreateAddressRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _addressService.CreateAsync(request, cancellationToken);
+        return Created(nameof(GetById), new { id = result.Id }, result);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult<ApiResponse<bool>>> Delete(int id, CancellationToken cancellationToken = default)
+    {
+        await _addressService.DeleteAsync(id, cancellationToken);
+        return Success(true);
+    }
+}

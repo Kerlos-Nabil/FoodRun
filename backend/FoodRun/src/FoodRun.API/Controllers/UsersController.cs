@@ -1,0 +1,45 @@
+using FoodRun.API.Contracts.Responses;
+using FoodRun.Application.Common.Constants;
+using FoodRun.Application.Features.Authentication.Dtos;
+using FoodRun.Application.Features.Users;
+using FoodRun.Application.Features.Users.Dtos;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FoodRun.API.Controllers;
+
+[Authorize]
+public class UsersController : BaseApiController
+{
+    private readonly IUserService _userService;
+
+    public UsersController(IUserService userService)
+    {
+        _userService = userService;
+    }
+
+    [HttpGet]
+    [Authorize(Roles = AppRoles.Admin)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<UserDto>>>> GetAll(CancellationToken cancellationToken = default)
+    {
+        var result = await _userService.GetAllAsync(cancellationToken);
+        return Success(result);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<ApiResponse<UserDto>>> GetById(string id, CancellationToken cancellationToken = default)
+    {
+        var result = await _userService.GetByIdAsync(id, cancellationToken);
+        return Success(result);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult<ApiResponse<UserDto>>> Update(
+        string id,
+        [FromBody] UpdateProfileRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _userService.UpdateAsync(id, request, cancellationToken);
+        return Success(result);
+    }
+}

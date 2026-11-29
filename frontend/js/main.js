@@ -537,7 +537,13 @@ import { APP_CONFIG } from './config/api-config.js';
       // 2. Populate Restaurants Grid
       const restaurantsWrap = document.querySelector('.restaurants-grid');
       if (Array.isArray(restaurantsList) && restaurantsList.length > 0 && restaurantsWrap) {
-        restaurantsWrap.innerHTML = restaurantsList.slice(0, 6).map(restaurant => `
+        restaurantsWrap.innerHTML = restaurantsList.slice(0, 6).map(restaurant => {
+          const deliveryTimeText = typeof restaurant.deliveryTime === 'number' 
+            ? `${restaurant.deliveryTime}–${restaurant.deliveryTime + 10} min` 
+            : (restaurant.deliveryTime || '25-35 min');
+          const fee = Number(restaurant.deliveryFee || 0);
+          const feeText = fee === 0 ? 'Free Delivery' : `$${fee.toFixed(2)} Delivery`;
+          return `
           <article class="restaurant-card" data-id="${restaurant.id}">
             <div class="restaurant-thumb-wrap">
               <img src="${restaurant.image}" alt="${restaurant.name}" class="restaurant-thumb" loading="lazy">
@@ -549,14 +555,15 @@ import { APP_CONFIG } from './config/api-config.js';
               </div>
               <div class="restaurant-cuisine">${restaurant.cuisine}</div>
               <div class="restaurant-meta">
-                <span>${restaurant.deliveryTime}–${restaurant.deliveryTime + 10} min</span>
-                <span class="fee-tag ${restaurant.deliveryFee === 0 ? 'free' : ''}">
-                  ${restaurant.deliveryFee === 0 ? 'Free Delivery' : `$${restaurant.deliveryFee.toFixed(2)} Delivery`}
+                <span>${deliveryTimeText}</span>
+                <span class="fee-tag ${fee === 0 ? 'free' : ''}">
+                  ${feeText}
                 </span>
               </div>
             </div>
           </article>
-        `).join('');
+        `;
+        }).join('');
 
         restaurantsWrap.querySelectorAll('.restaurant-card').forEach(card => {
           card.style.cursor = 'pointer';
