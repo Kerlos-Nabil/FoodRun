@@ -57,11 +57,7 @@ test-results/
 
 # Editor & IDE Directories
 .idea/
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
+.vscode/
 .vs/
 *.suo
 *.user
