@@ -1,13 +1,8 @@
 /**
  * FoodRun — Centralized REST API Client
  * 
- * Purpose: Handles all HTTP communication with the backend REST API.
- * Features:
- * 1. Automatic Authorization Header (Bearer JWT token from localStorage)
- * 2. Standardized HTTP methods (GET, POST, PUT, PATCH, DELETE)
- * 3. Query string builder for filters, searches, and pagination
- * 4. Unified error handling & response parsing
- * 5. Automatic 401 Unauthorized session expiration handling
+ * Simple, robust HTTP client connecting the frontend to the ASP.NET Core backend.
+ * Handles JWT bearer authentication, response unwrapping, and centralized error parsing.
  */
 
 import { APP_CONFIG } from '../config/api-config.js';
@@ -18,36 +13,27 @@ class ApiClient {
   }
 
   /**
-   * Resolve full API URL for an endpoint or resource identifier
-   * @param {string} endpoint - Path or resource name (e.g. '/foods', 'foods', 'auth/login')
-   * @returns {string}
+   * Builds the full URL for a given endpoint path
    */
   resolveUrl(endpoint) {
-    const baseUrl = (this.config.API_BASE_URL || this.config.apiBaseUrl || '').replace(/\/$/, '');
-    
-    // Check if endpoint is a mapped resource key (e.g. 'foods' -> '/foods')
-    const mapped = this.config.restEndpoints && this.config.restEndpoints[endpoint];
-    const path = mapped ? mapped : (endpoint.startsWith('/') ? endpoint : `/${endpoint}`);
-
-    return `${baseUrl}${path}`;
+    const base = (this.config.API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+    const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    return `${base}${path}`;
   }
 
   /**
-   * Retrieve active authentication token from browser storage
-   * @returns {string|null}
+   * Retrieves active auth token from localStorage
    */
   getAuthToken() {
     try {
-      return localStorage.getItem('foodrun_auth_token') || localStorage.getItem('token') || null;
-    } catch (e) {
+      return localStorage.getItem('foodrun_auth_token') || null;
+    } catch {
       return null;
     }
   }
 
   /**
-   * Main request method
-   * @param {string} endpoint - Endpoint or resource identifier
-   * @param {Object} options - Request options (method, headers, query, body)
+   * Core request handler
    */
   async request(endpoint, options = {}) {
     const {
@@ -59,74 +45,73 @@ class ApiClient {
 
     let url = this.resolveUrl(endpoint);
 
-    // Build query string if parameters provided
+    // Append query parameters
     if (query && typeof query === 'object') {
-      const cleanParams = new URLSearchParams();
+      const params = new URLSearchParams();
       Object.entries(query).forEach(([key, val]) => {
         if (val !== undefined && val !== null && val !== '') {
-          cleanParams.append(key, String(val));
+          params.append(key, String(val));
         }
       });
-      const queryString = cleanParams.toString();
-      if (queryString) {
-        url += (url.includes('?') ? '&' : '?') + queryString;
-      }
+      const qs = params.toString();
+      if (qs) url += (url.includes('?') ? '&' : '?') + qs;
     }
 
-    // Prepare default headers
-    const authToken = this.getAuthToken();
-    const requestHeaders = {
+    // Prepare headers
+    const token = this.getAuthToken();
+    const reqHeaders = {
       'Accept': 'application/json',
       ...(body ? { 'Content-Type': 'application/json' } : {}),
-      ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {}),
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
       ...headers
     };
 
     const fetchConfig = {
       method: method.toUpperCase(),
-      headers: requestHeaders
+      headers: reqHeaders,
+      ...(body && !['GET', 'HEAD'].includes(method.toUpperCase())
+        ? { body: typeof body === 'string' ? body : JSON.stringify(body) }
+        : {})
     };
-
-    if (body && !['GET', 'HEAD'].includes(fetchConfig.method)) {
-      fetchConfig.body = typeof body === 'string' ? body : JSON.stringify(body);
-    }
 
     try {
       const response = await fetch(url, fetchConfig);
 
-      // Handle HTTP 401 Unauthorized (expired or invalid token)
+      // Handle 401 Unauthorized session expiration
       if (response.status === 401) {
-        window.dispatchEvent(new CustomEvent('foodrun:unauthorized', {
-          detail: { url, status: 401 }
-        }));
+        window.dispatchEvent(new CustomEvent('foodrun:unauthorized', { detail: { url } }));
       }
 
-      // Check if response has content to parse as JSON
-      const contentType = response.headers.get('content-type') || '';
+      // Parse JSON response safely
       let data = null;
+      const contentType = response.headers.get('content-type') || '';
       if (contentType.includes('application/json')) {
-        data = await response.json();
+        data = await response.json().catch(() => null);
       } else {
-        const text = await response.text();
-        try {
-          data = JSON.parse(text);
-        } catch (e) {
-          data = text;
-        }
+        const text = await response.text().catch(() => null);
+        try { data = JSON.parse(text); } catch { data = text; }
       }
 
+      // Check HTTP status code
       if (!response.ok) {
-        const message = (data && (data.message || data.error))
-          ? (data.message || data.error)
-          : `HTTP ${response.status}: ${response.statusText}`;
+        let message = data?.message || data?.error || `Request failed with status ${response.status}`;
+        
+        // Extract validation error details if provided by FluentValidation
+        if (data?.errors && typeof data.errors === 'object') {
+          const fieldErrors = Object.values(data.errors).flat().filter(Boolean);
+          if (fieldErrors.length > 0) {
+            message = fieldErrors.join(' ');
+          }
+        }
+
         const error = new Error(message);
         error.status = response.status;
         error.data = data;
         throw error;
       }
 
-      // Unwrap common backend envelope patterns { success: true, data: [...] }
-      if (data && typeof data === 'object' && 'data' in data && (data.success === true || data.status === 'success')) {
+      // Unwrap unified backend ApiResponse<T> ({ success: true, data: ... })
+      if (data && typeof data === 'object' && 'data' in data && data.success === true) {
         return data.data;
       }
 
@@ -137,37 +122,21 @@ class ApiClient {
     }
   }
 
-  // Convenience HTTP Methods
-
-  async get(endpoint, query = {}, options = {}) {
+  get(endpoint, query = {}, options = {}) {
     return this.request(endpoint, { ...options, method: 'GET', query });
   }
 
-  async post(endpoint, body = {}, options = {}) {
+  post(endpoint, body = {}, options = {}) {
     return this.request(endpoint, { ...options, method: 'POST', body });
   }
 
-  async put(endpoint, body = {}, options = {}) {
+  put(endpoint, body = {}, options = {}) {
     return this.request(endpoint, { ...options, method: 'PUT', body });
   }
 
-  async patch(endpoint, body = {}, options = {}) {
-    return this.request(endpoint, { ...options, method: 'PATCH', body });
-  }
-
-  async delete(endpoint, options = {}) {
+  delete(endpoint, options = {}) {
     return this.request(endpoint, { ...options, method: 'DELETE' });
-  }
-
-  // Backward compatibility methods
-  async fetchRest(endpoint, options = {}) {
-    return this.request(endpoint, options);
-  }
-
-  async fetchRestApi(resource, options = {}) {
-    return this.request(resource, options);
   }
 }
 
-// Export singleton shared instance
 export const apiClient = new ApiClient();

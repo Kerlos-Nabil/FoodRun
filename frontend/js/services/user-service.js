@@ -6,6 +6,7 @@
  */
 
 import { apiClient } from './api-client.js';
+import { normalizeUser } from './auth-service.js';
 
 class UserService {
   /**
@@ -14,9 +15,8 @@ class UserService {
    * @returns {Promise<Array>} List of user objects
    */
   async getAll() {
-    const response = await apiClient.get('/users');
-    const list = Array.isArray(response) ? response : (response?.data || []);
-    return Array.isArray(list) ? list : [];
+    const list = await apiClient.get('/users');
+    return Array.isArray(list) ? list.map(normalizeUser) : [];
   }
 
   /**
@@ -29,7 +29,7 @@ class UserService {
     if (!userId) return null;
     try {
       const response = await apiClient.get(`/users/${userId}`);
-      return response?.data || response || null;
+      return normalizeUser(response);
     } catch (error) {
       console.warn(`[UserService] Failed to load user with ID "${userId}":`, error.message);
       return null;
@@ -44,7 +44,8 @@ class UserService {
    * @returns {Promise<Object>}
    */
   async updateProfile(userId, updatedFields) {
-    return await apiClient.put(`/users/${userId}`, updatedFields);
+    const response = await apiClient.put(`/users/${userId}`, updatedFields);
+    return normalizeUser(response);
   }
 
   /**

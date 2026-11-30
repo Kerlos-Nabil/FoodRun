@@ -64,7 +64,7 @@
             <div class="card-surface-sm" style="margin-bottom: var(--space-lg); text-align: left; font-size: 0.85rem;">
               <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--text-secondary);">
                 <span>Member Since:</span>
-                <strong style="color: var(--text-primary);">October 2024</strong>
+                <strong id="memberSinceDisplay" style="color: var(--text-primary);">October 2024</strong>
               </div>
               <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--text-secondary);">
                 <span>Total Orders:</span>
@@ -97,7 +97,7 @@
                 </div>
                 <div class="form-group">
                   <label for="inputEmail" class="form-label">Email Address</label>
-                  <input type="email" id="inputEmail" class="form-input" required>
+                  <input type="email" id="inputEmail" class="form-input" readonly style="background: var(--surface-subtle); cursor: not-allowed;" title="Email cannot be changed directly">
                 </div>
               </div>
 
@@ -164,23 +164,43 @@
       document.getElementById('userEmailDisplay').textContent = profile.email || '';
       document.getElementById('inputFullName').value = profile.fullName || '';
       document.getElementById('inputEmail').value = profile.email || '';
-      document.getElementById('inputPhone').value = profile.phone || '';
+      document.getElementById('inputPhone').value = profile.phone || profile.phoneNumber || '';
       document.getElementById('inputDietary').value = profile.dietaryNotes || '';
       if (profile.preferredCuisine) {
         document.getElementById('selectCuisine').value = profile.preferredCuisine;
       }
-
-      if (profile.role === 'admin') {
-        const badge = document.getElementById('roleBadge');
-        badge.textContent = 'Admin';
-        badge.className = 'badge badge-warning';
+      if (profile.avatarUrl || profile.avatar) {
+        document.getElementById('userAvatar').src = profile.avatarUrl || profile.avatar;
+      }
+      const createdDate = profile.createdAt || profile.createdAtUtc;
+      if (createdDate) {
+        const date = new Date(createdDate);
+        const memberSince = document.getElementById('memberSinceDisplay');
+        if (memberSince && !isNaN(date.getTime())) {
+          memberSince.textContent = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        }
       }
 
-      const userOrders = await orderService.getByUserId(profile.id);
-      document.getElementById('statOrdersCount').textContent = userOrders.length;
+      const role = (profile.role || 'customer').toLowerCase();
+      const badge = document.getElementById('roleBadge');
+      if (badge) {
+        badge.textContent = role.charAt(0).toUpperCase() + role.slice(1);
+        badge.className = role === 'admin' ? 'badge badge-warning' : 'badge badge-primary';
+      }
 
-      const addresses = await userService.getAddresses(profile.id);
-      document.getElementById('statAddressesCount').textContent = addresses.length;
+      try {
+        const userOrders = await orderService.getByUserId(profile.id);
+        document.getElementById('statOrdersCount').textContent = userOrders ? userOrders.length : 0;
+      } catch {
+        document.getElementById('statOrdersCount').textContent = '0';
+      }
+
+      try {
+        const addresses = await userService.getAddresses(profile.id);
+        document.getElementById('statAddressesCount').textContent = addresses ? addresses.length : 0;
+      } catch {
+        document.getElementById('statAddressesCount').textContent = '0';
+      }
     }
 
     loadUserData();
@@ -193,28 +213,25 @@
 
       const updated = {
         fullName: document.getElementById('inputFullName').value.trim(),
-        email: document.getElementById('inputEmail').value.trim(),
         phone: document.getElementById('inputPhone').value.trim(),
         preferredCuisine: document.getElementById('selectCuisine').value,
         dietaryNotes: document.getElementById('inputDietary').value.trim()
       };
 
       try {
-        await userService.updateProfile(user.id, updated);
+        const updatedUser = await userService.updateProfile(user.id, updated);
         const currentSession = authService.getCurrentUser();
-        if (currentSession) {
-          const updatedUser = { ...currentSession, fullName: updated.fullName, email: updated.email, phone: updated.phone };
-          try {
-            localStorage.setItem('active_user', JSON.stringify(updatedUser));
-            localStorage.setItem('foodrun_active_user', JSON.stringify(updatedUser));
-          } catch(e) {}
-        }
+        const mergedUser = {
+          ...currentSession,
+          ...(updatedUser || updated)
+        };
+        authService._saveSession(mergedUser);
+
         showToast('Profile updated successfully!', 'success');
-        document.getElementById('userNameDisplay').textContent = updated.fullName;
-        document.getElementById('userEmailDisplay').textContent = updated.email;
+        document.getElementById('userNameDisplay').textContent = mergedUser.fullName;
       } catch (err) {
         console.error('Profile update failed:', err);
-        showToast('Could not save changes.', 'error');
+        showToast(err.message || 'Could not save changes.', 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Save Profile Changes';

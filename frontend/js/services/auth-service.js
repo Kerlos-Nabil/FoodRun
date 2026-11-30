@@ -1,18 +1,40 @@
 /**
  * FoodRun — Authentication & Session Service
  * 
- * Purpose: Manages user authentication, JWT session persistence, and role verification
- * via the backend REST API.
+ * Clean, lightweight authentication service managing user registration,
+ * login, session persistence, and role verification via ASP.NET Core backend.
  */
 
-import { storage } from '../utils/storage.js';
 import { apiClient } from './api-client.js';
+
+const TOKEN_KEY = 'foodrun_auth_token';
+const USER_KEY = 'foodrun_user';
+const LEGACY_USER_KEY = 'active_user';
+
+/**
+ * Normalizes user model properties between ASP.NET Core UserDto and frontend conventions
+ */
+export function normalizeUser(user) {
+  if (!user || typeof user !== 'object') return null;
+  const role = (user.role || 'customer').toLowerCase();
+  const phone = user.phone || user.phoneNumber || '';
+  const avatar = user.avatarUrl || user.avatar || '';
+  const createdAt = user.createdAt || user.createdAtUtc || '';
+  return {
+    ...user,
+    role,
+    phone,
+    phoneNumber: phone,
+    avatar,
+    avatarUrl: avatar,
+    createdAt,
+    createdAtUtc: createdAt
+  };
+}
 
 class AuthService {
   constructor() {
-    this.sessionStorageKey = 'active_user';
-
-    // Auto-logout when API returns 401 Unauthorized
+    // Automatically log out when receiving a 401 Unauthorized from backend
     if (typeof window !== 'undefined') {
       window.addEventListener('foodrun:unauthorized', () => {
         this.logout();
@@ -21,91 +43,83 @@ class AuthService {
   }
 
   /**
-   * Helper: Saves user profile and JWT token into persistent browser storage
+   * Persists active user and JWT token to localStorage
    */
   _saveSession(user, token = null) {
-    storage.set(this.sessionStorageKey, user);
+    const normalized = normalizeUser(user);
     try {
-      localStorage.setItem('active_user', JSON.stringify(user));
-      localStorage.setItem('foodrun_active_user', JSON.stringify(user));
       if (token) {
-        localStorage.setItem('foodrun_auth_token', token);
+        localStorage.setItem(TOKEN_KEY, token);
         localStorage.setItem('token', token);
       }
+      if (normalized) {
+        const json = JSON.stringify(normalized);
+        localStorage.setItem(USER_KEY, json);
+        localStorage.setItem(LEGACY_USER_KEY, json);
+        localStorage.setItem('foodrun_active_user', json);
+      }
     } catch (e) {
-      console.warn('[AuthService] Storage write error:', e);
+      console.warn('[AuthService] Storage write warning:', e);
     }
+    this._broadcastAuthChange(normalized);
   }
 
   /**
-   * Reads currently active user profile from browser storage
-   * @returns {Object|null} User object or null if not logged in
+   * Returns the currently authenticated user or null
    */
   getCurrentUser() {
     try {
-      const rawUser = localStorage.getItem('foodrun_active_user') || localStorage.getItem('active_user');
-      return rawUser ? JSON.parse(rawUser) : storage.get(this.sessionStorageKey, null);
-    } catch (e) {
-      return storage.get(this.sessionStorageKey, null);
-    }
-  }
-
-  /**
-   * Retrieves active JWT token
-   * @returns {string|null}
-   */
-  getToken() {
-    try {
-      return localStorage.getItem('foodrun_auth_token') || localStorage.getItem('token') || null;
-    } catch (e) {
+      const raw = localStorage.getItem(USER_KEY) || localStorage.getItem(LEGACY_USER_KEY);
+      return raw ? normalizeUser(JSON.parse(raw)) : null;
+    } catch {
       return null;
     }
   }
 
   /**
-   * Checks if any user is currently authenticated
-   * @returns {boolean}
+   * Retrieves active JWT token
    */
-  isAuthenticated() {
-    return this.getCurrentUser() !== null;
+  getToken() {
+    try {
+      return localStorage.getItem(TOKEN_KEY) || localStorage.getItem('token') || null;
+    } catch {
+      return null;
+    }
   }
 
   /**
-   * Checks if current logged-in user has Administrator role
-   * @returns {boolean}
+   * Returns true if a user session is active
+   */
+  isAuthenticated() {
+    return Boolean(this.getToken() && this.getCurrentUser());
+  }
+
+  /**
+   * Returns true if active user has Admin privileges
    */
   isAdmin() {
     const user = this.getCurrentUser();
-    return user !== null && user.role === 'admin';
+    return Boolean(user && user.role?.toLowerCase() === 'admin');
   }
 
   /**
-   * Standard Login: Sends credentials to the REST API server
-   * Endpoint: POST /auth/login
-   * @param {string} email
-   * @param {string} password
+   * Authenticate user with email and password
+   * Endpoint: POST /api/auth/login
    */
   async login(email, password) {
     const cleanEmail = (email || '').trim().toLowerCase();
     const cleanPassword = (password || '').trim();
 
     try {
-      const response = await apiClient.post('/auth/login', {
+      const result = await apiClient.post('/auth/login', {
         email: cleanEmail,
         password: cleanPassword
       });
 
-      // Normalize user and token from standard response formats
-      const user = response.user || response.data?.user || response.data || response;
-      const token = response.token || response.accessToken || response.data?.token || null;
-
-      if (!user || typeof user !== 'object') {
-        throw new Error('Invalid response structure received from authentication server.');
-      }
+      const user = result.user || result;
+      const token = result.token || null;
 
       this._saveSession(user, token);
-      this._broadcastAuthChange();
-
       return { success: true, user, token };
     } catch (error) {
       return {
@@ -116,88 +130,82 @@ class AuthService {
   }
 
   /**
-   * Registration: Creates a new user profile via the REST API
-   * Endpoint: POST /auth/register
-   * @param {Object} userData - Registration payload (fullName, email, phone, password)
+   * Register a new user profile
+   * Endpoint: POST /api/auth/register
    */
   async register(userData) {
     try {
-      const response = await apiClient.post('/auth/register', userData);
+      const payload = {
+        email: (userData.email || '').trim().toLowerCase(),
+        password: userData.password,
+        fullName: (userData.fullName || '').trim(),
+        phone: (userData.phone || '').trim() || null
+      };
 
-      const user = response.user || response.data?.user || response.data || response;
-      const token = response.token || response.accessToken || response.data?.token || null;
+      const result = await apiClient.post('/auth/register', payload);
 
-      if (user && typeof user === 'object') {
-        this._saveSession(user, token);
-        this._broadcastAuthChange();
-        return { success: true, user, token };
-      }
+      const user = result.user || result;
+      const token = result.token || null;
 
-      return { success: true, user: userData };
+      this._saveSession(user, token);
+      return { success: true, user, token };
     } catch (error) {
       return {
         success: false,
-        message: error.message || 'Registration failed. Please verify your information.'
+        message: error.message || 'Registration failed. Please check your input.'
       };
     }
   }
 
   /**
-   * Verifies current session token with the backend and updates local user profile
-   * Endpoint: GET /auth/me
+   * Verify session token with backend and refresh stored user profile
+   * Endpoint: GET /api/auth/me
    */
   async checkSession() {
     const token = this.getToken();
     if (!token) return null;
 
     try {
-      const response = await apiClient.get('/auth/me');
-      const user = response.user || response.data || response;
+      const user = await apiClient.get('/auth/me');
       if (user) {
         this._saveSession(user, token);
-        this._broadcastAuthChange();
         return user;
       }
-    } catch (error) {
-      // Token is invalid or expired
+    } catch {
       this.logout();
     }
     return null;
   }
 
   /**
-   * Logout: Clears current user session from storage, notifies API and UI
-   * Endpoint: POST /auth/logout (optional backend invalidation)
+   * Sign out and clear stored session
+   * Endpoint: POST /api/auth/logout
    */
   async logout() {
     try {
       if (this.getToken()) {
         await apiClient.post('/auth/logout', {}).catch(() => {});
       }
-    } catch (e) {}
-
-    storage.remove(this.sessionStorageKey);
-    try {
-      localStorage.removeItem('active_user');
-      localStorage.removeItem('foodrun_active_user');
-      localStorage.removeItem('foodrun_auth_token');
+    } finally {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      localStorage.removeItem(LEGACY_USER_KEY);
       localStorage.removeItem('token');
-    } catch (e) {}
-
-    this._broadcastAuthChange();
+      localStorage.removeItem('foodrun_active_user');
+      this._broadcastAuthChange(null);
+    }
   }
 
   /**
-   * Broadcasts auth state change event across the app
+   * Broadcast authentication state changes to other components
    */
-  _broadcastAuthChange() {
+  _broadcastAuthChange(user) {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('foodrun:auth-changed', {
-        detail: { user: this.getCurrentUser() }
+        detail: { user }
       }));
     }
   }
 }
 
-// Export single shared instance (Singleton Pattern)
 export const authService = new AuthService();

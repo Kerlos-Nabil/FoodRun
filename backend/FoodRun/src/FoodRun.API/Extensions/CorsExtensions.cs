@@ -14,21 +14,19 @@ public static class CorsExtensions
         {
             options.AddPolicy(PolicyName, policy =>
             {
-                if (configuredOrigins.Length > 0)
+                policy.SetIsOriginAllowed(origin =>
                 {
-                    policy.WithOrigins(configuredOrigins)
-                          .AllowAnyMethod()
-                          .AllowAnyHeader()
-                          .AllowCredentials();
-                }
-                else
-                {
-                    // Fallback for development: allow all localhost ports
-                    policy.SetIsOriginAllowed(origin => new Uri(origin).Host == "localhost" || new Uri(origin).Host == "127.0.0.1")
-                          .AllowAnyMethod()
-                          .AllowAnyHeader()
-                          .AllowCredentials();
-                }
+                    if (string.IsNullOrWhiteSpace(origin)) return false;
+                    if (configuredOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase)) return true;
+                    if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+                    {
+                        return uri.Host == "localhost" || uri.Host == "127.0.0.1";
+                    }
+                    return false;
+                })
+                .AllowAnyMethod()
+                .AllowAnyHeader()
+                .AllowCredentials();
             });
         });
 
