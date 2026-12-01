@@ -1,19 +1,31 @@
-# FoodRun — Premium Food Delivery Platform
+# FoodRun — Full-Stack Food Delivery Platform
 
-**FoodRun** is a luxury food delivery web application built with a custom dark aesthetic, a modular Vanilla JavaScript (ES Modules) architecture, a centralized REST API client layer, and an Administrative Control Center.
-
-The visual direction preserves a midnight navy and charcoal dark theme (`#0E1420`, `#161F30`, `#1D283E`, `#202C44`) with vibrant coral accents (`#FF7043`), subtle burgundy undertones, rich typography, and fluid micro-animations.
+**FoodRun** is a full-stack food delivery web application combining an **ASP.NET Core 10** backend built on **Onion Architecture** with a decoupled, zero-dependency **Vanilla JavaScript (ES Modules)** frontend featuring a Midnight Navy & Coral dark UI, customer ordering flow, and an Admin Control Center.
 
 ---
 
-## 1. Technology Stack
+## 1. Architecture & Technology Stack
 
-* **Frontend Structure:** Semantic HTML5
-* **Frontend Styling:** Custom CSS3 with design tokens (`variables.css`, `style.css`, `components.css`, `admin.css`, `responsive.css`)
-* **Client Logic:** Native Vanilla JavaScript (ES Modules, zero dependencies, no heavy frameworks)
-* **API Client Architecture:** Centralized Fetch-based REST client (`api-client.js`) with automatic JWT Bearer token authentication
-* **Backend Ready:** Prepared to connect with any REST API (Node.js/Express, PHP/Laravel, Python/FastAPI/Django, ASP.NET Core, Go)
-* **Icons & Typography:** Inline SVG symbols + Google Font (*Plus Jakarta Sans*)
+### Backend (`backend/FoodRun/`)
+* **Framework:** .NET 10 (`net10.0`), ASP.NET Core Web API
+* **Architecture:** Onion Architecture (`FoodRun.Domain` → `FoodRun.Application` → `FoodRun.Infrastructure` → `FoodRun.API`)
+* **Database & ORM:** SQL Server with Entity Framework Core `10.0.15`
+* **Authentication & Authorization:** ASP.NET Core Identity + JWT Bearer Tokens (`Admin`, `Customer`, `Courier` roles)
+* **Validation & Error Handling:** FluentValidation (`ValidationFilter`), centralized `GlobalExceptionHandlingMiddleware`, and unified `ApiResponse<T>` / `ErrorResponse` JSON contracts
+* **API Documentation:** OpenAPI / Swagger UI (`Swashbuckle.AspNetCore`) at `/swagger`
+
+### Frontend (`frontend/`)
+* **Markup & Styling:** Semantic HTML5 + modular CSS3 design tokens (`variables.css`, `style.css`, `components.css`, `admin.css`, `responsive.css`)
+* **Client Logic:** Native Vanilla JavaScript (ES Modules) with zero build tools or external runtime dependencies
+* **API Layer:** Centralized Fetch client (`api-client.js`) with automatic JWT Bearer injection, `ApiResponse<T>` unwrapping, and validation error parsing
+* **UI Features:**
+  * Authentication forms with password visibility eye toggles, regex validation, and double-entry confirmation
+  * Dynamic category filtering, restaurant directory, dish details, and live search
+  * Client-side shopping cart (`cart-service.js`) and dish favorites/wishlist (`wishlist.js`)
+  * Two-step authenticated checkout, receipt confirmation, order history, and role-aware live order tracking
+  * Saved delivery addresses and real-time notifications center
+  * Role-distinct non-image CSS/SVG default avatars (`Admin`, `Courier`, `Customer`)
+  * Full Admin Portal (KPI Dashboard, Categories, Restaurants, Dishes, Orders dispatch, Users & Role management)
 
 ---
 
@@ -22,110 +34,69 @@ The visual direction preserves a midnight navy and charcoal dark theme (`#0E1420
 ```text
 FoodRun/
 │
-├── frontend/                              # Frontend Web Client
-│   ├── index.html                         # Customer Homepage & Food Discovery
-│   │
-│   ├── pages/
-│   │   ├── restaurants/
-│   │   │   ├── index.html                 # Kitchen Directory & Cuisine Filtering
-│   │   │   └── details.html               # Restaurant Menu & Kitchen Details
-│   │   │
-│   │   ├── food/
-│   │   │   ├── details.html               # Dish Detail & Customization
-│   │   │   └── search.html                # Live Search for Dishes & Kitchens
-│   │   │
-│   │   ├── cart/
-│   │   │   └── index.html                 # Shopping Bag & Order Subtotal
-│   │   │
-│   │   ├── checkout/
-│   │   │   ├── index.html                 # Delivery Address & Contact (Step 1)
-│   │   │   ├── payment.html               # Payment Method Selection (Step 2)
-│   │   │   └── confirmation.html          # Order Success Receipt & Tracking
-│   │   │
-│   │   ├── auth/
-│   │   │   ├── login.html                 # Sign In
-│   │   │   ├── register.html              # Account Registration Form
-│   │   │   └── forgot-password.html       # Password Recovery
-│   │   │
-│   │   ├── account/
-│   │   │   ├── profile.html               # User Profile & Preferences
-│   │   │   ├── orders.html                # Order History & Reordering
-│   │   │   ├── order-tracking.html        # Real-Time Radar Tracker with Stepper
-│   │   │   ├── addresses.html             # Saved Delivery Places Manager
-│   │   │   ├── wishlist.html              # Saved Culinary Favorites
-│   │   │   └── notifications.html         # Alerts & Dispatch Updates
-│   │   │
-│   │   └── admin/
-│   │       ├── index.html                 # Operations KPI Dashboard
-│   │       ├── products.html              # Menu Inventory & Availability Manager
-│   │       ├── product-form.html          # Add / Edit Dish Form
-│   │       ├── categories.html            # Category Manager
-│   │       ├── orders.html                # Orders Dispatch with Live Status Dropdown
-│   │       ├── restaurants.html           # Partner Kitchens & Hours Manager
-│   │       └── users.html                 # Accounts Directory & Role Inspection
-│   │
-│   ├── assets/
-│   │   └── images/                        # Photography (dishes, kitchens, avatars)
-│   │
-│   ├── css/
-│   │   ├── variables.css                  # Approved Midnight Navy & Coral Design Tokens
-│   │   ├── style.css                      # Global Layout & Core Styles
-│   │   ├── components.css                 # Status Pills, Buttons, Badges, Tables, Forms
-│   │   ├── admin.css                      # Admin Sidebar, Topbar, KPI Cards & Controls
-│   │   └── responsive.css                 # Fluid Breakpoints (Desktop, Tablet, Mobile)
-│   │
-│   └── js/
-│       ├── main.js                        # Homepage interactions & cart drawer sync
-│       │
-│       ├── config/
-│       │   ├── api-config.js              # Centralized REST API configuration
-│       │   └── app-config.js              # Backward-compatible re-export
-│       │
-│       ├── services/
-│       │   ├── api-client.js              # Centralized Fetch REST client & error handling
-│       │   ├── food-service.js            # Dishes API communication
-│       │   ├── restaurant-service.js      # Kitchens API communication
-│       │   ├── category-service.js        # Categories API communication
-│       │   ├── cart-service.js            # Cart calculations & localStorage bag
-│       │   ├── order-service.js           # Order placement & fulfillment API
-│       │   ├── user-service.js            # Profiles, addresses & notifications API
-│       │   └── auth-service.js            # JWT login, registration & session API
-│       │
-│       ├── components/
-│       │   ├── navbar.js                  # Shared customer navbar with live cart badge
-│       │   ├── footer.js                  # Shared customer brand footer
-│       │   ├── admin-layout.js            # Shared unified admin sidebar & topbar
-│       │   ├── admin-bar.js               # Sticky in-context admin shortcut bar
-│       │   └── toast.js                   # Notification toast system
-│       │
-│       └── utils/
-│           ├── helpers.js                 # Automatic depth path resolution & query params
-│           ├── formatters.js              # Currency, dates & status pill styles
-│           └── storage.js                 # Safe localStorage state manager
+├── README.md                                          # Solution overview & setup guide
+├── API_ENDPOINTS.md                                   # Complete REST API contract & schemas
 │
-├── backend/                               # Backend Server & API Resources
-│   ├── seed-data/                         # Complete initial JSON datasets for database seeding
-│   │   ├── foods.json
-│   │   ├── restaurants.json
-│   │   ├── categories.json
-│   │   ├── users.json
-│   │   ├── orders.json
-│   │   ├── addresses.json
-│   │   ├── reviews.json
-│   │   ├── notifications.json
-│   │   └── dashboard-stats.json
-│   │
-│   ├── API_SPECIFICATION.md               # Complete REST API routes, schemas & SQL schema
-│   └── .env.example                       # Sample environment configuration
+├── backend/
+│   └── FoodRun/
+│       ├── FoodRun.sln
+│       └── src/
+│           ├── FoodRun.Domain/                        # Entities, Enums (OrderStatus, PaymentMethod), ValueObjects
+│           ├── FoodRun.Application/                   # Feature Services, DTOs, FluentValidation Validators, Interfaces
+│           ├── FoodRun.Infrastructure/                # EF Core DbContext, Migrations, IdentityService, DataSeed
+│           └── FoodRun.API/                           # Controllers, Middleware, Filters, Extensions, Program.cs
 │
-└── README.md
+└── frontend/
+    ├── README.md                                      # Frontend quick start & module overview
+    ├── BACKEND_INTEGRATION.md                         # Frontend-to-API integration guide
+    ├── index.html                                     # Homepage (categories, popular dishes, cart drawer)
+    │
+    ├── pages/
+    │   ├── auth/                                      # login.html, register.html, forgot-password.html
+    │   ├── restaurants/                               # index.html, details.html
+    │   ├── food/                                      # details.html, search.html
+    │   ├── cart/                                      # index.html
+    │   ├── checkout/                                  # index.html, payment.html, confirmation.html
+    │   ├── account/                                   # profile.html, orders.html, order-tracking.html,
+    │   │                                              # addresses.html, wishlist.html, notifications.html
+    │   └── admin/                                     # index.html, categories.html, restaurants.html,
+    │                                                  # products.html, product-form.html, orders.html, users.html
+    │
+    ├── assets/images/                                 # Dish, category & restaurant images
+    ├── css/                                           # variables.css, style.css, components.css, admin.css, responsive.css
+    └── js/
+        ├── main.js                                    # Homepage initialization & dynamic catalog rendering
+        ├── config/api-config.js                       # Centralized API_BASE_URL & endpoint routes
+        ├── services/                                  # api-client, auth, category, restaurant, food, order, user, cart
+        ├── components/                                # navbar, footer, admin-layout, admin-bar, toast
+        └── utils/                                     # helpers (path & SVG avatars), formatters, storage, wishlist
 ```
 
 ---
 
-## 3. How to Run the Frontend Locally
+## 3. Getting Started
 
-Always serve the frontend over HTTP/HTTPS using a local static server:
+### Prerequisites
+* [.NET 10 SDK](https://dotnet.microsoft.com/)
+* SQL Server (Local default instance `Server=.` configured in `appsettings.json`)
+* Any local static HTTP server for the frontend (Node `serve` or Python `http.server`)
+
+### 1. Run the Backend API
+
+```bash
+# Apply database migrations (if creating the database for the first time)
+dotnet ef database update --project backend/FoodRun/src/FoodRun.Infrastructure --startup-project backend/FoodRun/src/FoodRun.API
+
+# Run the API (starts on http://localhost:5000 and seeds initial data automatically)
+dotnet run --project backend/FoodRun/src/FoodRun.API
+```
+
+* **API Base URL:** `http://localhost:5000/api`
+* **Swagger UI (Development):** `http://localhost:5000/swagger`
+
+### 2. Run the Frontend Client
+
+Serve `frontend/` over HTTP (required for ES Modules):
 
 ```bash
 # Using Node.js
@@ -134,24 +105,32 @@ npx serve frontend
 # Or using Python
 python -m http.server 3000 --directory frontend
 ```
-Then open: **`http://localhost:3000`** in your browser.
+
+Open **`http://localhost:3000`** in your browser. Dynamic CORS is configured for any `localhost` / `127.0.0.1` port.
+
+### 3. Configuring a Custom Backend URL (Optional)
+Update `DEFAULT_URL` in [`frontend/js/config/api-config.js`](frontend/js/config/api-config.js), or override at runtime in the browser console:
+
+```javascript
+localStorage.setItem('foodrun_api_url', 'http://localhost:5000/api');
+```
 
 ---
 
-## 4. Connecting Your Real Backend REST API
+## 4. Seeded Demo Accounts
 
-### Step 1: Configure Backend URL
-In [`frontend/js/config/api-config.js`](frontend/js/config/api-config.js), update `DEFAULT_API_URL` to match your server's host and port:
-```javascript
-const DEFAULT_API_URL = 'http://localhost:5000/api';
-```
-Or set it dynamically in the browser console:
-```javascript
-APP_CONFIG.setApiUrl('http://localhost:8000/api');
-```
+`FoodRunDataSeeder` automatically populates roles, categories, restaurants, dishes, sample orders, addresses, notifications, and the following test accounts on startup:
 
-### Step 2: Implement the REST Endpoints
-Refer to [`backend/API_SPECIFICATION.md`](backend/API_SPECIFICATION.md) for full details on each endpoint, request/response bodies, query parameters, and error formats.
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@foodrun.com` | `Admin@FoodRun123!` |
+| **Customer** | `customer@foodrun.com` | `Customer@123` |
+| **Courier** | `courier@foodrun.com` | `Courier@123` |
 
-### Step 3: Seed Your Database
-Use the curated datasets in [`backend/seed-data/`](backend/seed-data/) to populate your database with initial dishes, kitchens, categories, and test user accounts.
+---
+
+## 5. Additional Documentation
+
+* [**REST API Specification & Schemas**](API_ENDPOINTS.md)
+* [**Frontend Application Guide**](frontend/README.md)
+* [**Frontend–Backend Integration Guide**](frontend/BACKEND_INTEGRATION.md)
