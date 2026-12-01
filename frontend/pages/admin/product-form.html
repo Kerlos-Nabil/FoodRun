@@ -60,11 +60,11 @@
           <div class="form-row" style="margin-bottom: var(--space-md);">
             <div class="form-group" style="flex: 1;">
               <label for="prodPrice" class="form-label">Price (USD $) *</label>
-              <input type="number" id="prodPrice" class="form-input" step="0.50" min="1" placeholder="28.00" required>
+              <input type="number" id="prodPrice" class="form-input" step="0.01" min="0.50" placeholder="16.50" required>
             </div>
             <div class="form-group" style="flex: 1;">
-              <label for="prodPrepTime" class="form-label">Preparation Time (Mins)</label>
-              <input type="number" id="prodPrepTime" class="form-input" min="5" value="25">
+              <label for="prodPrepTime" class="form-label">Preparation Time</label>
+              <input type="text" id="prodPrepTime" class="form-input" value="15-20 mins" placeholder="e.g. 15-20 mins">
             </div>
           </div>
 
@@ -72,37 +72,37 @@
             <div class="form-group" style="flex: 1;">
               <label for="prodCategory" class="form-label">Category *</label>
               <select id="prodCategory" class="form-select" required>
-                <option value="cat-1">Burgers</option>
-                <option value="cat-2">Pizza</option>
-                <option value="cat-3">Sushi</option>
-                <option value="cat-4">Pasta</option>
-                <option value="cat-5">Hot Chicken</option>
-                <option value="cat-6">Desserts</option>
-                <option value="cat-7">Healthy Bowls</option>
-                <option value="cat-8">Drinks & Brews</option>
+                <option value="">Loading categories...</option>
               </select>
             </div>
             <div class="form-group" style="flex: 1;">
               <label for="prodRestaurant" class="form-label">Assigned Kitchen *</label>
               <select id="prodRestaurant" class="form-select" required>
-                <option value="rest-1">The Truffle Room</option>
-                <option value="rest-2">Sakura Izakaya</option>
-                <option value="rest-3">Nonna's Hearth</option>
-                <option value="rest-4">Golden Crumb Bakery</option>
-                <option value="rest-5">Verde Botanica</option>
-                <option value="rest-6">Firebird Yard</option>
+                <option value="">Loading restaurants...</option>
               </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom: var(--space-md);">
+            <div class="form-group" style="flex: 1;">
+              <label for="prodDietary" class="form-label">Dietary Tag (Optional)</label>
+              <input type="text" id="prodDietary" class="form-input" placeholder="e.g. Vegetarian, Vegan, Halal Option">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="prodCalories" class="form-label">Calories (kcal)</label>
+              <input type="number" id="prodCalories" class="form-input" min="0" placeholder="e.g. 650">
             </div>
           </div>
 
           <div class="form-group">
             <label for="prodIngredients" class="form-label">Ingredients (Comma-Separated)</label>
-            <input type="text" id="prodIngredients" class="form-input" placeholder="e.g. Carnaroli Rice, Saffron Threads, Day-Boat Scallops, Parmigiano Reggiano">
+            <input type="text" id="prodIngredients" class="form-input" placeholder="e.g. Carnaroli Rice, Saffron Threads, Scallops">
           </div>
 
           <div class="form-group">
-            <label for="prodImage" class="form-label">Food Photography Asset *</label>
-            <select id="prodImage" class="form-select">
+            <label for="prodImage" class="form-label">Food Image Path / URL</label>
+            <input type="text" id="prodImage" list="dishImageOptions" class="form-input" value="assets/images/dish-1.jpg" placeholder="assets/images/dish-1.jpg">
+            <datalist id="dishImageOptions">
               <option value="assets/images/dish-1.jpg">Wagyu Smash Dish (dish-1.jpg)</option>
               <option value="assets/images/dish-2.jpg">Margherita Pizza Dish (dish-2.jpg)</option>
               <option value="assets/images/dish-3.jpg">Salmon Omakase Dish (dish-3.jpg)</option>
@@ -111,7 +111,7 @@
               <option value="assets/images/dish-6.jpg">Nashville Hot Tenders (dish-6.jpg)</option>
               <option value="assets/images/dish-7.jpg">Valrhona Souffle (dish-7.jpg)</option>
               <option value="assets/images/dish-8.jpg">Matcha Crepe Gateau (dish-8.jpg)</option>
-            </select>
+            </datalist>
           </div>
 
           <div style="display: flex; gap: var(--space-md); flex-wrap: wrap; margin-bottom: var(--space-xl); padding-top: var(--space-sm);">
@@ -158,28 +158,29 @@
     const breadcrumbAction = document.getElementById('breadcrumbAction');
     const btnSubmit = document.getElementById('btnSubmitForm');
 
+    let existingSlug;
+
     async function initForm() {
+      let categories = [];
+      let restaurants = [];
+
       try {
-        const [categories, restaurants] = await Promise.all([
+        [categories, restaurants] = await Promise.all([
           categoryService.getAll(),
           restaurantService.getAll()
         ]);
 
         const catSelect = document.getElementById('prodCategory');
-        if (categories && categories.length > 0) {
-          catSelect.innerHTML = categories.map(c => `
-            <option value="${c.id}">${c.name}</option>
-          `).join('');
+        if (categories.length > 0) {
+          catSelect.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
         }
 
         const restSelect = document.getElementById('prodRestaurant');
-        if (restaurants && restaurants.length > 0) {
-          restSelect.innerHTML = restaurants.map(r => `
-            <option value="${r.id}">${r.name}</option>
-          `).join('');
+        if (restaurants.length > 0) {
+          restSelect.innerHTML = restaurants.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
         }
       } catch (err) {
-        console.warn('Could not dynamically load categories/restaurants:', err);
+        console.warn('Could not load categories/restaurants:', err);
       }
 
       if (editId) {
@@ -189,16 +190,21 @@
 
         const dish = await foodService.getById(editId);
         if (dish) {
-          document.getElementById('prodName').value = dish.name;
-          document.getElementById('prodDesc').value = dish.description;
-          document.getElementById('prodPrice').value = dish.price;
-          document.getElementById('prodPrepTime').value = dish.preparationTime || 20;
-          document.getElementById('prodCategory').value = dish.categoryId || (categories[0]?.id ?? 1);
-          document.getElementById('prodRestaurant').value = dish.restaurantId || (restaurants[0]?.id ?? 1);
-          document.getElementById('prodIngredients').value = (dish.ingredients || []).join(', ');
+          existingSlug = dish.slug || undefined;
+          document.getElementById('prodName').value = dish.name || '';
+          document.getElementById('prodDesc').value = dish.description || '';
+          document.getElementById('prodPrice').value = dish.price ?? '';
+          document.getElementById('prodPrepTime').value = dish.preparationTime || '15-20 mins';
+          document.getElementById('prodCategory').value = dish.categoryId || (categories[0]?.id ?? '');
+          document.getElementById('prodRestaurant').value = dish.restaurantId || (restaurants[0]?.id ?? '');
+          document.getElementById('prodDietary').value = dish.dietary || '';
+          document.getElementById('prodCalories').value = dish.calories ?? '';
+          document.getElementById('prodIngredients').value = Array.isArray(dish.ingredients)
+            ? dish.ingredients.join(', ')
+            : (dish.ingredients || '');
           document.getElementById('prodImage').value = dish.image || 'assets/images/dish-1.jpg';
           document.getElementById('prodAvailable').checked = dish.isAvailable !== false;
-          document.getElementById('prodPopular').checked = !!dish.isPopular;
+          document.getElementById('prodPopular').checked = Boolean(dish.isPopular);
         }
       }
     }
@@ -208,20 +214,19 @@
       btnSubmit.disabled = true;
       btnSubmit.textContent = 'Saving...';
 
-      const ingredientsList = document.getElementById('prodIngredients').value
-        .split(',')
-        .map(i => i.trim())
-        .filter(i => i.length > 0);
-
+      const caloriesRaw = document.getElementById('prodCalories').value.trim();
       const dishPayload = {
         name: document.getElementById('prodName').value.trim(),
-        description: document.getElementById('prodDesc').value.trim(),
-        price: parseFloat(document.getElementById('prodPrice').value) || 20,
-        preparationTime: parseInt(document.getElementById('prodPrepTime').value, 10) || 20,
-        categoryId: parseInt(document.getElementById('prodCategory').value, 10) || 1,
-        restaurantId: parseInt(document.getElementById('prodRestaurant').value, 10) || 1,
-        ingredients: ingredientsList,
-        image: document.getElementById('prodImage').value,
+        slug: existingSlug,
+        description: document.getElementById('prodDesc').value.trim() || null,
+        price: parseFloat(document.getElementById('prodPrice').value) || 0,
+        preparationTime: document.getElementById('prodPrepTime').value.trim() || '15-20 mins',
+        categoryId: parseInt(document.getElementById('prodCategory').value, 10),
+        restaurantId: parseInt(document.getElementById('prodRestaurant').value, 10),
+        dietary: document.getElementById('prodDietary').value.trim() || null,
+        calories: caloriesRaw ? parseInt(caloriesRaw, 10) : null,
+        ingredients: document.getElementById('prodIngredients').value.trim() || null,
+        image: document.getElementById('prodImage').value.trim() || null,
         isAvailable: document.getElementById('prodAvailable').checked,
         isPopular: document.getElementById('prodPopular').checked
       };
@@ -240,9 +245,9 @@
         }, 600);
       } catch (err) {
         console.error('Save product error:', err);
-        showToast('Failed to save dish.', 'error');
+        showToast(err.message || 'Failed to save dish.', 'error');
         btnSubmit.disabled = false;
-        btnSubmit.textContent = 'Save Dish';
+        btnSubmit.textContent = editId ? 'Update Dish' : 'Save Dish';
       }
     });
 

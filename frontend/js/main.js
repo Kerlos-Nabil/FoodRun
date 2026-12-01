@@ -398,18 +398,6 @@ import { APP_CONFIG } from './config/api-config.js';
   // SECTION 7: Dynamic Data Loading (Dishes & Restaurants)
   // ============================================================================
 
-  // Maps category IDs to category slug keywords
-  const CATEGORY_SLUG_MAP = {
-    'cat-1': 'burgers',
-    'cat-2': 'pizza',
-    'cat-3': 'sushi',
-    'cat-4': 'pasta',
-    'cat-5': 'chicken',
-    'cat-6': 'desserts',
-    'cat-7': 'healthy',
-    'cat-8': 'drinks'
-  };
-
   /**
    * Binds click events to Dish Cards (View Details & Add to Cart)
    * @param {HTMLElement} containerElement 
@@ -425,12 +413,12 @@ import { APP_CONFIG } from './config/api-config.js';
         if (!card) return;
 
         const dishItem = {
-          id: card.getAttribute('data-id') || 'dish-1',
-          name: card.getAttribute('data-name') || card.querySelector('.dish-title')?.textContent || 'Curated Dish',
-          price: parseFloat(card.getAttribute('data-price')) || 16.50,
+          id: card.getAttribute('data-id'),
+          name: card.getAttribute('data-name') || card.querySelector('.dish-title')?.textContent || 'Dish',
+          price: parseFloat(card.getAttribute('data-price')) || 0,
           image: card.getAttribute('data-image') || 'assets/images/dish-1.jpg',
-          restaurantId: card.getAttribute('data-restaurant-id') || 'rest-1',
-          restaurantName: card.getAttribute('data-restaurant-name') || 'Curated Kitchen'
+          restaurantId: card.getAttribute('data-restaurant-id') || '',
+          restaurantName: card.getAttribute('data-restaurant-name') || 'FoodRun Kitchen'
         };
 
         // Add to cart service
@@ -526,15 +514,16 @@ import { APP_CONFIG } from './config/api-config.js';
       // 2. Populate Dishes Grid
       if (Array.isArray(foodsList) && foodsList.length > 0 && initialDishesGrid) {
         initialDishesGrid.innerHTML = foodsList.slice(0, 12).map(dish => {
-          const categorySlug = dish.categorySlug || categoryIdToSlugMap[dish.categoryId] || CATEGORY_SLUG_MAP[dish.categoryId] || 'all';
+          const categorySlug = dish.categorySlug || categoryIdToSlugMap[dish.categoryId] || 'all';
+          const image = dish.image || 'assets/images/dish-1.jpg';
           return `
-            <article class="dish-card" data-id="${dish.id}" data-category="${categorySlug}" data-category-id="${dish.categoryId || ''}" data-name="${dish.name}" data-price="${dish.price}" data-image="${dish.image}" data-restaurant-id="${dish.restaurantId || 'rest-1'}">
+            <article class="dish-card" data-id="${dish.id}" data-category="${categorySlug}" data-category-id="${dish.categoryId || ''}" data-name="${dish.name}" data-price="${dish.price}" data-image="${image}" data-restaurant-id="${dish.restaurantId || ''}" data-restaurant-name="${dish.restaurantName || ''}">
               <div class="dish-thumb-wrap">
-                <img src="${dish.image}" alt="${dish.name}" class="dish-thumb" loading="lazy">
+                <img src="${image}" alt="${dish.name}" class="dish-thumb" loading="lazy">
               </div>
               <div class="dish-content">
                 <h3 class="dish-title">${dish.name}</h3>
-                <p class="dish-desc">${dish.description}</p>
+                <p class="dish-desc">${dish.description || ''}</p>
                 <div class="dish-footer-row">
                   <span class="dish-price">${formatCurrency(dish.price)}</span>
                   <button class="btn-add" type="button" aria-label="Add ${dish.name} to cart">+ Add</button>

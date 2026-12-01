@@ -88,7 +88,7 @@
       if (!Array.isArray(savedIds)) savedIds = [];
 
       const allFoods = await foodService.getAll();
-      const favoriteFoods = allFoods.filter(f => savedIds.includes(f.id));
+      const favoriteFoods = allFoods.filter(f => savedIds.some(sid => String(sid) === String(f.id)));
 
       if (favoriteFoods.length === 0) {
         container.innerHTML = `
@@ -138,7 +138,7 @@
         btn.addEventListener('click', (e) => {
           const id = e.currentTarget.dataset.id;
           let currentList = storage.get(wishlistKey, []);
-          currentList = currentList.filter(item => item !== id);
+          currentList = currentList.filter(item => String(item) !== String(id));
           storage.set(wishlistKey, currentList);
           showToast('Removed from favorites', 'info');
           loadWishlist();
@@ -148,7 +148,7 @@
       document.querySelectorAll('.btn-add-bag').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const id = e.currentTarget.dataset.id;
-          const dish = favoriteFoods.find(f => f.id === id);
+          const dish = favoriteFoods.find(f => String(f.id) === String(id));
           if (dish) {
             cartService.addItem({
               id: dish.id,
