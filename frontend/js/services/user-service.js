@@ -29,6 +29,11 @@ class UserService {
     return normalizeUser(response);
   }
 
+  async updateRole(userId, role) {
+    const response = await apiClient.put(`/users/${userId}/role`, { role });
+    return normalizeUser(response);
+  }
+
   // --- Addresses (/api/addresses) ---
 
   async getAddresses(userId) {

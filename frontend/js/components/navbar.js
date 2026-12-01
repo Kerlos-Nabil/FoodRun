@@ -1,4 +1,4 @@
-import { resolvePath } from '../utils/helpers.js';
+import { resolvePath, getAvatarHtml } from '../utils/helpers.js';
 import { cartService } from '../services/cart-service.js';
 import { authService } from '../services/auth-service.js';
 import { initAdminBar } from './admin-bar.js';
@@ -123,8 +123,8 @@ export function initNavbar(activePageKey = 'home') {
       if (navAuthButton) {
         navAuthButton.href = user.role === 'admin' ? resolvePath('pages/admin/index.html') : resolvePath('pages/account/profile.html');
         navAuthButton.innerHTML = `
-          <span style="display: flex; align-items: center; gap: 6px;">
-            <span>${user.role === 'admin' ? '⚡' : '👤'}</span>
+          <span style="display: flex; align-items: center; gap: 8px;">
+            ${getAvatarHtml(user, 22)}
             <span>${user.fullName ? user.fullName.split(' ')[0] : 'Account'}</span>
           </span>
         `;

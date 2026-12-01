@@ -22,6 +22,7 @@ import { initFooter } from './components/footer.js';
 import { initAdminBar } from './components/admin-bar.js';
 import { showToast } from './components/toast.js';
 import { formatCurrency } from './utils/formatters.js';
+import { isWishlisted, toggleWishlist } from './utils/wishlist.js';
 import { APP_CONFIG } from './config/api-config.js';
 
 (function () {
@@ -442,12 +443,27 @@ import { APP_CONFIG } from './config/api-config.js';
       });
     });
 
-    // 2. Clicking anywhere else on the dish card opens dish details
+    // 2. Heart button toggles dish in wishlist
+    containerElement.querySelectorAll('.btn-wishlist-heart').forEach(button => {
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const card = button.closest('.dish-card');
+        const dishId = button.dataset.id || card?.getAttribute('data-id');
+        if (!dishId) return;
+
+        const { added } = toggleWishlist(dishId);
+        button.classList.toggle('active', added);
+        button.textContent = added ? '❤️' : '🤍';
+        showToast(added ? 'Added to Favorites!' : 'Removed from Favorites', added ? 'success' : 'info');
+      });
+    });
+
+    // 3. Clicking anywhere else on the dish card opens dish details
     containerElement.querySelectorAll('.dish-card').forEach(card => {
       card.style.cursor = 'pointer';
       card.addEventListener('click', (event) => {
-        if (event.target.closest('.btn-add') || event.target.closest('.admin-edit-badge')) {
-          return; // Ignore if user clicked button or admin badge
+        if (event.target.closest('.btn-add') || event.target.closest('.btn-wishlist-heart') || event.target.closest('.admin-edit-badge')) {
+          return;
         }
         const dishId = card.getAttribute('data-id') || 'dish-1';
         window.location.href = `pages/food/details.html?id=${dishId}`;
@@ -516,10 +532,12 @@ import { APP_CONFIG } from './config/api-config.js';
         initialDishesGrid.innerHTML = foodsList.slice(0, 12).map(dish => {
           const categorySlug = dish.categorySlug || categoryIdToSlugMap[dish.categoryId] || 'all';
           const image = dish.image || 'assets/images/dish-1.jpg';
+          const fav = isWishlisted(dish.id);
           return `
             <article class="dish-card" data-id="${dish.id}" data-category="${categorySlug}" data-category-id="${dish.categoryId || ''}" data-name="${dish.name}" data-price="${dish.price}" data-image="${image}" data-restaurant-id="${dish.restaurantId || ''}" data-restaurant-name="${dish.restaurantName || ''}">
               <div class="dish-thumb-wrap">
                 <img src="${image}" alt="${dish.name}" class="dish-thumb" loading="lazy">
+                <button type="button" class="btn-wishlist-heart ${fav ? 'active' : ''}" data-id="${dish.id}" aria-label="Toggle favorite">${fav ? '❤️' : '🤍'}</button>
               </div>
               <div class="dish-content">
                 <h3 class="dish-title">${dish.name}</h3>

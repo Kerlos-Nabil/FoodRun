@@ -139,7 +139,7 @@
     import { restaurantService } from '../../js/services/restaurant-service.js';
     import { formatCurrency, formatOrderStatus } from '../../js/utils/formatters.js';
 
-    initAdminLayout('dashboard');
+    const isAuthorized = initAdminLayout('dashboard');
 
     async function loadDashboard() {
       try {
@@ -202,7 +202,9 @@
       }
     }
 
-    loadDashboard();
+    if (isAuthorized) {
+      loadDashboard();
+    }
   </script>
 </body>
 </html>

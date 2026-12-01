@@ -99,6 +99,7 @@
     import { showToast } from '../../js/components/toast.js';
     import { resolvePath, getQueryParams, debounce } from '../../js/utils/helpers.js';
     import { formatCurrency } from '../../js/utils/formatters.js';
+    import { isWishlisted, toggleWishlist } from '../../js/utils/wishlist.js';
 
     initNavbar('search');
     initFooter();
@@ -149,10 +150,13 @@
         if (dishes.length > 0) {
           dishesHeading.style.display = 'block';
           dishesGrid.style.display = 'grid';
-          dishesGrid.innerHTML = dishes.map(dish => `
+          dishesGrid.innerHTML = dishes.map(dish => {
+            const fav = isWishlisted(dish.id);
+            return `
             <article class="dish-card" data-id="${dish.id}">
               <div class="dish-thumb-wrap">
                 <img src="${resolvePath(dish.image || 'assets/images/dish-1.jpg')}" alt="${dish.name}" class="dish-thumb" loading="lazy">
+                <button type="button" class="btn-wishlist-heart ${fav ? 'active' : ''}" data-id="${dish.id}" aria-label="Toggle favorite">${fav ? '❤️' : '🤍'}</button>
                 ${dish.dietary ? `<span class="dish-dietary-badge" style="position: absolute; top: 10px; left: 10px; background: rgba(14,20,32,0.85); color: #FFF; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: var(--radius-full); border: 1px solid rgba(255,255,255,0.1);">${dish.dietary}</span>` : ''}
               </div>
               <div class="dish-content">
@@ -166,7 +170,19 @@
                 </div>
               </div>
             </article>
-          `).join('');
+          `;
+          }).join('');
+
+          dishesGrid.querySelectorAll('.btn-wishlist-heart').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const id = btn.getAttribute('data-id');
+              const { added } = toggleWishlist(id);
+              btn.classList.toggle('active', added);
+              btn.textContent = added ? '❤️' : '🤍';
+              showToast(added ? 'Added to Favorites!' : 'Removed from Favorites', added ? 'success' : 'info');
+            });
+          });
 
           dishesGrid.querySelectorAll('.btn-add').forEach(btn => {
             btn.addEventListener('click', () => {

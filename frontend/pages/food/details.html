@@ -81,6 +81,10 @@
               <button id="btnAddToCart" class="btn-primary" type="button" style="flex-grow: 1; padding: 12px 20px; font-size: 1rem;">
                 <span id="btnAddToCartLabel">Add to Order Bag</span> • <span id="btnTotalPrice">$16.50</span>
               </button>
+
+              <button id="btnToggleWishlist" class="btn-secondary" type="button" style="padding: 12px 16px; font-size: 0.95rem;" title="Save to Favorites">
+                🤍 Favorite
+              </button>
             </div>
 
             <div style="margin-top: var(--space-md); font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
@@ -107,6 +111,7 @@
     import { showToast } from '../../js/components/toast.js';
     import { resolvePath, getQueryParams } from '../../js/utils/helpers.js';
     import { formatCurrency } from '../../js/utils/formatters.js';
+    import { isWishlisted, toggleWishlist } from '../../js/utils/wishlist.js';
 
     initNavbar('food');
     initFooter();
@@ -131,6 +136,14 @@
     const btnAddToCart = document.getElementById('btnAddToCart');
     const btnAddToCartLabel = document.getElementById('btnAddToCartLabel');
     const btnTotalPrice = document.getElementById('btnTotalPrice');
+    const btnToggleWishlist = document.getElementById('btnToggleWishlist');
+
+    function syncWishlistBtn() {
+      if (!btnToggleWishlist || !currentDish) return;
+      const fav = isWishlisted(currentDish.id);
+      btnToggleWishlist.textContent = fav ? '❤️ Favorited' : '🤍 Favorite';
+      btnToggleWishlist.style.borderColor = fav ? 'rgba(239,68,68,0.5)' : '';
+    }
 
     let currentDish = null;
     let currentRestaurant = null;
@@ -186,6 +199,7 @@
         }
 
         updatePriceCalculation();
+        syncWishlistBtn();
 
       } catch (err) {
         console.error('Error loading dish:', err);
@@ -223,6 +237,13 @@
       setTimeout(() => {
         if (btnAddToCartLabel) btnAddToCartLabel.textContent = 'Add to Order Bag';
       }, 1400);
+    });
+
+    btnToggleWishlist?.addEventListener('click', () => {
+      if (!currentDish) return;
+      const { added } = toggleWishlist(currentDish.id);
+      syncWishlistBtn();
+      showToast(added ? `Saved ${currentDish.name} to Favorites!` : 'Removed from Favorites', added ? 'success' : 'info');
     });
 
     loadDish();

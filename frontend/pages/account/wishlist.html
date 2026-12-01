@@ -72,7 +72,7 @@
     import { initFooter } from '../../js/components/footer.js';
     import { foodService } from '../../js/services/food-service.js';
     import { cartService } from '../../js/services/cart-service.js';
-    import { storage } from '../../js/utils/storage.js';
+    import { getWishlist, removeFromWishlist } from '../../js/utils/wishlist.js';
     import { formatCurrency } from '../../js/utils/formatters.js';
     import { resolvePath } from '../../js/utils/helpers.js';
     import { showToast } from '../../js/components/toast.js';
@@ -80,12 +80,10 @@
     initNavbar('account');
     initFooter();
 
-    const wishlistKey = 'foodrun_wishlist';
     const container = document.getElementById('wishlistContainer');
 
     async function loadWishlist() {
-      let savedIds = storage.get(wishlistKey, []);
-      if (!Array.isArray(savedIds)) savedIds = [];
+      const savedIds = getWishlist();
 
       const allFoods = await foodService.getAll();
       const favoriteFoods = allFoods.filter(f => savedIds.some(sid => String(sid) === String(f.id)));
@@ -137,9 +135,7 @@
       document.querySelectorAll('.btn-remove-wishlist').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const id = e.currentTarget.dataset.id;
-          let currentList = storage.get(wishlistKey, []);
-          currentList = currentList.filter(item => String(item) !== String(id));
-          storage.set(wishlistKey, currentList);
+          removeFromWishlist(id);
           showToast('Removed from favorites', 'info');
           loadWishlist();
         });

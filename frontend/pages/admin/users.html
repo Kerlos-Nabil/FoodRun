@@ -91,12 +91,15 @@
   <!-- Scripts -->
   <script type="module">
     import { initAdminLayout } from '../../js/components/admin-layout.js';
+    import { authService } from '../../js/services/auth-service.js';
     import { userService } from '../../js/services/user-service.js';
+    import { getAvatarHtml } from '../../js/utils/helpers.js';
     import { showToast } from '../../js/components/toast.js';
 
-    initAdminLayout('users');
+    const isAuthorized = initAdminLayout('users');
 
     let allUsers = [];
+    const currentUser = authService.getCurrentUser();
     const tbody = document.getElementById('usersTableBody');
     const searchInput = document.getElementById('userSearch');
     const roleSelect = document.getElementById('roleFilter');
@@ -113,12 +116,12 @@
 
       let filtered = allUsers;
       if (role !== 'all') {
-        filtered = filtered.filter(u => u.role === role);
+        filtered = filtered.filter(u => (u.role || 'customer').toLowerCase() === role);
       }
       if (q) {
         filtered = filtered.filter(u =>
-          u.fullName.toLowerCase().includes(q) ||
-          u.email.toLowerCase().includes(q) ||
+          (u.fullName || '').toLowerCase().includes(q) ||
+          (u.email || '').toLowerCase().includes(q) ||
           (u.phone && u.phone.includes(q))
         );
       }
@@ -137,17 +140,14 @@
       }
 
       tbody.innerHTML = filtered.map(u => {
-        const rolePill = u.role === 'admin'
-          ? '<span class="badge badge-warning">Admin</span>'
-          : u.role === 'courier'
-          ? '<span class="badge badge-secondary">Courier</span>'
-          : '<span class="badge badge-primary">Customer</span>';
+        const currentRole = (u.role || 'customer').toLowerCase();
+        const isSelf = currentUser && String(u.id) === String(currentUser.id);
 
         return `
           <tr>
             <td>
               <div style="display: flex; align-items: center; gap: 10px;">
-                <img src="../../${u.avatar || 'assets/images/avatar-1.jpg'}" alt="${u.fullName}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-subtle);">
+                ${getAvatarHtml(u, 36)}
                 <div>
                   <div style="font-weight: 700; color: var(--text-primary); font-size: 0.92rem;">${u.fullName}</div>
                   <div style="font-size: 0.74rem; color: var(--text-muted); font-family: monospace;">${u.id}</div>
@@ -156,9 +156,15 @@
             </td>
             <td style="color: var(--text-secondary); font-size: 0.88rem;">${u.email}</td>
             <td style="color: var(--text-muted); font-size: 0.86rem;">${u.phone || '—'}</td>
-            <td>${rolePill}</td>
             <td>
-              <span class="badge badge-success">Active</span>
+              <select class="role-updater" data-id="${u.id}" data-prev="${currentRole}" ${isSelf ? 'disabled title="You cannot change your own role"' : ''} style="padding: 4px 8px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); color: var(--text-primary); font-size: 0.8rem; font-weight: 600;">
+                <option value="Customer" ${currentRole === 'customer' ? 'selected' : ''}>Customer</option>
+                <option value="Courier" ${currentRole === 'courier' ? 'selected' : ''}>Courier</option>
+                <option value="Admin" ${currentRole === 'admin' ? 'selected' : ''}>Admin</option>
+              </select>
+            </td>
+            <td>
+              <span class="badge ${u.isActive !== false ? 'badge-success' : 'badge-danger'}">${u.isActive !== false ? 'Active' : 'Inactive'}</span>
             </td>
             <td style="text-align: right;">
               <button type="button" class="btn-secondary btn-inspect-user" data-id="${u.id}" style="padding: 5px 12px; font-size: 0.8rem;">
@@ -169,12 +175,30 @@
         `;
       }).join('');
 
+      document.querySelectorAll('.role-updater').forEach(select => {
+        select.addEventListener('change', async (e) => {
+          const el = e.currentTarget;
+          const id = el.dataset.id;
+          const newRole = el.value;
+          const prevRole = el.dataset.prev;
+
+          try {
+            await userService.updateRole(id, newRole);
+            showToast(`User role updated to ${newRole}`, 'success');
+            loadUsers();
+          } catch (err) {
+            showToast(err.message || 'Failed to update user role', 'error');
+            el.value = prevRole.charAt(0).toUpperCase() + prevRole.slice(1);
+          }
+        });
+      });
+
       document.querySelectorAll('.btn-inspect-user').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const id = e.currentTarget.dataset.id;
-          const u = allUsers.find(user => user.id === id);
+          const u = allUsers.find(user => String(user.id) === String(id));
           if (u) {
-            alert(`User Profile Account:\n\nName: ${u.fullName}\nEmail: ${u.email}\nPhone: ${u.phone}\nRole: ${u.role}\nJoined: ${u.createdAt}`);
+            alert(`User Profile Account:\n\nName: ${u.fullName}\nEmail: ${u.email}\nPhone: ${u.phone || 'N/A'}\nRole: ${u.role}\nJoined: ${u.createdAt}`);
           }
         });
       });
@@ -183,7 +207,9 @@
     searchInput.addEventListener('input', renderUsers);
     roleSelect.addEventListener('change', renderUsers);
 
-    loadUsers();
+    if (isAuthorized) {
+      loadUsers();
+    }
   </script>
 </body>
 </html>
