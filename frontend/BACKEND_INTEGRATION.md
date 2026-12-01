@@ -60,3 +60,4 @@ Or update `DEFAULT_URL` directly in [`js/config/api-config.js`](js/config/api-co
 * **Default Avatars:** User, Courier, and Admin avatars are rendered via `getAvatarHtml(user, size)` in [`js/utils/helpers.js`](js/utils/helpers.js) using CSS gradients and inline SVG icons (no image files).
 * **Enums & Formats:** `OrderStatus` (`Pending`, `Preparing`, `OutForDelivery`, `Delivered`, `Cancelled`) and `PaymentMethod` (`CashOnDelivery`, `Card`, `Online`) match ASP.NET Core `JsonStringEnumConverter` serialization.
 * **Database Seeding:** Automatic database seeding runs on API startup via [`FoodRunDataSeeder.cs`](../backend/FoodRun/src/FoodRun.Infrastructure/Persistence/DataSeed/FoodRunDataSeeder.cs).
+* **Further Docs:** See [`backend/README.md`](../backend/README.md) and [`API_ENDPOINTS.md`](../API_ENDPOINTS.md).
