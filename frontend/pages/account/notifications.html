@@ -108,11 +108,12 @@
       }
 
       container.innerHTML = list.map(item => {
-        const icon = item.type === 'order' ? '📦' : item.type === 'promo' ? '🏷️' : '🔔';
+        const typeKey = String(item.type || '').toLowerCase();
+        const icon = typeKey.includes('order') ? '📦' : typeKey.includes('promo') ? '🏷️' : '🔔';
         const readStatusClass = item.isRead ? 'read' : 'unread';
 
         return `
-          <div class="notification-card ${readStatusClass}">
+          <div class="notification-card ${readStatusClass}" data-id="${item.id}" data-read="${Boolean(item.isRead)}" data-link="${item.link || ''}" style="cursor: ${!item.isRead || item.link ? 'pointer' : 'default'};">
             <div class="notification-icon">
               ${icon}
             </div>
@@ -126,15 +127,39 @@
           </div>
         `;
       }).join('');
+
+      container.querySelectorAll('.notification-card').forEach(card => {
+        card.addEventListener('click', async () => {
+          const id = card.dataset.id;
+          const isRead = card.dataset.read === 'true';
+          const link = card.dataset.link;
+
+          if (!isRead && id) {
+            try {
+              await userService.markNotificationRead(id, true);
+              card.classList.remove('unread');
+              card.classList.add('read');
+              card.dataset.read = 'true';
+            } catch (err) {
+              console.warn('Could not mark notification read:', err.message);
+            }
+          }
+
+          if (link) {
+            window.location.href = link;
+          }
+        });
+      });
     }
 
     document.getElementById('btnMarkAllRead').addEventListener('click', async () => {
-      const list = await userService.getNotifications(currentUser.id);
-      for (const item of list) {
-        await userService.markNotificationRead(item.id);
+      try {
+        await userService.markAllNotificationsRead();
+        showToast('All notifications marked as read', 'success');
+        loadNotifications();
+      } catch (err) {
+        showToast(err.message || 'Failed to mark notifications as read', 'error');
       }
-      showToast('All notifications marked as read', 'success');
-      loadNotifications();
     });
 
     loadNotifications();
