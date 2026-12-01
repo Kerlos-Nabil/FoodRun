@@ -81,6 +81,10 @@
               <button id="btnAddToCart" class="btn-primary" type="button" style="flex-grow: 1; padding: 12px 20px; font-size: 1rem;">
                 <span id="btnAddToCartLabel">Add to Order Bag</span> • <span id="btnTotalPrice">$16.50</span>
               </button>
+
+              <button id="btnToggleWishlist" class="btn-secondary" type="button" style="padding: 12px 16px; font-size: 0.95rem;" title="Save to Favorites">
+                🤍 Favorite
+              </button>
             </div>
 
             <div style="margin-top: var(--space-md); font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
@@ -107,12 +111,13 @@
     import { showToast } from '../../js/components/toast.js';
     import { resolvePath, getQueryParams } from '../../js/utils/helpers.js';
     import { formatCurrency } from '../../js/utils/formatters.js';
+    import { isWishlisted, toggleWishlist } from '../../js/utils/wishlist.js';
 
     initNavbar('food');
     initFooter();
 
     const params = getQueryParams();
-    const dishId = params.id || 'dish-1';
+    const dishId = params.id || 1;
 
     const dishBreadcrumb = document.getElementById('dishBreadcrumb');
     const dishRestLink = document.getElementById('dishRestLink');
@@ -131,6 +136,14 @@
     const btnAddToCart = document.getElementById('btnAddToCart');
     const btnAddToCartLabel = document.getElementById('btnAddToCartLabel');
     const btnTotalPrice = document.getElementById('btnTotalPrice');
+    const btnToggleWishlist = document.getElementById('btnToggleWishlist');
+
+    function syncWishlistBtn() {
+      if (!btnToggleWishlist || !currentDish) return;
+      const fav = isWishlisted(currentDish.id);
+      btnToggleWishlist.textContent = fav ? '❤️ Favorited' : '🤍 Favorite';
+      btnToggleWishlist.style.borderColor = fav ? 'rgba(239,68,68,0.5)' : '';
+    }
 
     let currentDish = null;
     let currentRestaurant = null;
@@ -149,11 +162,11 @@
         document.title = `${currentDish.name} — FoodRun`;
         dishBreadcrumb.textContent = currentDish.name;
         dishTitle.textContent = currentDish.name;
-        dishDescription.textContent = currentDish.description;
+        dishDescription.textContent = currentDish.description || '';
         dishPrice.textContent = formatCurrency(currentDish.price);
-        dishRating.textContent = `★ ${currentDish.rating} (${currentDish.reviewCount || 200}+ reviews)`;
-        dishCal.textContent = `${currentDish.calories || 650} kcal`;
-        dishImg.src = resolvePath(currentDish.image);
+        dishRating.textContent = `★ ${currentDish.rating} (${currentDish.reviewCount || 0} reviews)`;
+        dishCal.textContent = currentDish.calories ? `${currentDish.calories} kcal` : 'Freshly prepared';
+        dishImg.src = resolvePath(currentDish.image || 'assets/images/dish-1.jpg');
 
         if (currentDish.dietary) {
           dishDietaryBadge.textContent = currentDish.dietary;
@@ -161,21 +174,32 @@
           dishDietaryBadge.style.display = 'none';
         }
 
-        if (currentRestaurant) {
-          dishKitchenName.textContent = `From ${currentRestaurant.name}`;
-          dishRestLink.textContent = currentRestaurant.name;
-          dishRestLink.href = `../restaurants/details.html?id=${currentRestaurant.id}`;
+        const restaurantName = currentRestaurant?.name || currentDish.restaurantName;
+        if (restaurantName) {
+          dishKitchenName.textContent = `From ${restaurantName}`;
+          dishRestLink.textContent = restaurantName;
+          dishRestLink.href = `../restaurants/details.html?id=${currentDish.restaurantId}`;
         }
 
-        if (Array.isArray(currentDish.ingredients) && currentDish.ingredients.length > 0) {
-          dishIngredientsWrap.innerHTML = currentDish.ingredients.map(ing => `
+        const ingredientsList = Array.isArray(currentDish.ingredients)
+          ? currentDish.ingredients
+          : String(currentDish.ingredients || '').split(',').map(s => s.trim()).filter(Boolean);
+
+        if (ingredientsList.length > 0) {
+          dishIngredientsWrap.innerHTML = ingredientsList.map(ing => `
             <span style="font-size: 0.8rem; padding: 4px 10px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-secondary);">
               ${ing}
             </span>
           `).join('');
         }
 
+        if (currentDish.isAvailable === false) {
+          btnAddToCart.disabled = true;
+          if (btnAddToCartLabel) btnAddToCartLabel.textContent = 'Currently Sold Out';
+        }
+
         updatePriceCalculation();
+        syncWishlistBtn();
 
       } catch (err) {
         console.error('Error loading dish:', err);
@@ -213,6 +237,13 @@
       setTimeout(() => {
         if (btnAddToCartLabel) btnAddToCartLabel.textContent = 'Add to Order Bag';
       }, 1400);
+    });
+
+    btnToggleWishlist?.addEventListener('click', () => {
+      if (!currentDish) return;
+      const { added } = toggleWishlist(currentDish.id);
+      syncWishlistBtn();
+      showToast(added ? `Saved ${currentDish.name} to Favorites!` : 'Removed from Favorites', added ? 'success' : 'info');
     });
 
     loadDish();

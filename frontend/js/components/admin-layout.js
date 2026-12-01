@@ -1,4 +1,4 @@
-import { resolvePath } from '../utils/helpers.js';
+import { resolvePath, getAvatarHtml } from '../utils/helpers.js';
 import { authService } from '../services/auth-service.js';
 
 export function initAdminLayout(activeMenuKey = 'dashboard') {
@@ -6,7 +6,7 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
 
   if (!currentUser || currentUser.role !== 'admin') {
     window.location.href = resolvePath('pages/auth/login.html');
-    return;
+    return false;
   }
 
   const sidebarElement = document.querySelector('.admin-sidebar');
@@ -46,7 +46,7 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
       </nav>
 
       <div class="admin-sidebar-profile" style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
-        <img src="${resolvePath(currentUser.avatar || 'assets/images/avatar-2.jpg')}" alt="Admin" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-accent); object-fit: cover;">
+        ${getAvatarHtml(currentUser, 36)}
         <div style="flex-grow: 1; overflow: hidden;">
           <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">${currentUser.fullName || 'Administrator'}</div>
           <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">${currentUser.email || 'Admin'}</div>
@@ -168,4 +168,6 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
       <div style="font-weight: 600; color: var(--text-secondary);">Developed by Spaghetti Coders 💖</div>
     `;
   }
+
+  return true;
 }

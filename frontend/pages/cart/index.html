@@ -117,6 +117,7 @@
     import { initNavbar } from '../../js/components/navbar.js';
     import { initFooter } from '../../js/components/footer.js';
     import { cartService } from '../../js/services/cart-service.js';
+    import { foodService } from '../../js/services/food-service.js';
     import { showToast } from '../../js/components/toast.js';
     import { resolvePath } from '../../js/utils/helpers.js';
     import { formatCurrency } from '../../js/utils/formatters.js';
@@ -241,16 +242,15 @@
       }
     });
 
-    document.getElementById('btnQuickAddSample')?.addEventListener('click', () => {
-      cartService.addItem({
-        id: 'dish-1',
-        name: 'Truffle Wagyu Burger',
-        price: 24.50,
-        image: 'assets/images/dish-1.jpg',
-        restaurantId: 'rest-1',
-        restaurantName: 'The Truffle Room'
-      }, 1);
-      showToast('Added Truffle Wagyu Burger to order bag!', 'success');
+    document.getElementById('btnQuickAddSample')?.addEventListener('click', async () => {
+      const foods = await foodService.getAll({ availableOnly: true, pageSize: 1 });
+      const dish = foods[0];
+      if (!dish) {
+        showToast('No available dishes right now. Browse restaurants to add items.', 'error');
+        return;
+      }
+      cartService.addItem(dish, 1);
+      showToast(`Added ${dish.name} to order bag!`, 'success');
       renderCartPage();
     });
 

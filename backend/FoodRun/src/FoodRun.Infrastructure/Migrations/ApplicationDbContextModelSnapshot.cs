@@ -91,7 +91,7 @@ namespace FoodRun.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Addresses");
+                    b.ToTable("Addresses", (string)null);
                 });
 
             modelBuilder.Entity("FoodRun.Domain.Entities.Category", b =>
@@ -141,7 +141,7 @@ namespace FoodRun.Infrastructure.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("FoodRun.Domain.Entities.Food", b =>
@@ -222,7 +222,7 @@ namespace FoodRun.Infrastructure.Migrations
                     b.HasIndex("RestaurantId", "Slug")
                         .IsUnique();
 
-                    b.ToTable("Foods");
+                    b.ToTable("Foods", (string)null);
                 });
 
             modelBuilder.Entity("FoodRun.Domain.Entities.Notification", b =>
@@ -270,7 +270,7 @@ namespace FoodRun.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("FoodRun.Domain.Entities.Order", b =>
@@ -343,7 +343,7 @@ namespace FoodRun.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Orders", (string)null);
                 });
 
             modelBuilder.Entity("FoodRun.Domain.Entities.OrderItem", b =>
@@ -392,7 +392,7 @@ namespace FoodRun.Infrastructure.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderItems");
+                    b.ToTable("OrderItems", (string)null);
                 });
 
             modelBuilder.Entity("FoodRun.Domain.Entities.Restaurant", b =>
@@ -477,7 +477,7 @@ namespace FoodRun.Infrastructure.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Restaurants");
+                    b.ToTable("Restaurants", (string)null);
                 });
 
             modelBuilder.Entity("FoodRun.Infrastructure.Identity.Models.ApplicationUser", b =>
@@ -774,7 +774,7 @@ namespace FoodRun.Infrastructure.Migrations
 
                             b1.HasKey("OrderId");
 
-                            b1.ToTable("Orders");
+                            b1.ToTable("Orders", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("OrderId");
@@ -827,7 +827,7 @@ namespace FoodRun.Infrastructure.Migrations
 
                             b1.HasKey("OrderId");
 
-                            b1.ToTable("Orders");
+                            b1.ToTable("Orders", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("OrderId");

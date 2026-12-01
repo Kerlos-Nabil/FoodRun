@@ -102,8 +102,8 @@
 
               <div class="form-row" style="margin-bottom: var(--space-md);">
                 <div class="form-group" style="flex: 1;">
-                  <label for="addrBuilding" class="form-label">Building / Tower</label>
-                  <input type="text" id="addrBuilding" class="form-input" placeholder="e.g. Tower B">
+                  <label for="addrBuilding" class="form-label">Building / Tower <span class="required">*</span></label>
+                  <input type="text" id="addrBuilding" class="form-input" placeholder="e.g. Tower B" required>
                 </div>
                 <div class="form-group" style="flex: 1;">
                   <label for="addrApt" class="form-label">Apt / Suite</label>
@@ -111,16 +111,31 @@
                 </div>
               </div>
 
-              <div class="form-row" style="margin-bottom: var(--space-lg);">
+              <div class="form-row" style="margin-bottom: var(--space-md);">
                 <div class="form-group" style="flex: 1;">
-                  <label for="addrCity" class="form-label">City & ZIP</label>
-                  <input type="text" id="addrCity" class="form-input" placeholder="e.g. New York, NY 10022" required>
+                  <label for="addrCity" class="form-label">City <span class="required">*</span></label>
+                  <input type="text" id="addrCity" class="form-input" placeholder="e.g. New York" required>
                 </div>
                 <div class="form-group" style="flex: 1;">
-                  <label for="addrPhone" class="form-label">Phone</label>
-                  <input type="tel" id="addrPhone" class="form-input" placeholder="e.g. +1 (212) 555-0144" required>
+                  <label for="addrArea" class="form-label">Area / District <span class="required">*</span></label>
+                  <input type="text" id="addrArea" class="form-input" placeholder="e.g. SoHo, 10012" required>
                 </div>
               </div>
+
+              <div class="form-group">
+                <label for="addrPhone" class="form-label">Phone <span class="required">*</span></label>
+                <input type="tel" id="addrPhone" class="form-input" placeholder="e.g. +1 (212) 555-0144" required>
+              </div>
+
+              <div class="form-group" style="margin-bottom: var(--space-md);">
+                <label for="addrNotes" class="form-label">Delivery Notes (Optional)</label>
+                <input type="text" id="addrNotes" class="form-input" placeholder="e.g. Ring intercom #18, leave at door">
+              </div>
+
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--text-secondary); cursor: pointer; margin-bottom: var(--space-lg);">
+                <input type="checkbox" id="addrDefault" style="accent-color: var(--color-accent); width: 16px; height: 16px;">
+                <span>Set as default delivery address</span>
+              </label>
 
               <button type="submit" id="btnAddAddr" class="btn-primary" style="width: 100%; padding: 11px; font-weight: 700; justify-content: center;">
                 Save Address Location
@@ -149,6 +164,9 @@
     const user = authService.getCurrentUser();
     if (!user) {
       window.location.href = '../auth/login.html';
+    } else {
+      document.getElementById('addrRecipient').value = user.fullName || '';
+      document.getElementById('addrPhone').value = user.phone || '';
     }
     const listContainer = document.getElementById('addressesList');
     const countBadge = document.getElementById('addressCountBadge');
@@ -177,9 +195,10 @@
               ${addr.isDefault || idx === 0 ? '<span class="badge badge-success" style="font-size: 0.72rem;">Default</span>' : ''}
             </div>
             <div style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.5;">
-              <strong>${addr.recipientName}</strong> • ${addr.phone || '+1 212 555-0100'}<br>
+              <strong>${addr.recipientName}</strong> • ${addr.phone || ''}<br>
               ${addr.street}${addr.building ? `, ${addr.building}` : ''}${addr.apartment ? `, ${addr.apartment}` : ''}<br>
-              ${addr.city}
+              ${addr.area ? `${addr.area}, ` : ''}${addr.city}
+              ${addr.deliveryNotes ? `<div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">📝 ${addr.deliveryNotes}</div>` : ''}
             </div>
           </div>
           <button type="button" class="btn-icon btn-delete-addr" data-id="${addr.id}" title="Remove Address" style="color: var(--text-muted);">
@@ -191,10 +210,13 @@
       document.querySelectorAll('.btn-delete-addr').forEach(btn => {
         btn.addEventListener('click', async (e) => {
           const id = e.currentTarget.dataset.id;
-          if (id) {
+          if (!id) return;
+          try {
             await userService.deleteAddress(user.id, id);
             showToast('Address removed successfully', 'info');
             loadAddresses();
+          } catch (err) {
+            showToast(err.message || 'Failed to remove address', 'error');
           }
         });
       });
@@ -202,20 +224,34 @@
 
     document.getElementById('addAddressForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btn = document.getElementById('btnAddAddr');
+      btn.disabled = true;
+
       const newAddr = {
         label: document.getElementById('addrLabel').value,
         recipientName: document.getElementById('addrRecipient').value.trim(),
+        phone: document.getElementById('addrPhone').value.trim(),
         street: document.getElementById('addrStreet').value.trim(),
         building: document.getElementById('addrBuilding').value.trim(),
-        apartment: document.getElementById('addrApt').value.trim(),
+        apartment: document.getElementById('addrApt').value.trim() || null,
         city: document.getElementById('addrCity').value.trim(),
-        phone: document.getElementById('addrPhone').value.trim()
+        area: document.getElementById('addrArea').value.trim(),
+        deliveryNotes: document.getElementById('addrNotes').value.trim() || null,
+        isDefault: document.getElementById('addrDefault').checked
       };
 
-      await userService.addAddress(user.id, newAddr);
-      showToast('Address saved successfully!', 'success');
-      document.getElementById('addAddressForm').reset();
-      loadAddresses();
+      try {
+        await userService.addAddress(user.id, newAddr);
+        showToast('Address saved successfully!', 'success');
+        document.getElementById('addAddressForm').reset();
+        document.getElementById('addrRecipient').value = user.fullName || '';
+        document.getElementById('addrPhone').value = user.phone || '';
+        loadAddresses();
+      } catch (err) {
+        showToast(err.message || 'Failed to save address', 'error');
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     loadAddresses();

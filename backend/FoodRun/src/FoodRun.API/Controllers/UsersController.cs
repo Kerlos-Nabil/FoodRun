@@ -42,4 +42,15 @@ public class UsersController : BaseApiController
         var result = await _userService.UpdateAsync(id, request, cancellationToken);
         return Success(result);
     }
+
+    [HttpPut("{id}/role")]
+    [Authorize(Roles = AppRoles.Admin)]
+    public async Task<ActionResult<ApiResponse<UserDto>>> UpdateRole(
+        string id,
+        [FromBody] UpdateUserRoleRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _userService.UpdateRoleAsync(id, request, cancellationToken);
+        return Success(result);
+    }
 }

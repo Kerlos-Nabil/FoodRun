@@ -1,85 +1,64 @@
 /**
- * FoodRun — Partner Restaurants & Kitchens Service
- * 
- * Purpose: Manages restaurant partner catalog communication
- * via the backend REST API.
+ * FoodRun — Partner Restaurants Service
+ *
+ * Connects frontend pages to /api/restaurants endpoints.
  */
 
 import { apiClient } from './api-client.js';
 
 class RestaurantService {
   /**
-   * READ: Returns all restaurants matching optional filter criteria
-   * Endpoint: GET /restaurants
-   * @param {Object} filters - Search and filter parameters
-   * @returns {Promise<Array>}
+   * Get restaurants with optional backend filters (search, cuisine, minRating, featuredOnly, isOpenOnly)
    */
   async getAll(filters = {}) {
-    const response = await apiClient.get('/restaurants', filters);
-    const list = Array.isArray(response) ? response : (response?.items || response?.data || []);
-    return Array.isArray(list) ? list : [];
-  }
+    const query = { pageSize: filters.pageSize || 100 };
+    if (filters.search) query.search = filters.search;
+    if (filters.cuisine && filters.cuisine !== 'all') query.cuisine = filters.cuisine;
+    if (filters.minRating) query.minRating = filters.minRating;
+    if (filters.featuredOnly) query.featuredOnly = true;
+    if (filters.isOpenOnly) query.isOpenOnly = true;
 
-  /**
-   * READ: Find a single restaurant by ID or slug
-   * Endpoint: GET /restaurants/:id
-   * @param {string|number} id - Restaurant ID or URL slug
-   * @returns {Promise<Object|null>}
-   */
-  async getById(id) {
-    if (!id) return null;
     try {
-      const response = await apiClient.get(`/restaurants/${id}`);
-      return response?.data || response || null;
+      const data = await apiClient.get('/restaurants', query);
+      return Array.isArray(data) ? data : [];
     } catch (error) {
-      console.warn(`[RestaurantService] Failed to load restaurant with ID "${id}":`, error.message);
-      return null;
+      console.warn('[RestaurantService] Failed to load restaurants:', error.message);
+      return [];
     }
   }
 
   /**
-   * READ: Get list of featured partner restaurants
+   * Get single restaurant (including its foods) by integer ID or slug
    */
-  async getFeatured() {
-    return this.getAll({ featured: true });
+  async getById(id) {
+    if (!id) return null;
+    try {
+      return await apiClient.get(`/restaurants/${id}`);
+    } catch (error) {
+      console.warn(`[RestaurantService] Failed to load restaurant "${id}":`, error.message);
+      return null;
+    }
   }
 
-  /**
-   * READ: Search restaurants by query keyword
-   * @param {string} query
-   */
-  async search(query) {
-    return this.getAll({ query });
+  getFeatured() {
+    return this.getAll({ featuredOnly: true });
   }
 
-  /**
-   * CREATE: Onboards a new partner restaurant (Admin action)
-   * Endpoint: POST /restaurants
-   * @param {Object} restaurantData
-   */
-  async create(restaurantData) {
-    return await apiClient.post('/restaurants', restaurantData);
+  search(search) {
+    return this.getAll(search ? { search } : {});
   }
 
-  /**
-   * UPDATE: Updates details of an existing kitchen (Admin action)
-   * Endpoint: PUT /restaurants/:id
-   * @param {string|number} id
-   * @param {Object} restaurantData
-   */
-  async update(id, restaurantData) {
-    return await apiClient.put(`/restaurants/${id}`, restaurantData);
+  create(restaurantData) {
+    return apiClient.post('/restaurants', restaurantData);
   }
 
-  /**
-   * DELETE: Removes a restaurant from platform (Admin action)
-   * Endpoint: DELETE /restaurants/:id
-   * @param {string|number} id
-   */
-  async delete(id) {
-    return await apiClient.delete(`/restaurants/${id}`);
+  update(id, restaurantData) {
+    return apiClient.put(`/restaurants/${id}`, restaurantData);
+  }
+
+  delete(id) {
+    return apiClient.delete(`/restaurants/${id}`);
   }
 }
 
-// Export single shared instance (Singleton Pattern)
 export const restaurantService = new RestaurantService();

@@ -139,28 +139,31 @@
     import { restaurantService } from '../../js/services/restaurant-service.js';
     import { formatCurrency, formatOrderStatus } from '../../js/utils/formatters.js';
 
-    initAdminLayout('dashboard');
+    const isAuthorized = initAdminLayout('dashboard');
 
     async function loadDashboard() {
       try {
-        const stats = await orderService.getDashboardStats();
-        const orders = await orderService.getAll();
-        const foods = await foodService.getAll();
-        const restaurants = await restaurantService.getAll();
+        const [stats, orders, foods, restaurants] = await Promise.all([
+          orderService.getDashboardStats(),
+          orderService.getAll(),
+          foodService.getAll(),
+          restaurantService.getAll()
+        ]);
 
-        const totalRevenue = orders.reduce((acc, o) => acc + (o.total || 0), stats.totalRevenue || 0);
-        const pendingCount = orders.filter(o => ['pending', 'preparing', 'confirmed'].includes(o.status)).length;
+        const totalRevenue = stats.totalRevenue ?? orders.reduce((acc, o) => acc + (o.total || 0), 0);
+        const totalOrders = stats.totalOrders ?? orders.length;
+        const pendingCount = stats.pendingOrders ?? orders.filter(o => ['pending', 'preparing'].includes(String(o.status || '').toLowerCase())).length;
 
         document.getElementById('kpiRevenue').textContent = formatCurrency(totalRevenue);
-        document.getElementById('kpiOrders').textContent = orders.length;
+        document.getElementById('kpiOrders').textContent = totalOrders;
         document.getElementById('kpiPending').textContent = pendingCount;
-        document.getElementById('kpiRestaurants').textContent = restaurants.length;
+        document.getElementById('kpiRestaurants').textContent = stats.totalRestaurants ?? restaurants.length;
 
         const recent = orders.slice(0, 5);
         const tbody = document.getElementById('recentOrdersBody');
         
         tbody.innerHTML = recent.map(o => {
-          const status = formatOrderStatus(o.status || 'pending');
+          const status = formatOrderStatus(o.status || 'Pending');
           return `
             <tr>
               <td>
@@ -171,7 +174,7 @@
               <td>${o.shippingAddress?.recipientName || 'Customer'}</td>
               <td style="color: var(--text-secondary);">${o.restaurantName || 'Restaurant'}</td>
               <td style="font-weight: 700; color: var(--text-primary);">${formatCurrency(o.total || 0)}</td>
-              <td><span class="${status.cssClass}">${status.label}</span></td>
+              <td><span class="${status.className}">${status.label}</span></td>
             </tr>
           `;
         }).join('');
@@ -182,13 +185,15 @@
         topContainer.innerHTML = topFoods.map(f => `
           <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <img src="../../${f.image}" alt="${f.name}" style="width: 38px; height: 38px; border-radius: 6px; object-fit: cover;">
+              <img src="../../${f.image || 'assets/images/dish-1.jpg'}" alt="${f.name}" style="width: 38px; height: 38px; border-radius: 6px; object-fit: cover;">
               <div>
                 <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);">${f.name}</div>
                 <div style="font-size: 0.74rem; color: var(--text-muted);">${formatCurrency(f.price)} • ⭐ ${f.rating}</div>
               </div>
             </div>
-            <span class="badge badge-success" style="font-size: 0.72rem;">Available</span>
+            <span class="badge ${f.isAvailable !== false ? 'badge-success' : 'badge-danger'}" style="font-size: 0.72rem;">
+              ${f.isAvailable !== false ? 'Available' : 'Sold Out'}
+            </span>
           </div>
         `).join('');
 
@@ -197,7 +202,9 @@
       }
     }
 
-    loadDashboard();
+    if (isAuthorized) {
+      loadDashboard();
+    }
   </script>
 </body>
 </html>

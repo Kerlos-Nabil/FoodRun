@@ -175,7 +175,9 @@
     const streetAddress = document.getElementById('streetAddress');
 
     const currentUser = authService.getCurrentUser();
-    if (currentUser) {
+    if (!currentUser) {
+      window.location.href = '../auth/login.html';
+    } else {
       recipientName.value = currentUser.fullName || '';
       contactPhone.value = currentUser.phone || '';
 
@@ -189,25 +191,30 @@
             <option value="new">+ Deliver to a new address</option>
           `;
 
-          const defaultAddr = addresses[0];
-          if (defaultAddr) {
-            recipientName.value = defaultAddr.recipientName || currentUser.fullName;
-            contactPhone.value = defaultAddr.phone || currentUser.phone || '';
-            streetAddress.value = `${defaultAddr.street}${defaultAddr.apartment ? ', ' + defaultAddr.apartment : ''}`;
-            if (defaultAddr.city) document.getElementById('city').value = defaultAddr.city;
-          }
+          const fillFromAddress = (addr) => {
+            if (!addr) return;
+            recipientName.value = addr.recipientName || currentUser.fullName || '';
+            contactPhone.value = addr.phone || currentUser.phone || '';
+            streetAddress.value = addr.street || '';
+            document.getElementById('city').value = addr.city || '';
+            document.getElementById('zipCode').value = addr.area || '';
+            if (addr.deliveryNotes) {
+              document.getElementById('deliveryNotes').value = addr.deliveryNotes;
+            }
+          };
+
+          fillFromAddress(addresses[0]);
 
           savedAddressSelect.addEventListener('change', () => {
-            const selected = addresses.find(a => a.id === savedAddressSelect.value);
+            const selected = addresses.find(a => String(a.id) === String(savedAddressSelect.value));
             if (selected) {
-              recipientName.value = selected.recipientName || currentUser.fullName;
-              contactPhone.value = selected.phone || currentUser.phone || '';
-              streetAddress.value = `${selected.street}${selected.apartment ? ', ' + selected.apartment : ''}`;
-              if (selected.city) document.getElementById('city').value = selected.city;
+              fillFromAddress(selected);
             } else if (savedAddressSelect.value === 'new') {
               recipientName.value = currentUser.fullName || '';
               contactPhone.value = currentUser.phone || '';
               streetAddress.value = '';
+              document.getElementById('city').value = '';
+              document.getElementById('zipCode').value = '';
             }
           });
         }
@@ -218,12 +225,12 @@
       e.preventDefault();
       storage.set('pending_checkout', {
         shippingAddress: {
-          recipientName: recipientName.value,
-          phone: contactPhone.value,
-          street: streetAddress.value,
-          city: document.getElementById('city').value,
-          zipCode: document.getElementById('zipCode').value,
-          notes: document.getElementById('deliveryNotes').value
+          recipientName: recipientName.value.trim(),
+          phone: contactPhone.value.trim(),
+          street: streetAddress.value.trim(),
+          city: document.getElementById('city').value.trim(),
+          area: document.getElementById('zipCode').value.trim() || null,
+          deliveryNotes: document.getElementById('deliveryNotes').value.trim() || null
         }
       });
 

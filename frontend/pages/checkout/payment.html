@@ -56,7 +56,7 @@
           </h3>
 
           <label class="payment-option">
-            <input type="radio" name="paymentMethod" value="Credit / Debit Card (•••• 4242)" checked>
+            <input type="radio" name="paymentMethod" value="Card" checked>
             <div style="flex-grow: 1;">
               <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">Credit / Debit Card</div>
               <div style="font-size: 0.8rem; color: var(--text-muted);">Instant encrypted checkout</div>
@@ -82,7 +82,7 @@
           </div>
 
           <label class="payment-option">
-            <input type="radio" name="paymentMethod" value="Apple Pay">
+            <input type="radio" name="paymentMethod" value="Online">
             <div style="flex-grow: 1;">
               <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">Apple Pay / Google Wallet</div>
               <div style="font-size: 0.8rem; color: var(--text-muted);">One-touch biometrics</div>
@@ -91,7 +91,7 @@
           </label>
 
           <label class="payment-option" style="margin-bottom: var(--space-xl);">
-            <input type="radio" name="paymentMethod" value="Cash on Delivery">
+            <input type="radio" name="paymentMethod" value="CashOnDelivery">
             <div style="flex-grow: 1;">
               <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">Cash on Delivery</div>
               <div style="font-size: 0.8rem; color: var(--text-muted);">Pay directly to the courier upon thermal seal handover</div>
@@ -117,11 +117,16 @@
     import { cartService } from '../../js/services/cart-service.js';
     import { orderService } from '../../js/services/order-service.js';
     import { authService } from '../../js/services/auth-service.js';
+    import { showToast } from '../../js/components/toast.js';
     import { storage } from '../../js/utils/storage.js';
     import { formatCurrency } from '../../js/utils/formatters.js';
 
     initNavbar('cart');
     initFooter();
+
+    if (!authService.isAuthenticated()) {
+      window.location.href = '../auth/login.html';
+    }
 
     let items = cartService.getItems();
     if (!items || items.length === 0) {
@@ -145,29 +150,19 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       btnPlaceOrder.disabled = true;
-      btnPlaceOrder.textContent = 'Securing Thermal Order...';
+      btnPlaceOrder.textContent = 'Placing Order...';
 
-      const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Credit / Debit Card';
+      const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Card';
 
-      const currentUser = authService.getCurrentUser();
       const orderPayload = {
-        userId: currentUser?.id || 'user-1',
-        restaurantId: items[0]?.restaurantId || 'rest-1',
-        restaurantName: items[0]?.restaurantName || 'Curated Kitchen',
+        restaurantId: parseInt(items[0]?.restaurantId, 10) || 1,
         items: items.map(i => ({
-          foodId: i.id,
-          name: i.name,
-          price: i.price,
-          quantity: i.quantity,
-          image: i.image
+          foodId: parseInt(i.id, 10),
+          quantity: parseInt(i.quantity, 10) || 1
         })),
-        subtotal: totals.subtotal,
-        deliveryFee: totals.deliveryFee,
-        discount: totals.discount,
-        tax: totals.tax,
-        total: totals.total,
+        shippingAddress: pendingCheckout.shippingAddress,
         paymentMethod: selectedMethod,
-        shippingAddress: pendingCheckout.shippingAddress
+        deliveryNotes: pendingCheckout.shippingAddress.deliveryNotes || null
       };
 
       try {
@@ -178,8 +173,8 @@
       } catch (err) {
         console.error('Order creation failed:', err);
         btnPlaceOrder.disabled = false;
-        btnPlaceOrder.textContent = 'Retry Order Confirmation';
-        alert('Could not place order. Please try again.');
+        btnPlaceOrder.innerHTML = `Confirm Order • <span id="payTotalAmount">${formatCurrency(totals.total)}</span>`;
+        showToast(err.message || 'Could not place order. Please check your items and address.', 'error');
       }
     });
   </script>

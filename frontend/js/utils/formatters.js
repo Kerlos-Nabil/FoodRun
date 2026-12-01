@@ -57,13 +57,14 @@ export function formatOrderStatus(rawStatus) {
   const statusLookup = {
     pending: { label: 'Pending', className: 'status-pill status-pending' },
     preparing: { label: 'Preparing', className: 'status-pill status-preparing' },
-    out_for_delivery: { label: 'Out for Delivery', className: 'status-pill status-delivering' },
+    outfordelivery: { label: 'Out for Delivery', className: 'status-pill status-delivering' },
     delivered: { label: 'Delivered', className: 'status-pill status-delivered' },
     cancelled: { label: 'Cancelled', className: 'status-pill status-cancelled' }
   };
 
-  const normalizedKey = (rawStatus || '').toLowerCase().replace(/\s+/g, '_');
-  return statusLookup[normalizedKey] || { label: rawStatus || 'Unknown', className: 'status-pill' };
+  const normalizedKey = String(rawStatus || '').replace(/[^a-z]/gi, '').toLowerCase();
+  const match = statusLookup[normalizedKey] || { label: rawStatus || 'Unknown', className: 'status-pill' };
+  return { ...match, cssClass: match.className };
 }
 
 /**

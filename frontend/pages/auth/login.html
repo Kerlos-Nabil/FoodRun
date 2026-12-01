@@ -45,15 +45,34 @@
           <form id="loginForm">
             <div class="form-group">
               <label for="emailInput" class="form-label">Email Address</label>
-              <input type="email" id="emailInput" class="form-input" placeholder="you@example.com" required>
+              <input type="email" id="emailInput" class="form-input" placeholder="name@example.com" required>
             </div>
 
             <div class="form-group">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <label for="passwordInput" class="form-label" style="margin-bottom: 0;">Password</label>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <label for="passwordInput" class="form-label" style="margin-bottom: 0;">Password</label>
+                  <button type="button" class="password-toggle-label-btn" data-target="passwordInput" style="background: none; border: none; padding: 2px 6px; color: var(--color-accent); font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px; border-radius: var(--radius-sm);" title="Toggle password visibility">
+                    <span class="eye-icon">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    </span>
+                    <span class="toggle-text" style="font-weight: 600; font-size: 0.76rem;">Show</span>
+                  </button>
+                </div>
                 <a href="forgot-password.html" style="font-size: 0.8rem; color: var(--color-accent); text-decoration: none;">Forgot password?</a>
               </div>
-              <input type="password" id="passwordInput" class="form-input" placeholder="••••••••" required minlength="6">
+              <div style="position: relative; display: flex; align-items: center;">
+                <input type="password" id="passwordInput" class="form-input" placeholder="Enter your password" required minlength="6" style="padding-right: 42px;">
+                <button type="button" class="password-toggle-inner-btn" data-target="passwordInput" style="position: absolute; right: 10px; background: none; border: none; padding: 4px; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Toggle password visibility">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: var(--space-lg);">
@@ -86,6 +105,33 @@
 
     initNavbar('account');
     initFooter();
+
+    // Password visibility toggle
+    const eyeOpenSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+    const eyeSlashSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
+    document.querySelectorAll('.password-toggle-label-btn, .password-toggle-inner-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.target;
+        const input = document.getElementById(targetId);
+        if (!input) return;
+
+        const isShowing = input.type === 'text';
+        input.type = isShowing ? 'password' : 'text';
+
+        // Update all toggle buttons targeting this field
+        document.querySelectorAll(`[data-target="${targetId}"]`).forEach(el => {
+          const iconSpan = el.querySelector('.eye-icon');
+          const textSpan = el.querySelector('.toggle-text');
+          if (iconSpan && textSpan) {
+            iconSpan.innerHTML = isShowing ? eyeOpenSvg : eyeSlashSvg;
+            textSpan.textContent = isShowing ? 'Show' : 'Hide';
+          } else {
+            el.innerHTML = isShowing ? eyeOpenSvg : eyeSlashSvg;
+          }
+        });
+      });
+    });
 
     const form = document.getElementById('loginForm');
     const emailInput = document.getElementById('emailInput');

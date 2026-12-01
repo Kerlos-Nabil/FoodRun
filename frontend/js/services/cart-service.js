@@ -33,14 +33,14 @@ class CartService {
     const addQuantity = Math.max(1, parseInt(quantity, 10) || 1);
     
     // Check if dish is already in cart
-    const existingItem = cartItems.find(item => item.id === dish.id);
+    const existingItem = cartItems.find(item => String(item.id) === String(dish.id));
 
     if (existingItem) {
       existingItem.quantity += addQuantity;
     } else {
       cartItems.push({
         id: dish.id,
-        restaurantId: dish.restaurantId || 'rest-1',
+        restaurantId: dish.restaurantId || 1,
         restaurantName: dish.restaurantName || 'Curated Kitchen',
         name: dish.name,
         price: parseFloat(dish.price) || 0,
@@ -62,14 +62,14 @@ class CartService {
    */
   updateQuantity(dishId, delta) {
     let cartItems = this.getItems();
-    const targetItem = cartItems.find(item => item.id === dishId);
+    const targetItem = cartItems.find(item => String(item.id) === String(dishId));
 
     if (targetItem) {
       targetItem.quantity += delta;
       
       // If quantity reaches 0 or below, remove item from cart
       if (targetItem.quantity <= 0) {
-        cartItems = cartItems.filter(item => item.id !== dishId);
+        cartItems = cartItems.filter(item => String(item.id) !== String(dishId));
       }
       
       storage.set(this.cartStorageKey, cartItems);
@@ -84,7 +84,7 @@ class CartService {
    */
   removeItem(dishId) {
     let cartItems = this.getItems();
-    cartItems = cartItems.filter(item => item.id !== dishId);
+    cartItems = cartItems.filter(item => String(item.id) !== String(dishId));
     storage.set(this.cartStorageKey, cartItems);
     this._broadcastCartUpdate();
     return cartItems;

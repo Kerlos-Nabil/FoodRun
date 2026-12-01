@@ -82,4 +82,37 @@ public class UserService : IUserService
 
         return updatedUser;
     }
+
+    public async Task<UserDto> UpdateRoleAsync(string id, UpdateUserRoleRequest request, CancellationToken cancellationToken = default)
+    {
+        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
+        {
+            throw new UnauthorizedAccessException("User is not authenticated.");
+        }
+
+        if (!_currentUserService.Roles.Contains(AppRoles.Admin))
+        {
+            throw new UnauthorizedAccessException("Only administrators can change user roles.");
+        }
+
+        if (string.Equals(_currentUserService.UserId, id, StringComparison.OrdinalIgnoreCase) &&
+            !request.Role.Trim().Equals(AppRoles.Admin, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("You cannot remove your own administrator role.");
+        }
+
+        var existing = await _identityService.GetUserByIdAsync(id, cancellationToken);
+        if (existing is null)
+        {
+            throw new KeyNotFoundException($"User with ID '{id}' was not found.");
+        }
+
+        var (success, error, updatedUser) = await _identityService.UpdateUserRoleAsync(id, request.Role, cancellationToken);
+        if (!success || updatedUser is null)
+        {
+            throw new InvalidOperationException(error ?? "Failed to update user role.");
+        }
+
+        return updatedUser;
+    }
 }

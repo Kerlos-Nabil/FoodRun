@@ -1,94 +1,71 @@
 /**
  * FoodRun — Food & Dishes Service
- * 
- * Purpose: Manages culinary catalog communication (menu items, pricing, availability)
- * via the backend REST API.
+ *
+ * Connects frontend pages to /api/foods endpoints.
  */
 
 import { apiClient } from './api-client.js';
 
 class FoodService {
   /**
-   * READ: Get all dishes with optional filtering (Category, Restaurant, Search Query, etc.)
-   * Endpoint: GET /foods
-   * @param {Object} filters - Filter criteria
-   * @returns {Promise<Array>}
+   * Get dishes with optional backend filters
    */
   async getAll(filters = {}) {
-    const response = await apiClient.get('/foods', filters);
-    const list = Array.isArray(response) ? response : (response?.items || response?.data || []);
-    return Array.isArray(list) ? list : [];
-  }
+    const query = { pageSize: filters.pageSize || 100 };
+    if (filters.categoryId && filters.categoryId !== 'all') query.categoryId = filters.categoryId;
+    if (filters.restaurantId) query.restaurantId = filters.restaurantId;
+    if (filters.search) query.search = filters.search;
+    if (filters.popularOnly) query.popularOnly = true;
+    if (filters.availableOnly) query.availableOnly = true;
+    if (filters.dietary) query.dietary = filters.dietary;
+    if (filters.minPrice != null) query.minPrice = filters.minPrice;
+    if (filters.maxPrice != null) query.maxPrice = filters.maxPrice;
 
-  /**
-   * READ: Find a single dish by its unique ID
-   * Endpoint: GET /foods/:id
-   * @param {string|number} id - Dish ID
-   * @returns {Promise<Object|null>}
-   */
-  async getById(id) {
-    if (!id) return null;
     try {
-      const response = await apiClient.get(`/foods/${id}`);
-      return response?.data || response || null;
+      const data = await apiClient.get('/foods', query);
+      return Array.isArray(data) ? data : [];
     } catch (error) {
-      console.warn(`[FoodService] Failed to load dish with ID "${id}":`, error.message);
-      return null;
+      console.warn('[FoodService] Failed to load foods:', error.message);
+      return [];
     }
   }
 
   /**
-   * READ: Get dishes belonging to a specific restaurant
-   * @param {string|number} restaurantId
+   * Get single dish by integer ID or slug
    */
-  async getByRestaurant(restaurantId) {
+  async getById(id) {
+    if (!id) return null;
+    try {
+      return await apiClient.get(`/foods/${id}`);
+    } catch (error) {
+      console.warn(`[FoodService] Failed to load food "${id}":`, error.message);
+      return null;
+    }
+  }
+
+  getByRestaurant(restaurantId) {
     return this.getAll({ restaurantId });
   }
 
-  /**
-   * READ: Get dishes belonging to a specific category
-   * @param {string|number} categoryId
-   */
-  async getByCategory(categoryId) {
+  getByCategory(categoryId) {
     return this.getAll({ categoryId });
   }
 
-  /**
-   * READ: Search dishes by keyword
-   * @param {string} query
-   */
-  async search(query) {
-    return this.getAll({ query });
+  search(search) {
+    return this.getAll(search ? { search } : {});
   }
 
-  /**
-   * CREATE: Adds a new dish to the catalog (Admin action)
-   * Endpoint: POST /foods
-   * @param {Object} dishData - Form input data for new dish
-   */
-  async create(dishData) {
-    return await apiClient.post('/foods', dishData);
+  create(dishData) {
+    return apiClient.post('/foods', dishData);
   }
 
-  /**
-   * UPDATE: Updates properties of an existing dish (Admin action)
-   * Endpoint: PUT /foods/:id
-   * @param {string|number} id - Dish ID to update
-   * @param {Object} dishData - Updated properties
-   */
-  async update(id, dishData) {
-    return await apiClient.put(`/foods/${id}`, dishData);
+  update(id, dishData) {
+    return apiClient.put(`/foods/${id}`, dishData);
   }
 
-  /**
-   * DELETE: Removes a dish from the catalog (Admin action)
-   * Endpoint: DELETE /foods/:id
-   * @param {string|number} id - Dish ID to delete
-   */
-  async delete(id) {
-    return await apiClient.delete(`/foods/${id}`);
+  delete(id) {
+    return apiClient.delete(`/foods/${id}`);
   }
 }
 
-// Export single shared instance (Singleton Pattern)
 export const foodService = new FoodService();

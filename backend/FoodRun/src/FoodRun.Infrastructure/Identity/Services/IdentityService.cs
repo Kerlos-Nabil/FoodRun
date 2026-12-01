@@ -1,3 +1,4 @@
+using FoodRun.Application.Common.Constants;
 using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Features.Authentication.Dtos;
 using FoodRun.Infrastructure.Identity.Models;
@@ -147,6 +148,44 @@ public class IdentityService : IIdentityService
         var primaryRole = roles.FirstOrDefault()?.ToLowerInvariant() ?? "customer";
         var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc);
 
+        return (true, null, userDto);
+    }
+
+    public async Task<(bool Success, string? Error, UserDto? User)> UpdateUserRoleAsync(
+        string userId, string role, CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+        {
+            return (false, "User was not found.", null);
+        }
+
+        var canonicalRole = AppRoles.All.FirstOrDefault(r => r.Equals(role.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (canonicalRole is null)
+        {
+            return (false, $"Invalid role '{role}'.", null);
+        }
+
+        var currentRoles = await _userManager.GetRolesAsync(user);
+        if (currentRoles.Any())
+        {
+            var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles);
+            if (!removeResult.Succeeded)
+            {
+                return (false, string.Join("; ", removeResult.Errors.Select(e => e.Description)), null);
+            }
+        }
+
+        var addResult = await _userManager.AddToRoleAsync(user, canonicalRole);
+        if (!addResult.Succeeded)
+        {
+            return (false, string.Join("; ", addResult.Errors.Select(e => e.Description)), null);
+        }
+
+        user.UpdatedAtUtc = DateTime.UtcNow;
+        await _userManager.UpdateAsync(user);
+
+        var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, canonicalRole.ToLowerInvariant(), user.IsActive, user.CreatedAtUtc);
         return (true, null, userDto);
     }
 }

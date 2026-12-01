@@ -106,3 +106,32 @@ export function debounce(callbackFunction, delayMilliseconds = 250) {
     }, delayMilliseconds);
   };
 }
+
+/**
+ * Generates an SVG + CSS circular default avatar (no image files) distinct for Admin, Courier, and Customer users.
+ */
+export function getAvatarHtml(user, size = 36) {
+  const role = String(user?.role || 'customer').toLowerCase();
+  const isAdmin = role === 'admin';
+  const isCourier = role === 'courier';
+
+  const bg = isAdmin
+    ? 'linear-gradient(135deg, #F59E0B, #EA580C)'
+    : isCourier
+    ? 'linear-gradient(135deg, #10B981, #059669)'
+    : 'linear-gradient(135deg, #3B82F6, #6366F1)';
+
+  const border = isAdmin
+    ? '2px solid rgba(251, 191, 36, 0.75)'
+    : '1.5px solid rgba(255, 255, 255, 0.18)';
+
+  const iconSize = Math.round(size * 0.54);
+
+  const svg = isAdmin
+    ? `<svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>`
+    : isCourier
+    ? `<svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`
+    : `<svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+
+  return `<span aria-label="${isAdmin ? 'Admin Avatar' : 'User Avatar'}" style="width: ${size}px; height: ${size}px; border-radius: 50%; background: ${bg}; border: ${border}; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.25);">${svg}</span>`;
+}
