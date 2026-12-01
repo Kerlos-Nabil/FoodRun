@@ -50,11 +50,11 @@
             <input type="text" id="orderSearch" class="form-input" placeholder="Search order #, customer, or kitchen..." style="flex: 1 1 200px;">
             <select id="statusFilter" class="form-input" style="flex: 1 1 140px; min-height: 40px;">
               <option value="all">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="preparing">Preparing</option>
-              <option value="out_for_delivery">Out for Delivery</option>
-              <option value="delivered">Delivered</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="Pending">Pending</option>
+              <option value="Preparing">Preparing</option>
+              <option value="OutForDelivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
             </select>
           </div>
           <span id="orderCountBadge" class="badge badge-secondary">0 Orders</span>
@@ -122,18 +122,20 @@
       renderOrders();
     }
 
+    const statusKey = s => String(s || '').replace(/[^a-z]/gi, '').toLowerCase();
+
     function renderOrders() {
       const q = searchInput.value.toLowerCase().trim();
       const st = statusSelect.value;
 
       let filtered = allOrders;
       if (st !== 'all') {
-        filtered = filtered.filter(o => o.status === st);
+        filtered = filtered.filter(o => statusKey(o.status) === statusKey(st));
       }
       if (q) {
         filtered = filtered.filter(o => 
           (o.orderNumber && o.orderNumber.toLowerCase().includes(q)) ||
-          (o.id && o.id.toLowerCase().includes(q)) ||
+          String(o.id).toLowerCase().includes(q) ||
           (o.restaurantName && o.restaurantName.toLowerCase().includes(q)) ||
           (o.shippingAddress?.recipientName && o.shippingAddress.recipientName.toLowerCase().includes(q))
         );
@@ -153,6 +155,7 @@
       }
 
       tbody.innerHTML = filtered.map(order => {
+        const curKey = statusKey(order.status);
         return `
           <tr>
             <td>
@@ -162,18 +165,18 @@
             </td>
             <td>
               <div style="font-weight: 600; color: var(--text-primary);">${order.shippingAddress?.recipientName || 'Customer'}</div>
-              <div style="font-size: 0.76rem; color: var(--text-muted);">${order.shippingAddress?.city || 'New York, NY'}</div>
+              <div style="font-size: 0.76rem; color: var(--text-muted);">${order.shippingAddress?.city || ''}</div>
             </td>
             <td style="color: var(--text-secondary);">${order.restaurantName || 'Curated Kitchen'}</td>
             <td style="font-weight: 800; color: var(--text-primary);">${formatCurrency(order.total || 0)}</td>
             <td style="font-size: 0.84rem; color: var(--text-muted);">${formatDate(order.createdAt)}</td>
             <td>
               <select class="status-updater" data-id="${order.id}" style="padding: 4px 8px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); color: var(--text-primary); font-size: 0.8rem; font-weight: 600;">
-                <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>⏳ Pending</option>
-                <option value="preparing" ${order.status === 'preparing' ? 'selected' : ''}>🍳 Preparing</option>
-                <option value="out_for_delivery" ${order.status === 'out_for_delivery' ? 'selected' : ''}>🛵 Out for Delivery</option>
-                <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>✓ Delivered</option>
-                <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>✕ Cancelled</option>
+                <option value="Pending" ${curKey === 'pending' ? 'selected' : ''}>⏳ Pending</option>
+                <option value="Preparing" ${curKey === 'preparing' ? 'selected' : ''}>🍳 Preparing</option>
+                <option value="OutForDelivery" ${curKey === 'outfordelivery' ? 'selected' : ''}>🛵 Out for Delivery</option>
+                <option value="Delivered" ${curKey === 'delivered' ? 'selected' : ''}>✓ Delivered</option>
+                <option value="Cancelled" ${curKey === 'cancelled' ? 'selected' : ''}>✕ Cancelled</option>
               </select>
             </td>
             <td style="text-align: right;">
@@ -189,33 +192,41 @@
         select.addEventListener('change', async (e) => {
           const id = e.currentTarget.dataset.id;
           const newStatus = e.currentTarget.value;
-          await orderService.updateStatus(id, newStatus);
-          showToast(`Order status updated to: ${newStatus}`, 'success');
-          loadOrders();
+          try {
+            await orderService.updateStatus(id, newStatus);
+            showToast(`Order status updated to: ${formatOrderStatus(newStatus).label}`, 'success');
+            loadOrders();
+          } catch (err) {
+            showToast(err.message || 'Failed to update order status', 'error');
+          }
         });
       });
 
       document.querySelectorAll('.btn-view-order').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const id = e.currentTarget.dataset.id;
-          const order = allOrders.find(o => o.id === id);
+          const order = allOrders.find(o => String(o.id) === String(id));
           if (order) {
             document.getElementById('modalOrderTitle').textContent = `Order ${order.orderNumber || order.id}`;
             modalContent.innerHTML = `
               <div style="margin-bottom: var(--space-md); background: var(--bg-elevated); padding: 12px; border-radius: var(--radius-sm); font-size: 0.88rem;">
                 <div><strong>Kitchen:</strong> ${order.restaurantName}</div>
-                <div><strong>Delivery Address:</strong> ${order.shippingAddress?.street}, ${order.shippingAddress?.city}</div>
+                <div><strong>Delivery Address:</strong> ${order.shippingAddress?.street || ''}${order.shippingAddress?.city ? ', ' + order.shippingAddress.city : ''}</div>
                 <div><strong>Payment:</strong> ${order.paymentMethod}</div>
               </div>
 
               <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Order Items</h4>
               <div style="border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: var(--space-md);">
-                ${(order.items || []).map(i => `
+                ${(order.items || []).map(i => {
+                  const unitPrice = i.unitPrice ?? i.price ?? 0;
+                  const lineTotal = i.totalPrice ?? (unitPrice * i.quantity);
+                  return `
                   <div style="display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); font-size: 0.88rem; background: var(--bg-secondary);">
-                    <span>${i.quantity}x ${i.name}</span>
-                    <strong style="color: var(--color-accent);">${formatCurrency(i.price * i.quantity)}</strong>
+                    <span>${i.quantity}x ${i.foodName || i.name}</span>
+                    <strong style="color: var(--color-accent);">${formatCurrency(lineTotal)}</strong>
                   </div>
-                `).join('')}
+                `;
+                }).join('')}
               </div>
 
               <div style="display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; padding-top: 8px;">
