@@ -108,7 +108,6 @@
     import { initNavbar } from '../../js/components/navbar.js';
     import { initFooter } from '../../js/components/footer.js';
     import { restaurantService } from '../../js/services/restaurant-service.js';
-    import { foodService } from '../../js/services/food-service.js';
     import { cartService } from '../../js/services/cart-service.js';
     import { showToast } from '../../js/components/toast.js';
     import { resolvePath, getQueryParams } from '../../js/utils/helpers.js';
@@ -118,12 +117,13 @@
     initFooter();
 
     const params = getQueryParams();
-    const restaurantId = params.id || 'rest-1';
+    const restaurantId = params.id || 1;
 
     const restName = document.getElementById('restName');
     const restCuisine = document.getElementById('restCuisine');
     const restDesc = document.getElementById('restDesc');
     const restImage = document.getElementById('restImage');
+    const restBadge = document.getElementById('restBadge');
     const restRating = document.getElementById('restRating');
     const restDeliveryTime = document.getElementById('restDeliveryTime');
     const restDeliveryFee = document.getElementById('restDeliveryFee');
@@ -149,18 +149,19 @@
         breadcrumbName.textContent = restaurant.name;
         restName.textContent = restaurant.name;
         restCuisine.textContent = restaurant.cuisine;
-        restDesc.textContent = restaurant.description;
-        restImage.src = resolvePath(restaurant.image);
-        restRating.textContent = `★ ${restaurant.rating} (${restaurant.reviewCount || 400}+ reviews)`;
-        restDeliveryTime.textContent = `${restaurant.deliveryTime}–${restaurant.deliveryTime + 10} min`;
-        restDeliveryFee.textContent = restaurant.deliveryFee === 0 ? 'FREE' : formatCurrency(restaurant.deliveryFee);
+        restDesc.textContent = restaurant.description || '';
+        restImage.src = resolvePath(restaurant.image || 'assets/images/restaurant-1.jpg');
+        restBadge.textContent = restaurant.badge || (restaurant.isOpen ? 'Open Now' : 'Closed');
+        restRating.textContent = `★ ${restaurant.rating} (${restaurant.reviewCount || 0} reviews)`;
+        restDeliveryTime.textContent = restaurant.deliveryTime || '25-35 min';
+        restDeliveryFee.textContent = Number(restaurant.deliveryFee) === 0 ? 'FREE' : formatCurrency(restaurant.deliveryFee);
         restMinOrder.textContent = formatCurrency(restaurant.minimumOrder);
-        restAddress.textContent = restaurant.address || 'New York, NY';
+        restAddress.textContent = restaurant.address || '';
 
-        const dishes = await foodService.getByRestaurant(restaurant.id);
+        const dishes = restaurant.foods || [];
         dishesLoading.style.display = 'none';
 
-        if (!dishes || dishes.length === 0) {
+        if (dishes.length === 0) {
           dishesEmpty.style.display = 'block';
           return;
         }
@@ -168,14 +169,14 @@
         dishesGrid.innerHTML = dishes.map(dish => `
           <article class="dish-card" data-id="${dish.id}">
             <div class="dish-thumb-wrap">
-              <img src="${resolvePath(dish.image)}" alt="${dish.name}" class="dish-thumb" loading="lazy">
+              <img src="${resolvePath(dish.image || 'assets/images/dish-1.jpg')}" alt="${dish.name}" class="dish-thumb" loading="lazy">
               ${dish.dietary ? `<span class="dish-dietary-badge" style="position: absolute; top: 10px; left: 10px; background: rgba(14,20,32,0.85); color: #FFF; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: var(--radius-full); border: 1px solid rgba(255,255,255,0.1);">${dish.dietary}</span>` : ''}
             </div>
             <div class="dish-content">
               <h3 class="dish-title">
                 <a href="../food/details.html?id=${dish.id}">${dish.name}</a>
               </h3>
-              <p class="dish-desc">${dish.description}</p>
+              <p class="dish-desc">${dish.description || ''}</p>
               <div class="dish-footer-row">
                 <span class="dish-price">${formatCurrency(dish.price)}</span>
                 <button class="btn-add" data-id="${dish.id}" type="button" aria-label="Add ${dish.name} to order bag">+ Add</button>
@@ -189,7 +190,7 @@
         dishesGrid.querySelectorAll('.btn-add').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-id');
-            const dish = dishes.find(d => d.id === id);
+            const dish = dishes.find(d => String(d.id) === String(id));
             if (dish) {
               cartService.addItem({
                 ...dish,

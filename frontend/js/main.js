@@ -471,27 +471,19 @@ import { APP_CONFIG } from './config/api-config.js';
    * Loads dishes and restaurants asynchronously using the services
    */
   async function loadHomepageData() {
-    // First bind any static fallback cards already present in HTML
     const initialDishesGrid = document.querySelector('.dishes-grid');
     if (initialDishesGrid) {
       bindDishCardEvents(initialDishesGrid);
     }
 
-    const initialRestaurantCards = document.querySelectorAll('.restaurant-card');
-    initialRestaurantCards.forEach((card, index) => {
-      card.style.cursor = 'pointer';
-      card.addEventListener('click', () => {
-        const restaurantId = card.getAttribute('data-id') || `rest-${(index % 6) + 1}`;
-        window.location.href = `pages/restaurants/details.html?id=${restaurantId}`;
-      });
-    });
+    const restaurantsWrap = document.querySelector('.restaurants-grid');
 
     try {
-      // Fetch categories, foods, and restaurants concurrently
+      // Fetch categories, foods, and (if section exists) restaurants concurrently
       const [categoriesList, foodsList, restaurantsList] = await Promise.all([
         categoryService.getAll({ activeOnly: true }),
         foodService.getAll(),
-        restaurantService.getAll()
+        restaurantsWrap ? restaurantService.getAll({ pageSize: 6 }) : Promise.resolve([])
       ]);
 
       // 1. Populate Category Scroll Bar dynamically
@@ -574,19 +566,16 @@ import { APP_CONFIG } from './config/api-config.js';
         `;
       }
 
-      // 2. Populate Restaurants Grid
-      const restaurantsWrap = document.querySelector('.restaurants-grid');
+      // 3. Populate Restaurants Grid (if present on page)
       if (Array.isArray(restaurantsList) && restaurantsList.length > 0 && restaurantsWrap) {
         restaurantsWrap.innerHTML = restaurantsList.slice(0, 6).map(restaurant => {
-          const deliveryTimeText = typeof restaurant.deliveryTime === 'number' 
-            ? `${restaurant.deliveryTime}–${restaurant.deliveryTime + 10} min` 
-            : (restaurant.deliveryTime || '25-35 min');
+          const deliveryTimeText = restaurant.deliveryTime || '25-35 min';
           const fee = Number(restaurant.deliveryFee || 0);
           const feeText = fee === 0 ? 'Free Delivery' : `$${fee.toFixed(2)} Delivery`;
           return `
           <article class="restaurant-card" data-id="${restaurant.id}">
             <div class="restaurant-thumb-wrap">
-              <img src="${restaurant.image}" alt="${restaurant.name}" class="restaurant-thumb" loading="lazy">
+              <img src="${restaurant.image || 'assets/images/restaurant-1.jpg'}" alt="${restaurant.name}" class="restaurant-thumb" loading="lazy">
             </div>
             <div class="restaurant-body">
               <div class="restaurant-header-row">

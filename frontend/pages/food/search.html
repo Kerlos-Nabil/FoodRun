@@ -200,9 +200,9 @@
                 </div>
                 <div class="restaurant-cuisine">${r.cuisine}</div>
                 <div class="restaurant-meta">
-                  <span>⏱️ ${r.deliveryTime}–${r.deliveryTime + 10} min</span>
-                  <span class="fee-tag ${r.deliveryFee === 0 ? 'free' : ''}">
-                    ${r.deliveryFee === 0 ? 'Free Delivery' : `$${r.deliveryFee.toFixed(2)}`}
+                  <span>⏱️ ${r.deliveryTime || '25-35 min'}</span>
+                  <span class="fee-tag ${Number(r.deliveryFee) === 0 ? 'free' : ''}">
+                    ${Number(r.deliveryFee) === 0 ? 'Free Delivery' : `$${Number(r.deliveryFee).toFixed(2)}`}
                   </span>
                 </div>
               </div>

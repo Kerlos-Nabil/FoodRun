@@ -47,12 +47,6 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-xl);">
           <div style="display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding: 2px 0 6px 0; -webkit-overflow-scrolling: touch;" id="cuisineFilters">
             <button class="filter-pill-btn active" data-cuisine="all">All Cuisines</button>
-            <button class="filter-pill-btn" data-cuisine="burgers">Burgers</button>
-            <button class="filter-pill-btn" data-cuisine="japanese">Japanese</button>
-            <button class="filter-pill-btn" data-cuisine="pizza">Neapolitan</button>
-            <button class="filter-pill-btn" data-cuisine="french">French</button>
-            <button class="filter-pill-btn" data-cuisine="poke">Poke Bowls</button>
-            <button class="filter-pill-btn" data-cuisine="chicken">Hot Chicken</button>
           </div>
 
           <div style="display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
@@ -102,36 +96,63 @@
     const grid = document.getElementById('restaurantsGrid');
     const loading = document.getElementById('restaurantsLoading');
     const emptyState = document.getElementById('restaurantsEmpty');
-    const cuisineBtns = document.querySelectorAll('#cuisineFilters button');
+    const cuisineFiltersWrap = document.getElementById('cuisineFilters');
     const freeToggle = document.getElementById('freeDeliveryToggle');
     const sortSelect = document.getElementById('sortSelect');
     const resetBtn = document.getElementById('resetFiltersBtn');
 
-    let currentFilters = {
-      cuisine: 'all',
-      freeDelivery: false,
-      sortBy: 'rating'
-    };
+    let allRestaurants = [];
+    let selectedCuisine = 'all';
 
-    async function loadRestaurants() {
-      loading.style.display = 'flex';
-      grid.style.display = 'none';
+    function renderCuisinePills() {
+      const cuisines = [...new Set(allRestaurants.map(r => r.cuisine).filter(Boolean))];
+      cuisineFiltersWrap.innerHTML = `<button class="filter-pill-btn active" data-cuisine="all">All Cuisines</button>` +
+        cuisines.map(c => `<button class="filter-pill-btn" data-cuisine="${c}">${c}</button>`).join('');
+
+      cuisineFiltersWrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          cuisineFiltersWrap.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedCuisine = btn.dataset.cuisine;
+          renderRestaurants();
+        });
+      });
+    }
+
+    function renderRestaurants() {
+      let list = [...allRestaurants];
+
+      if (selectedCuisine !== 'all') {
+        list = list.filter(r => r.cuisine === selectedCuisine);
+      }
+      if (freeToggle.checked) {
+        list = list.filter(r => Number(r.deliveryFee) === 0);
+      }
+
+      const sortBy = sortSelect.value;
+      if (sortBy === 'fastest') {
+        list.sort((a, b) => (parseInt(a.deliveryTime, 10) || 30) - (parseInt(b.deliveryTime, 10) || 30));
+      } else if (sortBy === 'fee') {
+        list.sort((a, b) => Number(a.deliveryFee) - Number(b.deliveryFee));
+      } else {
+        list.sort((a, b) => Number(b.rating) - Number(a.rating));
+      }
+
+      if (list.length === 0) {
+        grid.style.display = 'none';
+        emptyState.style.display = 'block';
+        return;
+      }
+
       emptyState.style.display = 'none';
-
-      try {
-        const restaurants = await restaurantService.getAll(currentFilters);
-        loading.style.display = 'none';
-
-        if (!restaurants || restaurants.length === 0) {
-          emptyState.style.display = 'block';
-          return;
-        }
-
-        grid.innerHTML = restaurants.map(r => `
-          <article class="restaurant-card">
+      grid.innerHTML = list.map(r => {
+        const fee = Number(r.deliveryFee || 0);
+        const badgeText = r.badge || (r.isOpen === false ? 'Closed' : '');
+        return `
+          <article class="restaurant-card" onclick="window.location.href='details.html?id=${r.id}'" style="cursor: pointer;">
             <div class="restaurant-thumb-wrap">
-              <img src="${resolvePath(r.image)}" alt="${r.name}" class="restaurant-thumb" loading="lazy">
-              ${r.badge ? `<span class="restaurant-badge-tag accent" style="position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 700; background-color: var(--color-accent); color: #FFF;">${r.badge}</span>` : ''}
+              <img src="${resolvePath(r.image || 'assets/images/restaurant-1.jpg')}" alt="${r.name}" class="restaurant-thumb" loading="lazy">
+              ${badgeText ? `<span class="restaurant-badge-tag accent" style="position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 700; background-color: ${r.isOpen === false ? '#64748b' : 'var(--color-accent)'}; color: #FFF;">${badgeText}</span>` : ''}
             </div>
             <div class="restaurant-body">
               <div class="restaurant-header-row">
@@ -142,12 +163,12 @@
               </div>
               <div class="restaurant-cuisine">${r.cuisine}</div>
               <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: var(--space-md); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                ${r.description}
+                ${r.description || ''}
               </p>
               <div class="restaurant-meta">
-                <span>⏱️ ${r.deliveryTime}–${r.deliveryTime + 10} min</span>
-                <span class="fee-tag ${r.deliveryFee === 0 ? 'free' : ''}">
-                  ${r.deliveryFee === 0 ? 'Free Delivery' : `$${r.deliveryFee.toFixed(2)} Delivery`}
+                <span>⏱️ ${r.deliveryTime || '25-35 min'}</span>
+                <span class="fee-tag ${fee === 0 ? 'free' : ''}">
+                  ${fee === 0 ? 'Free Delivery' : `$${fee.toFixed(2)} Delivery`}
                 </span>
               </div>
               <div style="margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--border-subtle);">
@@ -157,44 +178,40 @@
               </div>
             </div>
           </article>
-        `).join('');
+        `;
+      }).join('');
 
-        grid.style.display = 'grid';
-      } catch (err) {
+      grid.style.display = 'grid';
+    }
+
+    async function loadRestaurants() {
+      loading.style.display = 'flex';
+      grid.style.display = 'none';
+      emptyState.style.display = 'none';
+
+      try {
+        allRestaurants = await restaurantService.getAll();
+        loading.style.display = 'none';
+        renderCuisinePills();
+        renderRestaurants();
+      } catch {
         loading.style.display = 'none';
         emptyState.style.display = 'block';
         emptyState.querySelector('.empty-state-title').textContent = 'Unable to load restaurants';
-        emptyState.querySelector('.empty-state-desc').textContent = 'Please check your connection or local dev server.';
+        emptyState.querySelector('.empty-state-desc').textContent = 'Please check your connection or backend API server.';
       }
     }
 
-    cuisineBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        cuisineBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilters.cuisine = btn.getAttribute('data-cuisine');
-        loadRestaurants();
-      });
-    });
-
-    freeToggle.addEventListener('change', () => {
-      currentFilters.freeDelivery = freeToggle.checked;
-      loadRestaurants();
-    });
-
-    sortSelect.addEventListener('change', () => {
-      currentFilters.sortBy = sortSelect.value;
-      loadRestaurants();
-    });
+    freeToggle.addEventListener('change', renderRestaurants);
+    sortSelect.addEventListener('change', renderRestaurants);
 
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
-        cuisineBtns.forEach(b => b.classList.remove('active'));
-        cuisineBtns[0].classList.add('active');
+        selectedCuisine = 'all';
+        cuisineFiltersWrap.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === 0));
         freeToggle.checked = false;
         sortSelect.value = 'rating';
-        currentFilters = { cuisine: 'all', freeDelivery: false, sortBy: 'rating' };
-        loadRestaurants();
+        renderRestaurants();
       });
     }
 

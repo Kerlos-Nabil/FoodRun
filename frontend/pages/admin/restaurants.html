@@ -48,13 +48,8 @@
         <div class="admin-toolbar">
           <div style="display: flex; gap: var(--space-md); flex-grow: 1; max-width: 600px; flex-wrap: wrap;">
             <input type="text" id="restaurantSearch" class="form-input" placeholder="Search kitchen name or cuisine..." style="flex: 1 1 200px;">
-            <select id="cuisineFilter" class="form-input" style="flex: 1 1 140px; min-height: 40px;">
+            <select id="cuisineFilter" class="form-input" style="flex: 1 1 160px; min-height: 40px;">
               <option value="all">All Cuisines</option>
-              <option value="italian">Italian</option>
-              <option value="japanese">Japanese</option>
-              <option value="american">American</option>
-              <option value="healthy">Healthy / Bowls</option>
-              <option value="french">French</option>
             </select>
           </div>
           <span id="restaurantCountBadge" class="badge badge-secondary">0 Kitchens</span>
@@ -90,50 +85,75 @@
     </div>
   </div>
 
-  <!-- Add Kitchen Dialog -->
-  <dialog id="restaurantDialog" class="admin-modal" style="max-width: 520px;">
-    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: var(--space-md);">Onboard New Kitchen Partner</h3>
+  <!-- Add / Edit Kitchen Dialog -->
+  <dialog id="restaurantDialog" class="admin-modal" style="max-width: 560px;">
+    <h3 id="restModalTitle" style="font-size: 1.25rem; font-weight: 700; margin-bottom: var(--space-md);">Onboard New Kitchen Partner</h3>
 
     <form id="restaurantForm">
-      <div class="form-group">
-        <label class="form-label" for="newRestName">Kitchen Name *</label>
-        <input type="text" id="newRestName" class="form-input" required placeholder="e.g. Saffron & Wood Trattoria">
-      </div>
+      <input type="hidden" id="restEditId">
 
       <div class="form-row" style="margin-bottom: var(--space-md);">
         <div class="form-group" style="flex: 1;">
-          <label class="form-label" for="newRestCuisine">Cuisine Style *</label>
-          <input type="text" id="newRestCuisine" class="form-input" required placeholder="e.g. Italian & Truffle">
+          <label class="form-label" for="restName">Kitchen Name *</label>
+          <input type="text" id="restName" class="form-input" required placeholder="e.g. Saffron & Wood Trattoria">
         </div>
         <div class="form-group" style="flex: 1;">
-          <label class="form-label" for="newRestTime">Est. Delivery (Mins)</label>
-          <input type="number" id="newRestTime" class="form-input" value="30" min="10">
+          <label class="form-label" for="restCuisine">Cuisine Style *</label>
+          <input type="text" id="restCuisine" class="form-input" required placeholder="e.g. Italian & Truffle">
         </div>
       </div>
 
       <div class="form-row" style="margin-bottom: var(--space-md);">
         <div class="form-group" style="flex: 1;">
-          <label class="form-label" for="newRestFee">Delivery Fee ($)</label>
-          <input type="number" id="newRestFee" class="form-input" step="0.5" value="0.00">
+          <label class="form-label" for="restAddress">Address *</label>
+          <input type="text" id="restAddress" class="form-input" required placeholder="e.g. 78 Grand St, NY 10013">
         </div>
         <div class="form-group" style="flex: 1;">
-          <label class="form-label" for="newRestMinOrder">Min Order ($)</label>
-          <input type="number" id="newRestMinOrder" class="form-input" value="25.00">
+          <label class="form-label" for="restPhone">Phone Number *</label>
+          <input type="tel" id="restPhone" class="form-input" required placeholder="+1 (212) 555-0188">
         </div>
       </div>
 
-      <div class="form-group">
-        <label class="form-label" for="newRestImage">Kitchen Photo</label>
-        <select id="newRestImage" class="form-select">
-          <option value="assets/images/restaurant-1.jpg">Artisanal Italian Kitchen Photo</option>
-          <option value="assets/images/restaurant-2.jpg">Japanese Sushi Omakase Photo</option>
-          <option value="assets/images/restaurant-3.jpg">Wood-Fired Pizza Kitchen Photo</option>
-        </select>
+      <div class="form-row" style="margin-bottom: var(--space-md);">
+        <div class="form-group" style="flex: 1;">
+          <label class="form-label" for="restTime">Delivery Window *</label>
+          <input type="text" id="restTime" class="form-input" required value="25-35 mins" placeholder="25-35 mins">
+        </div>
+        <div class="form-group" style="flex: 1;">
+          <label class="form-label" for="restFee">Delivery Fee ($)</label>
+          <input type="number" id="restFee" class="form-input" step="0.01" min="0" value="0.00">
+        </div>
+        <div class="form-group" style="flex: 1;">
+          <label class="form-label" for="restMinOrder">Min Order ($)</label>
+          <input type="number" id="restMinOrder" class="form-input" step="0.01" min="0" value="15.00">
+        </div>
       </div>
 
-      <div class="form-group" style="margin-bottom: var(--space-xl);">
-        <label class="form-label" for="newRestDesc">Description</label>
-        <textarea id="newRestDesc" rows="3" class="form-textarea" placeholder="Overview of kitchen heritage and master chef..."></textarea>
+      <div class="form-row" style="margin-bottom: var(--space-md);">
+        <div class="form-group" style="flex: 1;">
+          <label class="form-label" for="restImage">Kitchen Image Path / URL</label>
+          <input type="text" id="restImage" class="form-input" value="assets/images/restaurant-1.jpg" placeholder="assets/images/restaurant-1.jpg">
+        </div>
+        <div class="form-group" style="flex: 1;">
+          <label class="form-label" for="restBadge">Badge (Optional)</label>
+          <input type="text" id="restBadge" class="form-input" placeholder="e.g. Chef's Pick">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: var(--space-md);">
+        <label class="form-label" for="restDesc">Description</label>
+        <textarea id="restDesc" rows="2" class="form-textarea" placeholder="Overview of kitchen heritage and dishes..."></textarea>
+      </div>
+
+      <div style="display: flex; gap: var(--space-lg); margin-bottom: var(--space-xl); flex-wrap: wrap;">
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer;">
+          <input type="checkbox" id="restIsOpen" checked style="accent-color: var(--color-accent); width: 16px; height: 16px;">
+          <span>Open for Orders</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer;">
+          <input type="checkbox" id="restIsFeatured" style="accent-color: var(--color-accent); width: 16px; height: 16px;">
+          <span>Featured Kitchen</span>
+        </label>
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 10px;">
@@ -159,10 +179,40 @@
     const countBadge = document.getElementById('restaurantCountBadge');
     const dialog = document.getElementById('restaurantDialog');
     const form = document.getElementById('restaurantForm');
+    const modalTitle = document.getElementById('restModalTitle');
+    const editIdInput = document.getElementById('restEditId');
+
+    function populateCuisineFilter() {
+      const current = cuisineSelect.value;
+      const cuisines = [...new Set(allRestaurants.map(r => r.cuisine).filter(Boolean))];
+      cuisineSelect.innerHTML = `<option value="all">All Cuisines</option>` +
+        cuisines.map(c => `<option value="${c}">${c}</option>`).join('');
+      cuisineSelect.value = cuisines.includes(current) ? current : 'all';
+    }
 
     async function loadRestaurants() {
       allRestaurants = await restaurantService.getAll();
+      populateCuisineFilter();
       renderRestaurants();
+    }
+
+    function toUpdatePayload(r, overrides = {}) {
+      return {
+        name: r.name,
+        slug: r.slug || undefined,
+        description: r.description || null,
+        image: r.image || null,
+        cuisine: r.cuisine,
+        deliveryTime: r.deliveryTime || '25-35 mins',
+        deliveryFee: Number(r.deliveryFee) || 0,
+        minimumOrder: Number(r.minimumOrder) || 0,
+        badge: r.badge || null,
+        address: r.address || '',
+        phone: r.phone || '',
+        isFeatured: Boolean(r.isFeatured),
+        isOpen: r.isOpen !== false,
+        ...overrides
+      };
     }
 
     function renderRestaurants() {
@@ -171,7 +221,7 @@
 
       let filtered = allRestaurants;
       if (cui !== 'all') {
-        filtered = filtered.filter(r => r.cuisine.toLowerCase().includes(cui));
+        filtered = filtered.filter(r => r.cuisine === cui);
       }
       if (q) {
         filtered = filtered.filter(r =>
@@ -195,52 +245,117 @@
 
       tbody.innerHTML = filtered.map(r => {
         const isOpen = r.isOpen !== false;
+        const fee = Number(r.deliveryFee || 0);
         return `
           <tr>
             <td>
               <div style="display: flex; align-items: center; gap: 12px;">
-                <img src="../../${r.image}" alt="${r.name}" style="width: 44px; height: 44px; border-radius: var(--radius-sm); object-fit: cover;">
+                <img src="../../${r.image || 'assets/images/restaurant-1.jpg'}" alt="${r.name}" style="width: 44px; height: 44px; border-radius: var(--radius-sm); object-fit: cover;">
                 <div>
                   <div style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">${r.name}</div>
-                  <div style="font-size: 0.76rem; color: var(--text-muted); font-family: monospace;">${r.id}</div>
+                  <div style="font-size: 0.76rem; color: var(--text-muted); font-family: monospace;">${r.slug || r.id}</div>
                 </div>
               </div>
             </td>
             <td style="color: var(--text-secondary); font-size: 0.88rem;">${r.cuisine}</td>
             <td style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">⭐ ${r.rating}</td>
-            <td style="color: var(--text-muted); font-size: 0.86rem;">⏱️ ~${r.deliveryTime} mins</td>
+            <td style="color: var(--text-muted); font-size: 0.86rem;">⏱️ ${r.deliveryTime || '25-35 mins'}</td>
             <td style="font-weight: 600; color: var(--color-accent); font-size: 0.88rem;">
-              ${r.deliveryFee === 0 ? '<span style="color: var(--color-success);">FREE</span>' : formatCurrency(r.deliveryFee)}
+              ${fee === 0 ? '<span style="color: var(--color-success);">FREE</span>' : formatCurrency(fee)}
             </td>
             <td>
-              <button type="button" class="btn-toggle-open" data-id="${r.id}" data-status="${isOpen}" style="background: none; border: none; cursor: pointer; padding: 0;">
+              <button type="button" class="btn-toggle-open" data-id="${r.id}" style="background: none; border: none; cursor: pointer; padding: 0;">
                 ${isOpen ? '<span class="badge badge-success">Open for Orders</span>' : '<span class="badge badge-danger">Closed</span>'}
               </button>
             </td>
             <td style="text-align: right;">
-              <a href="../restaurants/details.html?id=${r.id}" target="_blank" class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
-                Live Menu ↗
-              </a>
+              <div style="display: flex; justify-content: flex-end; gap: 6px;">
+                <a href="../restaurants/details.html?id=${r.id}" target="_blank" class="btn-secondary" style="padding: 6px 10px; font-size: 0.8rem;">
+                  Menu ↗
+                </a>
+                <button type="button" class="btn-secondary btn-edit-rest" data-id="${r.id}" style="padding: 6px 10px; font-size: 0.8rem;">
+                  Edit ✏️
+                </button>
+                <button type="button" class="btn-secondary btn-del-rest" data-id="${r.id}" style="padding: 6px 10px; font-size: 0.8rem; color: var(--color-danger); border-color: rgba(248,113,113,0.3);">
+                  🗑️
+                </button>
+              </div>
             </td>
           </tr>
         `;
       }).join('');
 
-      // Bind toggle open
       document.querySelectorAll('.btn-toggle-open').forEach(btn => {
         btn.addEventListener('click', async (e) => {
           const id = e.currentTarget.dataset.id;
-          const current = e.currentTarget.dataset.status === 'true';
-          const newStatus = !current;
-          await restaurantService.update(id, { isOpen: newStatus });
-          showToast(`Kitchen status updated to: ${newStatus ? 'Open' : 'Closed'}`, 'info');
-          loadRestaurants();
+          const rest = allRestaurants.find(r => String(r.id) === String(id));
+          if (!rest) return;
+
+          const newStatus = !(rest.isOpen !== false);
+          try {
+            await restaurantService.update(id, toUpdatePayload(rest, { isOpen: newStatus }));
+            showToast(`Kitchen status updated to: ${newStatus ? 'Open' : 'Closed'}`, 'info');
+            loadRestaurants();
+          } catch (err) {
+            showToast(err.message || 'Failed to update kitchen status', 'error');
+          }
+        });
+      });
+
+      document.querySelectorAll('.btn-edit-rest').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.currentTarget.dataset.id;
+          const r = allRestaurants.find(item => String(item.id) === String(id));
+          if (!r) return;
+
+          editIdInput.value = r.id;
+          document.getElementById('restName').value = r.name || '';
+          document.getElementById('restCuisine').value = r.cuisine || '';
+          document.getElementById('restAddress').value = r.address || '';
+          document.getElementById('restPhone').value = r.phone || '';
+          document.getElementById('restTime').value = r.deliveryTime || '25-35 mins';
+          document.getElementById('restFee').value = Number(r.deliveryFee || 0);
+          document.getElementById('restMinOrder').value = Number(r.minimumOrder || 0);
+          document.getElementById('restImage').value = r.image || 'assets/images/restaurant-1.jpg';
+          document.getElementById('restBadge').value = r.badge || '';
+          document.getElementById('restDesc').value = r.description || '';
+          document.getElementById('restIsOpen').checked = r.isOpen !== false;
+          document.getElementById('restIsFeatured').checked = Boolean(r.isFeatured);
+
+          modalTitle.textContent = 'Edit Kitchen Partner';
+          dialog.showModal();
+        });
+      });
+
+      document.querySelectorAll('.btn-del-rest').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const id = e.currentTarget.dataset.id;
+          const r = allRestaurants.find(item => String(item.id) === String(id));
+          const name = r ? r.name : `ID ${id}`;
+
+          if (confirm(`Are you sure you want to permanently delete "${name}"?`)) {
+            try {
+              await restaurantService.delete(id);
+              showToast('Kitchen removed successfully', 'success');
+              loadRestaurants();
+            } catch (err) {
+              showToast(err.message || 'Failed to delete kitchen', 'error');
+            }
+          }
         });
       });
     }
 
     document.getElementById('btnOpenAddRestaurant').addEventListener('click', () => {
       form.reset();
+      editIdInput.value = '';
+      document.getElementById('restTime').value = '25-35 mins';
+      document.getElementById('restFee').value = '0.00';
+      document.getElementById('restMinOrder').value = '15.00';
+      document.getElementById('restImage').value = 'assets/images/restaurant-1.jpg';
+      document.getElementById('restIsOpen').checked = true;
+      document.getElementById('restIsFeatured').checked = false;
+      modalTitle.textContent = 'Onboard New Kitchen Partner';
       dialog.showModal();
     });
 
@@ -250,21 +365,38 @@
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const id = editIdInput.value;
+      const existing = id ? allRestaurants.find(r => String(r.id) === String(id)) : null;
+
       const payload = {
-        name: document.getElementById('newRestName').value.trim(),
-        cuisine: document.getElementById('newRestCuisine').value.trim(),
-        deliveryTime: parseInt(document.getElementById('newRestTime').value, 10) || 30,
-        deliveryFee: parseFloat(document.getElementById('newRestFee').value) || 0,
-        minimumOrder: parseFloat(document.getElementById('newRestMinOrder').value) || 20,
-        image: document.getElementById('newRestImage').value,
-        description: document.getElementById('newRestDesc').value.trim(),
-        isOpen: true
+        name: document.getElementById('restName').value.trim(),
+        slug: existing?.slug || undefined,
+        cuisine: document.getElementById('restCuisine').value.trim(),
+        address: document.getElementById('restAddress').value.trim(),
+        phone: document.getElementById('restPhone').value.trim(),
+        deliveryTime: document.getElementById('restTime').value.trim() || '25-35 mins',
+        deliveryFee: parseFloat(document.getElementById('restFee').value) || 0,
+        minimumOrder: parseFloat(document.getElementById('restMinOrder').value) || 0,
+        image: document.getElementById('restImage').value.trim() || null,
+        badge: document.getElementById('restBadge').value.trim() || null,
+        description: document.getElementById('restDesc').value.trim() || null,
+        isOpen: document.getElementById('restIsOpen').checked,
+        isFeatured: document.getElementById('restIsFeatured').checked
       };
 
-      await restaurantService.create(payload);
-      showToast('New kitchen onboarded successfully!', 'success');
-      dialog.close();
-      loadRestaurants();
+      try {
+        if (id) {
+          await restaurantService.update(id, payload);
+          showToast('Kitchen updated successfully!', 'success');
+        } else {
+          await restaurantService.create(payload);
+          showToast('New kitchen onboarded successfully!', 'success');
+        }
+        dialog.close();
+        loadRestaurants();
+      } catch (err) {
+        showToast(err.message || 'Failed to save kitchen', 'error');
+      }
     });
 
     searchInput.addEventListener('input', renderRestaurants);
