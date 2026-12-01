@@ -13,6 +13,7 @@
  * 7. Smooth scroll animations
  */
 
+import { categoryService } from './services/category-service.js';
 import { foodService } from './services/food-service.js';
 import { restaurantService } from './services/restaurant-service.js';
 import { cartService } from './services/cart-service.js';
@@ -259,13 +260,14 @@ import { APP_CONFIG } from './config/api-config.js';
 
     /**
      * Filters visible dish cards on the homepage by category
-     * @param {string} selectedCategory - Category slug ('all', 'burgers', 'pizza', etc.)
+     * @param {string} selectedCategory - Category slug or ID ('all', 'burgers', etc.)
      */
     function filterDishesByCategory(selectedCategory) {
       const dishCards = document.querySelectorAll('.dishes-grid .dish-card');
       dishCards.forEach(card => {
         const cardCategory = card.getAttribute('data-category');
-        if (selectedCategory === 'all' || cardCategory === selectedCategory) {
+        const cardCatId = card.getAttribute('data-category-id');
+        if (selectedCategory === 'all' || cardCategory === selectedCategory || cardCatId === selectedCategory) {
           card.style.display = 'flex';
         } else {
           card.style.display = 'none';
@@ -275,7 +277,7 @@ import { APP_CONFIG } from './config/api-config.js';
 
     // Add click event to each category tab
     categoryButtons.forEach(button => {
-      button.addEventListener('click', () => {
+      button.onclick = () => {
         const selectedCategory = button.getAttribute('data-category');
 
         // Update active class state on buttons
@@ -288,7 +290,7 @@ import { APP_CONFIG } from './config/api-config.js';
 
         // Filter the dish cards
         filterDishesByCategory(selectedCategory);
-      });
+      };
     });
   }
 
@@ -485,18 +487,56 @@ import { APP_CONFIG } from './config/api-config.js';
     });
 
     try {
-      // Fetch both foods and restaurants concurrently
-      const [foodsList, restaurantsList] = await Promise.all([
+      // Fetch categories, foods, and restaurants concurrently
+      const [categoriesList, foodsList, restaurantsList] = await Promise.all([
+        categoryService.getAll({ activeOnly: true }),
         foodService.getAll(),
         restaurantService.getAll()
       ]);
 
-      // 1. Populate Dishes Grid
+      // 1. Populate Category Scroll Bar dynamically
+      const categoryIdToSlugMap = {};
+      if (Array.isArray(categoriesList) && categoriesList.length > 0) {
+        categoriesList.forEach(c => {
+          if (c.id && c.slug) categoryIdToSlugMap[c.id] = c.slug;
+        });
+
+        const scrollContainer = document.querySelector('.categories-scroll');
+        if (scrollContainer) {
+          const currentActive = scrollContainer.querySelector('.category-item.active')?.getAttribute('data-category') || 'all';
+
+          let html = `
+            <button class="category-item ${currentActive === 'all' ? 'active' : ''}" data-category="all" role="tab" aria-selected="${currentActive === 'all'}">
+              <span>All</span>
+            </button>
+          `;
+
+          html += categoriesList.map(cat => {
+            const catKey = cat.slug || String(cat.id);
+            const isSelected = currentActive === catKey || currentActive === String(cat.id);
+            const thumbHtml = cat.image
+              ? `<img src="${cat.image}" alt="${cat.name}" class="category-thumb" onerror="this.style.display='none';">`
+              : (cat.icon ? `<span class="category-icon" style="font-size: 1.25rem; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;">${cat.icon}</span>` : '');
+
+            return `
+              <button class="category-item ${isSelected ? 'active' : ''}" data-category="${catKey}" data-category-id="${cat.id}" role="tab" aria-selected="${isSelected}">
+                ${thumbHtml}
+                <span>${cat.name}</span>
+              </button>
+            `;
+          }).join('');
+
+          scrollContainer.innerHTML = html;
+          setupCategoryTabs();
+        }
+      }
+
+      // 2. Populate Dishes Grid
       if (Array.isArray(foodsList) && foodsList.length > 0 && initialDishesGrid) {
         initialDishesGrid.innerHTML = foodsList.slice(0, 12).map(dish => {
-          const categorySlug = CATEGORY_SLUG_MAP[dish.categoryId] || dish.categorySlug || 'burgers';
+          const categorySlug = dish.categorySlug || categoryIdToSlugMap[dish.categoryId] || CATEGORY_SLUG_MAP[dish.categoryId] || 'all';
           return `
-            <article class="dish-card" data-id="${dish.id}" data-category="${categorySlug}" data-name="${dish.name}" data-price="${dish.price}" data-image="${dish.image}" data-restaurant-id="${dish.restaurantId || 'rest-1'}">
+            <article class="dish-card" data-id="${dish.id}" data-category="${categorySlug}" data-category-id="${dish.categoryId || ''}" data-name="${dish.name}" data-price="${dish.price}" data-image="${dish.image}" data-restaurant-id="${dish.restaurantId || 'rest-1'}">
               <div class="dish-thumb-wrap">
                 <img src="${dish.image}" alt="${dish.name}" class="dish-thumb" loading="lazy">
               </div>

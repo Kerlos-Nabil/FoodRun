@@ -50,15 +50,16 @@
               <thead>
                 <tr>
                   <th>Category</th>
-                  <th>Identifier</th>
+                  <th>Slug</th>
                   <th>Description</th>
                   <th>Dish Count</th>
+                  <th>Status</th>
                   <th style="text-align: right;">Actions</th>
                 </tr>
               </thead>
               <tbody id="categoriesTableBody">
                 <tr>
-                  <td colspan="5" style="text-align: center; padding: 32px;">Loading categories...</td>
+                  <td colspan="6" style="text-align: center; padding: 32px;">Loading categories...</td>
                 </tr>
               </tbody>
             </table>
@@ -94,9 +95,25 @@
         </div>
       </div>
 
-      <div class="form-group" style="margin-bottom: var(--space-xl);">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="catImage" class="form-label">Image Path / URL</label>
+          <input type="text" id="catImage" class="form-input" placeholder="assets/images/cat-burgers.jpg">
+        </div>
+        <div class="form-group">
+          <label for="catDisplayOrder" class="form-label">Display Order</label>
+          <input type="number" id="catDisplayOrder" class="form-input" value="0" min="0">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: var(--space-md);">
         <label for="catDesc" class="form-label">Description</label>
-        <textarea id="catDesc" rows="3" class="form-textarea" placeholder="Summary of this culinary classification..."></textarea>
+        <textarea id="catDesc" rows="2" class="form-textarea" placeholder="Summary of this culinary classification..."></textarea>
+      </div>
+
+      <div class="form-group" style="margin-bottom: var(--space-xl); display: flex; align-items: center; gap: 8px;">
+        <input type="checkbox" id="catIsActive" checked style="accent-color: var(--color-accent); width: 16px; height: 16px;">
+        <label for="catIsActive" style="font-size: 0.88rem; color: var(--text-primary); cursor: pointer; margin-bottom: 0;">Visible to customers on menus</label>
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 10px;">
@@ -123,7 +140,7 @@
     const editIdInput = document.getElementById('catEditId');
 
     async function loadCategories() {
-      allCategories = await categoryService.getAll();
+      allCategories = await categoryService.getAll({ activeOnly: false });
       renderTable();
     }
 
@@ -131,7 +148,7 @@
       if (allCategories.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" style="text-align: center; padding: 32px; color: var(--text-muted);">
+            <td colspan="6" style="text-align: center; padding: 32px; color: var(--text-muted);">
               No categories configured. Click "+ Add New Category" above.
             </td>
           </tr>
@@ -146,12 +163,20 @@
               <span style="font-size: 1.4rem; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: var(--bg-elevated); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
                 ${cat.icon || '🍽️'}
               </span>
-              <span style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">${cat.name}</span>
+              <div>
+                <span style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem; display: block;">${cat.name}</span>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">Order: ${cat.displayOrder || 0}</span>
+              </div>
             </div>
           </td>
-          <td><code style="color: var(--color-accent); font-size: 0.82rem;">${cat.id}</code></td>
-          <td style="color: var(--text-secondary); font-size: 0.88rem; max-width: 320px;">${cat.description || ''}</td>
+          <td><code style="color: var(--color-accent); font-size: 0.82rem;">${cat.slug || cat.id}</code></td>
+          <td style="color: var(--text-secondary); font-size: 0.88rem; max-width: 280px;">${cat.description || ''}</td>
           <td style="font-weight: 600; color: var(--text-primary);">${cat.count || 0} dishes</td>
+          <td>
+            <span style="font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; font-weight: 600; ${cat.isActive ? 'background: rgba(52,211,153,0.15); color: #34d399;' : 'background: rgba(148,163,184,0.15); color: #94a3b8;'}">
+              ${cat.isActive ? 'Active' : 'Hidden'}
+            </span>
+          </td>
           <td style="text-align: right;">
             <div style="display: flex; justify-content: flex-end; gap: 6px;">
               <button type="button" class="btn-secondary btn-edit-cat" data-id="${cat.id}" style="padding: 6px 12px; font-size: 0.8rem;">
@@ -168,12 +193,15 @@
       document.querySelectorAll('.btn-edit-cat').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const id = e.currentTarget.dataset.id;
-          const cat = allCategories.find(c => c.id === id);
+          const cat = allCategories.find(c => String(c.id) === String(id));
           if (cat) {
             editIdInput.value = cat.id;
             document.getElementById('catName').value = cat.name;
             document.getElementById('catIcon').value = cat.icon || '🍽️';
-            document.getElementById('catSlug').value = cat.slug || cat.id;
+            document.getElementById('catSlug').value = cat.slug || '';
+            document.getElementById('catImage').value = cat.image || '';
+            document.getElementById('catDisplayOrder').value = cat.displayOrder || 0;
+            document.getElementById('catIsActive').checked = cat.isActive !== false;
             document.getElementById('catDesc').value = cat.description || '';
             modalTitle.textContent = 'Edit Category';
             dialog.showModal();
@@ -184,16 +212,22 @@
       document.querySelectorAll('.btn-del-cat').forEach(btn => {
         btn.addEventListener('click', async (e) => {
           const id = e.currentTarget.dataset.id;
-          const products = await foodService.getByCategory(id);
-          if (products.length > 0) {
-            alert(`Cannot delete category "${id}": ${products.length} dishes currently belong to it. Please reassign those dishes first.`);
+          const cat = allCategories.find(c => String(c.id) === String(id));
+          const name = cat ? cat.name : `ID ${id}`;
+
+          if (cat && cat.count > 0) {
+            alert(`Cannot delete category "${name}": ${cat.count} dishes currently belong to it. Please reassign those dishes first.`);
             return;
           }
 
-          if (confirm('Are you sure you want to permanently delete this category?')) {
-            await categoryService.delete(id);
-            showToast('Category deleted', 'success');
-            loadCategories();
+          if (confirm(`Are you sure you want to permanently delete category "${name}"?`)) {
+            try {
+              await categoryService.delete(id);
+              showToast('Category deleted successfully', 'success');
+              loadCategories();
+            } catch (err) {
+              showToast(err.message || 'Failed to delete category', 'error');
+            }
           }
         });
       });
@@ -202,6 +236,9 @@
     document.getElementById('btnOpenAddModal').addEventListener('click', () => {
       form.reset();
       editIdInput.value = '';
+      document.getElementById('catIcon').value = '🍔';
+      document.getElementById('catDisplayOrder').value = 0;
+      document.getElementById('catIsActive').checked = true;
       modalTitle.textContent = 'Add New Category';
       dialog.showModal();
     });
@@ -215,21 +252,27 @@
       const id = editIdInput.value;
       const payload = {
         name: document.getElementById('catName').value.trim(),
-        icon: document.getElementById('catIcon').value.trim(),
-        slug: document.getElementById('catSlug').value.trim() || document.getElementById('catName').value.trim().toLowerCase().replace(/\s+/g, '-'),
-        description: document.getElementById('catDesc').value.trim()
+        icon: document.getElementById('catIcon').value.trim() || '🍽️',
+        slug: document.getElementById('catSlug').value.trim() || undefined,
+        description: document.getElementById('catDesc').value.trim() || null,
+        image: document.getElementById('catImage').value.trim() || null,
+        displayOrder: parseInt(document.getElementById('catDisplayOrder').value, 10) || 0,
+        isActive: document.getElementById('catIsActive').checked
       };
 
-      if (id) {
-        await categoryService.update(id, payload);
-        showToast('Category updated successfully!', 'success');
-      } else {
-        await categoryService.create(payload);
-        showToast('Category created successfully!', 'success');
+      try {
+        if (id) {
+          await categoryService.update(id, payload);
+          showToast('Category updated successfully!', 'success');
+        } else {
+          await categoryService.create(payload);
+          showToast('Category created successfully!', 'success');
+        }
+        dialog.close();
+        loadCategories();
+      } catch (err) {
+        showToast(err.message || 'Failed to save category', 'error');
       }
-
-      dialog.close();
-      loadCategories();
     });
 
     loadCategories();

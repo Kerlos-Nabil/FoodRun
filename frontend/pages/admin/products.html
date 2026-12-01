@@ -144,7 +144,7 @@
 
       let filtered = allProducts;
       if (cat !== 'all') {
-        filtered = filtered.filter(p => p.categoryId === cat);
+        filtered = filtered.filter(p => String(p.categoryId) === String(cat));
       }
       if (q) {
         filtered = filtered.filter(p => 

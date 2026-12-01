@@ -193,8 +193,8 @@
           document.getElementById('prodDesc').value = dish.description;
           document.getElementById('prodPrice').value = dish.price;
           document.getElementById('prodPrepTime').value = dish.preparationTime || 20;
-          document.getElementById('prodCategory').value = dish.categoryId || 'cat-1';
-          document.getElementById('prodRestaurant').value = dish.restaurantId || 'rest-1';
+          document.getElementById('prodCategory').value = dish.categoryId || (categories[0]?.id ?? 1);
+          document.getElementById('prodRestaurant').value = dish.restaurantId || (restaurants[0]?.id ?? 1);
           document.getElementById('prodIngredients').value = (dish.ingredients || []).join(', ');
           document.getElementById('prodImage').value = dish.image || 'assets/images/dish-1.jpg';
           document.getElementById('prodAvailable').checked = dish.isAvailable !== false;
@@ -218,8 +218,8 @@
         description: document.getElementById('prodDesc').value.trim(),
         price: parseFloat(document.getElementById('prodPrice').value) || 20,
         preparationTime: parseInt(document.getElementById('prodPrepTime').value, 10) || 20,
-        categoryId: document.getElementById('prodCategory').value,
-        restaurantId: document.getElementById('prodRestaurant').value,
+        categoryId: parseInt(document.getElementById('prodCategory').value, 10) || 1,
+        restaurantId: parseInt(document.getElementById('prodRestaurant').value, 10) || 1,
         ingredients: ingredientsList,
         image: document.getElementById('prodImage').value,
         isAvailable: document.getElementById('prodAvailable').checked,
