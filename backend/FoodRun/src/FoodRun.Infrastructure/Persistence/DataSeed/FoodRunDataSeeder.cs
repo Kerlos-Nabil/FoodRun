@@ -1,7 +1,6 @@
 using FoodRun.Application.Common.Constants;
 using FoodRun.Domain.Entities;
 using FoodRun.Domain.Enums;
-using FoodRun.Domain.ValueObjects;
 using FoodRun.Infrastructure.Identity.Models;
 using FoodRun.Infrastructure.Persistence.Context;
 using Microsoft.AspNetCore.Identity;
@@ -473,9 +472,17 @@ public class FoodRunDataSeeder
             Total = 28.74m,
             Status = OrderStatus.Preparing,
             PaymentMethod = PaymentMethod.Card,
-            ShippingAddress = new ShippingAddress(
-                "244 Madison Ave", "The Madison Loft", "Suite 8B", "New York, NY 10016", "Manhattan", "+1 (212) 555-0199", "Ring bell #8B"),
-            Courier = new CourierInfo(CourierUserId, "David Kim", "+1 (212) 555-0182", "Electric Cargo Scooter #12"),
+            ShippingStreet = "244 Madison Ave",
+            ShippingBuilding = "The Madison Loft",
+            ShippingApartment = "Suite 8B",
+            ShippingCity = "New York, NY 10016",
+            ShippingArea = "Manhattan",
+            ShippingPhone = "+1 (212) 555-0199",
+            ShippingDeliveryNotes = "Ring bell #8B",
+            CourierId = CourierUserId,
+            CourierName = "David Kim",
+            CourierPhone = "+1 (212) 555-0182",
+            CourierVehicleType = "Electric Cargo Scooter #12",
             Items =
             [
                 new OrderItem
@@ -503,9 +510,17 @@ public class FoodRunDataSeeder
             Total = 48.40m,
             Status = OrderStatus.Delivered,
             PaymentMethod = PaymentMethod.CashOnDelivery,
-            ShippingAddress = new ShippingAddress(
-                "244 Madison Ave", "The Madison Loft", "Suite 8B", "New York, NY 10016", "Manhattan", "+1 (212) 555-0199", "Ring bell #8B"),
-            Courier = new CourierInfo(CourierUserId, "David Kim", "+1 (212) 555-0182", "Electric Cargo Scooter #12"),
+            ShippingStreet = "244 Madison Ave",
+            ShippingBuilding = "The Madison Loft",
+            ShippingApartment = "Suite 8B",
+            ShippingCity = "New York, NY 10016",
+            ShippingArea = "Manhattan",
+            ShippingPhone = "+1 (212) 555-0199",
+            ShippingDeliveryNotes = "Ring bell #8B",
+            CourierId = CourierUserId,
+            CourierName = "David Kim",
+            CourierPhone = "+1 (212) 555-0182",
+            CourierVehicleType = "Electric Cargo Scooter #12",
             DeliveredAtUtc = DateTime.UtcNow.AddHours(-4),
             Items =
             [

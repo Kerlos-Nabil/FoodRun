@@ -1,4 +1,3 @@
-using System.Reflection;
 using FoodRun.Domain.Entities;
 using FoodRun.Infrastructure.Identity.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -22,9 +21,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-
-        // Apply entity configurations (Order Owned Value Objects)
-        builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         // Configure User relationships to Orders, Addresses, and Notifications
         builder.Entity<Order>()

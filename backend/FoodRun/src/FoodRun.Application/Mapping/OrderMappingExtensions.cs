@@ -21,16 +21,16 @@ public static class OrderMappingExtensions
             order.Status,
             order.PaymentMethod,
             new ShippingAddressDto(
-                order.ShippingAddress?.Street ?? string.Empty,
-                order.ShippingAddress?.Building,
-                order.ShippingAddress?.Apartment,
-                order.ShippingAddress?.City ?? string.Empty,
-                order.ShippingAddress?.Area,
-                order.ShippingAddress?.Phone ?? string.Empty,
-                order.ShippingAddress?.DeliveryNotes
+                order.ShippingStreet,
+                order.ShippingBuilding,
+                order.ShippingApartment,
+                order.ShippingCity,
+                order.ShippingArea,
+                order.ShippingPhone,
+                order.ShippingDeliveryNotes
             ),
-            order.Courier != null
-                ? new CourierInfoDto(order.Courier.CourierId, order.Courier.Name, order.Courier.Phone, order.Courier.VehicleType)
+            !string.IsNullOrWhiteSpace(order.CourierName) || !string.IsNullOrWhiteSpace(order.CourierPhone) || !string.IsNullOrWhiteSpace(order.CourierId)
+                ? new CourierInfoDto(order.CourierId, order.CourierName ?? string.Empty, order.CourierPhone ?? string.Empty, order.CourierVehicleType)
                 : null,
             order.CreatedAtUtc,
             order.DeliveredAtUtc,

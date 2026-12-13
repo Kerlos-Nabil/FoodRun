@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using FoodRun.Domain.Enums;
-using FoodRun.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Domain.Entities;
@@ -51,9 +50,45 @@ public class Order
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.CashOnDelivery;
 
-    // Owned Value Objects (Snapshots)
-    public ShippingAddress ShippingAddress { get; set; } = null!;
-    public CourierInfo? Courier { get; set; }
+    // Shipping Address Snapshot
+    [Required]
+    [MaxLength(200)]
+    public string ShippingStreet { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(100)]
+    public string ShippingBuilding { get; set; } = string.Empty;
+
+    [MaxLength(50)]
+    public string? ShippingApartment { get; set; }
+
+    [Required]
+    [MaxLength(100)]
+    public string ShippingCity { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(100)]
+    public string ShippingArea { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(50)]
+    public string ShippingPhone { get; set; } = string.Empty;
+
+    [MaxLength(500)]
+    public string? ShippingDeliveryNotes { get; set; }
+
+    // Courier Snapshot
+    [MaxLength(450)]
+    public string? CourierId { get; set; }
+
+    [MaxLength(100)]
+    public string? CourierName { get; set; }
+
+    [MaxLength(50)]
+    public string? CourierPhone { get; set; }
+
+    [MaxLength(50)]
+    public string? CourierVehicleType { get; set; }
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAtUtc { get; set; }

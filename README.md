@@ -34,7 +34,7 @@ flowchart LR
     API["FoodRun.API\nControllers, CORS, Swagger,\nValidationFilter, GlobalExceptionMiddleware"]
     App["FoodRun.Application\nFeature Services, DTOs,\nFluentValidation, Mapping"]
     Infra["FoodRun.Infrastructure\nEF Core 10.0.15, Identity,\nJWT Generator, DataSeeder"]
-    Domain["FoodRun.Domain\nEntities, Enums, ValueObjects"]
+    Domain["FoodRun.Domain\nEntities & Enums"]
     DB[("SQL Server\n(FoodRun DB)")]
 
     Client -- "HTTP + JWT Bearer\n(ApiResponse / ErrorResponse)" --> API
@@ -83,22 +83,17 @@ FoodRun/
 │       └── src/
 │           ├── FoodRun.Domain/                                   # Enterprise Domain Layer (zero infrastructure lock-in)
 │           │   ├── FoodRun.Domain.csproj
-│           │   ├── Common/
-│           │   │   └── ValueObject.cs                            # Base value object equality contract
 │           │   ├── Entities/
 │           │   │   ├── Address.cs                                # Saved customer delivery address
 │           │   │   ├── Category.cs                               # Food category entity
 │           │   │   ├── Food.cs                                   # Menu dish entity
 │           │   │   ├── Notification.cs                           # User alert / notification entity
-│           │   │   ├── Order.cs                                  # Order aggregate root
+│           │   │   ├── Order.cs                                  # Order entity with shipping & courier snapshot fields
 │           │   │   ├── OrderItem.cs                              # Order line-item entity
 │           │   │   └── Restaurant.cs                             # Partner kitchen entity
-│           │   ├── Enums/
-│           │   │   ├── OrderStatus.cs                            # Pending, Preparing, OutForDelivery, Delivered, Cancelled
-│           │   │   └── PaymentMethod.cs                          # CashOnDelivery, Card, Online
-│           │   └── ValueObjects/
-│           │       ├── CourierInfo.cs                            # Embedded courier details
-│           │       └── ShippingAddress.cs                        # Embedded order delivery snapshot
+│           │   └── Enums/
+│           │       ├── OrderStatus.cs                            # Pending, Preparing, OutForDelivery, Delivered, Cancelled
+│           │       └── PaymentMethod.cs                          # CashOnDelivery, Card, Online
 │           │
 │           ├── FoodRun.Application/                              # Application Layer (Use Cases, DTOs, Validators)
 │           │   ├── FoodRun.Application.csproj
@@ -139,7 +134,6 @@ FoodRun/
 │           │   │   └── Settings/AdminSeedSettings.cs             # Default admin configuration options
 │           │   ├── Migrations/                                   # EF Core SQL Server schema migrations & snapshot
 │           │   ├── Persistence/
-│           │   │   ├── Configurations/OrderConfiguration.cs      # Owned value-object & column precision mappings
 │           │   │   ├── Context/ApplicationDbContext.cs           # EF Core IdentityDbContext
 │           │   │   ├── DataSeed/FoodRunDataSeeder.cs             # Automatic startup roles, catalog, orders & users seeder
 │           │   │   └── Repositories/                             # GenericRepository, UnitOfWork & 6 entity repositories

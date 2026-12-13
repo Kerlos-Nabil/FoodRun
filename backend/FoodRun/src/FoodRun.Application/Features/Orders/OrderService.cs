@@ -5,7 +5,6 @@ using FoodRun.Application.Features.Orders.Dtos;
 using FoodRun.Application.Mapping;
 using FoodRun.Domain.Entities;
 using FoodRun.Domain.Enums;
-using FoodRun.Domain.ValueObjects;
 
 namespace FoodRun.Application.Features.Orders;
 
@@ -207,15 +206,13 @@ public class OrderService : IOrderService
             Total = total,
             Status = OrderStatus.Pending,
             PaymentMethod = request.PaymentMethod,
-            ShippingAddress = new ShippingAddress(
-                request.ShippingAddress.Street ?? string.Empty,
-                request.ShippingAddress.Building ?? string.Empty,
-                request.ShippingAddress.Apartment,
-                request.ShippingAddress.City ?? string.Empty,
-                request.ShippingAddress.Area ?? string.Empty,
-                request.ShippingAddress.Phone ?? string.Empty,
-                request.ShippingAddress.DeliveryNotes
-            ),
+            ShippingStreet = request.ShippingAddress.Street ?? string.Empty,
+            ShippingBuilding = request.ShippingAddress.Building ?? string.Empty,
+            ShippingApartment = request.ShippingAddress.Apartment,
+            ShippingCity = request.ShippingAddress.City ?? string.Empty,
+            ShippingArea = request.ShippingAddress.Area ?? string.Empty,
+            ShippingPhone = request.ShippingAddress.Phone ?? string.Empty,
+            ShippingDeliveryNotes = request.ShippingAddress.DeliveryNotes,
             Items = orderItems
         };
 
@@ -255,12 +252,10 @@ public class OrderService : IOrderService
 
         if (request.Courier is not null)
         {
-            order.Courier = new CourierInfo(
-                request.Courier.CourierId,
-                request.Courier.Name,
-                request.Courier.Phone,
-                request.Courier.VehicleType
-            );
+            order.CourierId = request.Courier.CourierId;
+            order.CourierName = request.Courier.Name;
+            order.CourierPhone = request.Courier.Phone;
+            order.CourierVehicleType = request.Courier.VehicleType;
         }
 
         await _orderRepository.UpdateAsync(order, cancellationToken);

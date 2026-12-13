@@ -12,24 +12,19 @@ backend/
 └── FoodRun/
     ├── FoodRun.sln                                               # .NET 10 Solution
     └── src/
-        ├── FoodRun.Domain/                                       # Core Domain Layer (entities, enums, value objects)
+        ├── FoodRun.Domain/                                       # Core Domain Layer (entities & enums)
         │   ├── FoodRun.Domain.csproj                             # net10.0, Microsoft.EntityFrameworkCore.Abstractions 10.0.15
-        │   ├── Common/
-        │   │   └── ValueObject.cs                                # Equality contract for owned value objects
         │   ├── Entities/
         │   │   ├── Address.cs                                    # Delivery address entity
         │   │   ├── Category.cs                                   # Culinary category entity
         │   │   ├── Food.cs                                       # Menu dish entity
         │   │   ├── Notification.cs                               # User notification entity
-        │   │   ├── Order.cs                                      # Order aggregate root
+        │   │   ├── Order.cs                                      # Order entity with shipping & courier snapshot fields
         │   │   ├── OrderItem.cs                                  # Order line item entity
         │   │   └── Restaurant.cs                                 # Partner kitchen entity
-        │   ├── Enums/
-        │   │   ├── OrderStatus.cs                                # Pending, Preparing, OutForDelivery, Delivered, Cancelled
-        │   │   └── PaymentMethod.cs                              # CashOnDelivery, Card, Online
-        │   └── ValueObjects/
-        │       ├── CourierInfo.cs                                # Owned courier info snapshot
-        │       └── ShippingAddress.cs                            # Owned shipping address snapshot
+        │   └── Enums/
+        │       ├── OrderStatus.cs                                # Pending, Preparing, OutForDelivery, Delivered, Cancelled
+        │       └── PaymentMethod.cs                              # CashOnDelivery, Card, Online
         │
         ├── FoodRun.Application/                                  # Application Layer (services, DTOs, validators, mapping)
         │   ├── FoodRun.Application.csproj                        # net10.0, FluentValidation 12.2.0
@@ -79,7 +74,6 @@ backend/
         │   │   ├── 20261128234822_InitialCreate.Designer.cs
         │   │   └── ApplicationDbContextModelSnapshot.cs
         │   ├── Persistence/
-        │   │   ├── Configurations/OrderConfiguration.cs          # Order owned types & decimal column mappings
         │   │   ├── Context/ApplicationDbContext.cs               # EF Core IdentityDbContext
         │   │   ├── DataSeed/FoodRunDataSeeder.cs                 # Automatic startup seed data
         │   │   └── Repositories/                                 # GenericRepository, UnitOfWork & 6 repositories
