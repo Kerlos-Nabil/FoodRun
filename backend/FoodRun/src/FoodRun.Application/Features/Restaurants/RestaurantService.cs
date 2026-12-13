@@ -1,40 +1,40 @@
-using System.Text.RegularExpressions;
-using FoodRun.Application.Common.Interfaces.Repositories;
+using FoodRun.Application.Common.Exceptions;
+using FoodRun.Application.Common.Helpers;
+using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Common.Models;
 using FoodRun.Application.Features.Restaurants.Dtos;
 using FoodRun.Application.Mapping;
 using FoodRun.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Application.Features.Restaurants;
 
 public class RestaurantService : IRestaurantService
 {
-    private readonly IRestaurantRepository _restaurantRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IApplicationDbContext _dbContext;
 
-    public RestaurantService(IRestaurantRepository restaurantRepository, IUnitOfWork unitOfWork)
+    public RestaurantService(IApplicationDbContext dbContext)
     {
-        _restaurantRepository = restaurantRepository;
-        _unitOfWork = unitOfWork;
+        _dbContext = dbContext;
     }
 
     public async Task<PagedResult<RestaurantSummaryDto>> GetAllAsync(
         RestaurantFilterParams filterParams,
         CancellationToken cancellationToken = default)
     {
-        var restaurants = await _restaurantRepository.ListAllAsync(cancellationToken);
-        var query = restaurants.AsQueryable();
+        var query = _dbContext.Restaurants.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(filterParams.Cuisine))
         {
-            query = query.Where(r => r.Cuisine.Equals(filterParams.Cuisine, StringComparison.OrdinalIgnoreCase));
+            var cuisine = filterParams.Cuisine.Trim().ToLower();
+            query = query.Where(r => r.Cuisine.ToLower() == cuisine);
         }
 
         if (!string.IsNullOrWhiteSpace(filterParams.Search))
         {
             var search = filterParams.Search.Trim();
-            query = query.Where(r => r.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                                     (!string.IsNullOrEmpty(r.Description) && r.Description.Contains(search, StringComparison.OrdinalIgnoreCase)));
+            query = query.Where(r => r.Name.Contains(search) ||
+                                     (r.Description != null && r.Description.Contains(search)));
         }
 
         if (filterParams.MinRating.HasValue)
@@ -42,59 +42,64 @@ public class RestaurantService : IRestaurantService
             query = query.Where(r => r.Rating >= filterParams.MinRating.Value);
         }
 
-        if (filterParams.FeaturedOnly.HasValue && filterParams.FeaturedOnly.Value)
+        if (filterParams.FeaturedOnly == true)
         {
             query = query.Where(r => r.IsFeatured);
         }
 
-        if (filterParams.IsOpenOnly.HasValue && filterParams.IsOpenOnly.Value)
+        if (filterParams.IsOpenOnly == true)
         {
             query = query.Where(r => r.IsOpen);
         }
 
-        var totalCount = query.Count();
-        var items = query
+        var pageNumber = Math.Max(1, filterParams.PageNumber);
+        var pageSize = Math.Clamp(filterParams.PageSize, 1, 100);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var restaurants = await query
             .OrderByDescending(r => r.Rating)
             .ThenBy(r => r.Name)
-            .Skip((filterParams.PageNumber - 1) * filterParams.PageSize)
-            .Take(filterParams.PageSize)
-            .Select(r => r.ToSummaryDto())
-            .ToList();
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
 
-        return new PagedResult<RestaurantSummaryDto>(items, totalCount, filterParams.PageNumber, filterParams.PageSize);
+        return new PagedResult<RestaurantSummaryDto>(
+            restaurants.Select(r => r.ToSummaryDto()).ToList(),
+            totalCount,
+            pageNumber,
+            pageSize);
     }
 
     public async Task<RestaurantDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        var restaurant = await _restaurantRepository.GetWithFoodsAsync(id, cancellationToken);
-        if (restaurant is null)
-        {
-            throw new KeyNotFoundException($"Restaurant with ID '{id}' was not found.");
-        }
+        var restaurant = await _dbContext.Restaurants
+            .AsNoTracking()
+            .Include(r => r.Foods)
+            .ThenInclude(f => f.Category)
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Restaurant with ID '{id}' was not found.");
 
         return restaurant.ToDto();
     }
 
     public async Task<RestaurantDto> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
     {
-        var restaurant = await _restaurantRepository.GetBySlugAsync(slug, cancellationToken);
-        if (restaurant is null)
-        {
-            throw new KeyNotFoundException($"Restaurant with slug '{slug}' was not found.");
-        }
+        var normalized = slug.Trim().ToLower();
+        var restaurant = await _dbContext.Restaurants
+            .AsNoTracking()
+            .Include(r => r.Foods)
+            .ThenInclude(f => f.Category)
+            .FirstOrDefaultAsync(r => r.Slug.ToLower() == normalized, cancellationToken)
+            ?? throw new NotFoundException($"Restaurant with slug '{slug}' was not found.");
 
-        var withFoods = await _restaurantRepository.GetWithFoodsAsync(restaurant.Id, cancellationToken);
-        return (withFoods ?? restaurant).ToDto();
+        return restaurant.ToDto();
     }
 
     public async Task<RestaurantDto> CreateAsync(CreateRestaurantRequest request, CancellationToken cancellationToken = default)
     {
-        var slug = string.IsNullOrWhiteSpace(request.Slug)
-            ? Slugify(request.Name)
-            : Slugify(request.Slug);
+        var slug = SlugHelper.Slugify(string.IsNullOrWhiteSpace(request.Slug) ? request.Name : request.Slug, "restaurant");
 
-        var slugExists = await _restaurantRepository.ExistsAsync(r => r.Slug == slug, cancellationToken);
-        if (slugExists)
+        if (await _dbContext.Restaurants.AnyAsync(r => r.Slug == slug, cancellationToken))
         {
             slug = $"{slug}-{Guid.NewGuid().ToString()[..6]}";
         }
@@ -118,30 +123,26 @@ public class RestaurantService : IRestaurantService
             ReviewCount = 0
         };
 
-        await _restaurantRepository.AddAsync(restaurant, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        _dbContext.Restaurants.Add(restaurant);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
         return restaurant.ToDto();
     }
 
     public async Task<RestaurantDto> UpdateAsync(int id, UpdateRestaurantRequest request, CancellationToken cancellationToken = default)
     {
-        var restaurant = await _restaurantRepository.GetWithFoodsAsync(id, cancellationToken);
-        if (restaurant is null)
-        {
-            throw new KeyNotFoundException($"Restaurant with ID '{id}' was not found.");
-        }
+        var restaurant = await _dbContext.Restaurants
+            .Include(r => r.Foods)
+            .ThenInclude(f => f.Category)
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Restaurant with ID '{id}' was not found.");
 
-        var slug = string.IsNullOrWhiteSpace(request.Slug)
-            ? Slugify(request.Name)
-            : Slugify(request.Slug);
-
+        var slug = SlugHelper.Slugify(string.IsNullOrWhiteSpace(request.Slug) ? request.Name : request.Slug, "restaurant");
         if (slug != restaurant.Slug)
         {
-            var slugExists = await _restaurantRepository.ExistsAsync(r => r.Slug == slug && r.Id != id, cancellationToken);
-            if (slugExists)
+            if (await _dbContext.Restaurants.AnyAsync(r => r.Slug == slug && r.Id != id, cancellationToken))
             {
-                throw new InvalidOperationException($"Restaurant with slug '{slug}' already exists.");
+                throw new ConflictException($"Restaurant with slug '{slug}' already exists.");
             }
             restaurant.Slug = slug;
         }
@@ -159,29 +160,22 @@ public class RestaurantService : IRestaurantService
         restaurant.IsFeatured = request.IsFeatured;
         restaurant.IsOpen = request.IsOpen;
 
-        await _restaurantRepository.UpdateAsync(restaurant, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
         return restaurant.ToDto();
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        var restaurant = await _restaurantRepository.GetByIdAsync(id, cancellationToken);
-        if (restaurant is null)
+        var restaurant = await _dbContext.Restaurants.FirstOrDefaultAsync(r => r.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Restaurant with ID '{id}' was not found.");
+
+        if (await _dbContext.Orders.AnyAsync(o => o.RestaurantId == id, cancellationToken))
         {
-            throw new KeyNotFoundException($"Restaurant with ID '{id}' was not found.");
+            throw new ConflictException($"Cannot delete restaurant '{restaurant.Name}' because existing orders reference it.");
         }
 
-        await _restaurantRepository.DeleteAsync(restaurant, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-    }
-
-    private static string Slugify(string text)
-    {
-        var slug = text.Trim().ToLowerInvariant();
-        slug = Regex.Replace(slug, @"[^a-z0-9\s-]", "");
-        slug = Regex.Replace(slug, @"\s+", "-").Trim('-');
-        return string.IsNullOrEmpty(slug) ? "restaurant" : slug;
+        _dbContext.Restaurants.Remove(restaurant);
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

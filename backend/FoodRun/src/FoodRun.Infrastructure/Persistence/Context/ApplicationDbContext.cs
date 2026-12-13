@@ -1,4 +1,4 @@
-using System.Reflection;
+using FoodRun.Application.Common.Interfaces;
 using FoodRun.Domain.Entities;
 using FoodRun.Infrastructure.Identity.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Infrastructure.Persistence.Context;
 
-public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplicationDbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {
@@ -19,12 +19,24 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<OrderItem> OrderItems { get; set; }
     public DbSet<Address> Addresses { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        foreach (var entry in ChangeTracker.Entries().Where(e => e.State == EntityState.Modified))
+        {
+            var updatedAt = entry.Properties.FirstOrDefault(p => p.Metadata.Name == "UpdatedAtUtc");
+            if (updatedAt is not null && updatedAt.Metadata.ClrType == typeof(DateTime?))
+            {
+                updatedAt.CurrentValue = now;
+            }
+        }
+
+        return base.SaveChangesAsync(cancellationToken);
+    }
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-
-        // Apply entity configurations (Order Owned Value Objects)
-        builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         // Configure User relationships to Orders, Addresses, and Notifications
         builder.Entity<Order>()

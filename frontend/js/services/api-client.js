@@ -77,8 +77,8 @@ class ApiClient {
     try {
       const response = await fetch(url, fetchConfig);
 
-      // Handle 401 Unauthorized session expiration
-      if (response.status === 401) {
+      // Handle 401 Unauthorized session expiration (skip login/logout endpoints)
+      if (response.status === 401 && !endpoint.startsWith('/auth/login') && !endpoint.startsWith('/auth/logout')) {
         window.dispatchEvent(new CustomEvent('foodrun:unauthorized', { detail: { url } }));
       }
 

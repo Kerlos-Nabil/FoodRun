@@ -1,85 +1,64 @@
 using FoodRun.Application.Common.Constants;
+using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
-using FoodRun.Application.Common.Interfaces.Repositories;
 using FoodRun.Application.Features.Addresses.Dtos;
 using FoodRun.Application.Mapping;
 using FoodRun.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Application.Features.Addresses;
 
 public class AddressService : IAddressService
 {
-    private readonly IAddressRepository _addressRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IApplicationDbContext _dbContext;
     private readonly ICurrentUserService _currentUserService;
 
-    public AddressService(
-        IAddressRepository addressRepository,
-        IUnitOfWork unitOfWork,
-        ICurrentUserService currentUserService)
+    public AddressService(IApplicationDbContext dbContext, ICurrentUserService currentUserService)
     {
-        _addressRepository = addressRepository;
-        _unitOfWork = unitOfWork;
+        _dbContext = dbContext;
         _currentUserService = currentUserService;
     }
 
     public async Task<IReadOnlyList<AddressDto>> GetByUserIdAsync(string? userId, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
-
-        var currentUserId = _currentUserService.UserId;
+        var currentUserId = _currentUserService.RequireUserId();
         var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
         var targetUserId = (isAdmin && !string.IsNullOrWhiteSpace(userId)) ? userId : currentUserId;
 
-        var addresses = await _addressRepository.GetByUserIdAsync(targetUserId, cancellationToken);
+        var addresses = await _dbContext.Addresses
+            .AsNoTracking()
+            .Where(a => a.UserId == targetUserId)
+            .OrderByDescending(a => a.IsDefault)
+            .ThenByDescending(a => a.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+
         return addresses.Select(a => a.ToDto()).ToList();
     }
 
     public async Task<AddressDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
+        var currentUserId = _currentUserService.RequireUserId();
+        var address = await _dbContext.Addresses
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Address with ID '{id}' was not found.");
 
-        var address = await _addressRepository.GetByIdAsync(id, cancellationToken);
-        if (address is null)
-        {
-            throw new KeyNotFoundException($"Address with ID '{id}' was not found.");
-        }
-
-        var currentUserId = _currentUserService.UserId;
-        var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
-
-        if (!isAdmin && !string.Equals(address.UserId, currentUserId, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new UnauthorizedAccessException("You do not have permission to view this address.");
-        }
-
+        EnsureAddressAccess(address, currentUserId, "view");
         return address.ToDto();
     }
 
     public async Task<AddressDto> CreateAsync(CreateAddressRequest request, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
+        var currentUserId = _currentUserService.RequireUserId();
+        var existing = await _dbContext.Addresses
+            .Where(a => a.UserId == currentUserId)
+            .ToListAsync(cancellationToken);
 
-        var currentUserId = _currentUserService.UserId;
-        var existing = await _addressRepository.GetByUserIdAsync(currentUserId, cancellationToken);
-
-        // If this is set as default, reset previous default
-        if (request.IsDefault && existing.Any())
+        if (request.IsDefault)
         {
-            var currentDefault = await _addressRepository.GetDefaultByUserIdAsync(currentUserId, cancellationToken);
-            if (currentDefault is not null)
+            foreach (var item in existing.Where(a => a.IsDefault))
             {
-                currentDefault.IsDefault = false;
-                await _addressRepository.UpdateAsync(currentDefault, cancellationToken);
+                item.IsDefault = false;
             }
         }
 
@@ -95,37 +74,33 @@ public class AddressService : IAddressService
             City = request.City,
             Area = request.Area,
             DeliveryNotes = request.DeliveryNotes,
-            IsDefault = !existing.Any() || request.IsDefault
+            IsDefault = existing.Count == 0 || request.IsDefault
         };
 
-        var created = await _addressRepository.AddAsync(address, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        _dbContext.Addresses.Add(address);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return created.ToDto();
+        return address.ToDto();
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
+        var currentUserId = _currentUserService.RequireUserId();
+        var address = await _dbContext.Addresses.FirstOrDefaultAsync(a => a.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Address with ID '{id}' was not found.");
 
-        var address = await _addressRepository.GetByIdAsync(id, cancellationToken);
-        if (address is null)
-        {
-            throw new KeyNotFoundException($"Address with ID '{id}' was not found.");
-        }
+        EnsureAddressAccess(address, currentUserId, "delete");
 
-        var currentUserId = _currentUserService.UserId;
+        _dbContext.Addresses.Remove(address);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private void EnsureAddressAccess(Address address, string currentUserId, string action)
+    {
         var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
-
         if (!isAdmin && !string.Equals(address.UserId, currentUserId, StringComparison.OrdinalIgnoreCase))
         {
-            throw new UnauthorizedAccessException("You do not have permission to delete this address.");
+            throw new ForbiddenException($"You do not have permission to {action} this address.");
         }
-
-        await _addressRepository.DeleteAsync(address, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

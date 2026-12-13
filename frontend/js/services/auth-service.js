@@ -56,7 +56,6 @@ class AuthService {
         const json = JSON.stringify(normalized);
         localStorage.setItem(USER_KEY, json);
         localStorage.setItem(LEGACY_USER_KEY, json);
-        localStorage.setItem('foodrun_active_user', json);
       }
     } catch (e) {
       console.warn('[AuthService] Storage write warning:', e);
@@ -182,17 +181,17 @@ class AuthService {
    * Endpoint: POST /api/auth/logout
    */
   async logout() {
-    try {
-      if (this.getToken()) {
-        await apiClient.post('/auth/logout', {}).catch(() => {});
-      }
-    } finally {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
-      localStorage.removeItem(LEGACY_USER_KEY);
-      localStorage.removeItem('token');
-      localStorage.removeItem('foodrun_active_user');
-      this._broadcastAuthChange(null);
+    const token = this.getToken();
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(LEGACY_USER_KEY);
+    localStorage.removeItem('token');
+    this._broadcastAuthChange(null);
+
+    if (token) {
+      await apiClient.post('/auth/logout', {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      }).catch(() => {});
     }
   }
 

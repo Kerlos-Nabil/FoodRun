@@ -40,7 +40,9 @@ public class ValidationFilter : IAsyncActionFilter
                     var errors = validationResult.Errors
                         .GroupBy(e => e.PropertyName)
                         .ToDictionary(
-                            g => string.IsNullOrWhiteSpace(g.Key) ? "model" : JsonNamingPolicy.CamelCase.ConvertName(g.Key),
+                            g => string.IsNullOrWhiteSpace(g.Key)
+                                ? "model"
+                                : string.Join('.', g.Key.Split('.').Select(JsonNamingPolicy.CamelCase.ConvertName)),
                             g => g.Select(e => e.ErrorMessage).Distinct().ToArray()
                         );
 

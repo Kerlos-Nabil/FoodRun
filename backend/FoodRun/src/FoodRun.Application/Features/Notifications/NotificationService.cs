@@ -1,24 +1,20 @@
 using FoodRun.Application.Common.Constants;
+using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
-using FoodRun.Application.Common.Interfaces.Repositories;
 using FoodRun.Application.Features.Notifications.Dtos;
 using FoodRun.Application.Mapping;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Application.Features.Notifications;
 
 public class NotificationService : INotificationService
 {
-    private readonly INotificationRepository _notificationRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IApplicationDbContext _dbContext;
     private readonly ICurrentUserService _currentUserService;
 
-    public NotificationService(
-        INotificationRepository notificationRepository,
-        IUnitOfWork unitOfWork,
-        ICurrentUserService currentUserService)
+    public NotificationService(IApplicationDbContext dbContext, ICurrentUserService currentUserService)
     {
-        _notificationRepository = notificationRepository;
-        _unitOfWork = unitOfWork;
+        _dbContext = dbContext;
         _currentUserService = currentUserService;
     }
 
@@ -27,82 +23,68 @@ public class NotificationService : INotificationService
         bool unreadOnly = false,
         CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
-
-        var currentUserId = _currentUserService.UserId;
+        var currentUserId = _currentUserService.RequireUserId();
         var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
         var targetUserId = (isAdmin && !string.IsNullOrWhiteSpace(userId)) ? userId : currentUserId;
 
-        var notifications = await _notificationRepository.GetByUserIdAsync(targetUserId, cancellationToken);
+        var query = _dbContext.Notifications
+            .AsNoTracking()
+            .Where(n => n.UserId == targetUserId);
+
         if (unreadOnly)
         {
-            notifications = notifications.Where(n => !n.IsRead).ToList();
+            query = query.Where(n => !n.IsRead);
         }
+
+        var notifications = await query
+            .OrderByDescending(n => n.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
 
         return notifications.Select(n => n.ToDto()).ToList();
     }
 
     public async Task<int> GetUnreadCountAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
-
-        return await _notificationRepository.GetUnreadCountByUserIdAsync(_currentUserService.UserId, cancellationToken);
+        var currentUserId = _currentUserService.RequireUserId();
+        return await _dbContext.Notifications
+            .CountAsync(n => n.UserId == currentUserId && !n.IsRead, cancellationToken);
     }
 
     public async Task<NotificationDto> MarkAsReadAsync(int id, bool isRead = true, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
+        var currentUserId = _currentUserService.RequireUserId();
+        var notification = await _dbContext.Notifications.FirstOrDefaultAsync(n => n.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Notification with ID '{id}' was not found.");
 
-        var notification = await _notificationRepository.GetByIdAsync(id, cancellationToken);
-        if (notification is null)
-        {
-            throw new KeyNotFoundException($"Notification with ID '{id}' was not found.");
-        }
-
-        var currentUserId = _currentUserService.UserId;
         var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
-
         if (!isAdmin && !string.Equals(notification.UserId, currentUserId, StringComparison.OrdinalIgnoreCase))
         {
-            throw new UnauthorizedAccessException("You do not have permission to update this notification.");
+            throw new ForbiddenException("You do not have permission to update this notification.");
         }
 
         notification.IsRead = isRead;
-        await _notificationRepository.UpdateAsync(notification, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
         return notification.ToDto();
     }
 
     public async Task MarkAllAsReadAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
+        var currentUserId = _currentUserService.RequireUserId();
+        var unread = await _dbContext.Notifications
+            .Where(n => n.UserId == currentUserId && !n.IsRead)
+            .ToListAsync(cancellationToken);
+
+        if (unread.Count == 0)
         {
-            throw new UnauthorizedAccessException("User is not authenticated.");
+            return;
         }
 
-        var currentUserId = _currentUserService.UserId;
-        var notifications = await _notificationRepository.GetByUserIdAsync(currentUserId, cancellationToken);
-        var unread = notifications.Where(n => !n.IsRead).ToList();
-
-        foreach (var n in unread)
+        foreach (var item in unread)
         {
-            n.IsRead = true;
-            await _notificationRepository.UpdateAsync(n, cancellationToken);
+            item.IsRead = true;
         }
 
-        if (unread.Any())
-        {
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-        }
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

@@ -34,7 +34,7 @@ flowchart LR
     API["FoodRun.API\nControllers, CORS, Swagger,\nValidationFilter, GlobalExceptionMiddleware"]
     App["FoodRun.Application\nFeature Services, DTOs,\nFluentValidation, Mapping"]
     Infra["FoodRun.Infrastructure\nEF Core 10.0.15, Identity,\nJWT Generator, DataSeeder"]
-    Domain["FoodRun.Domain\nEntities, Enums, ValueObjects"]
+    Domain["FoodRun.Domain\nEntities & Enums"]
     DB[("SQL Server\n(FoodRun DB)")]
 
     Client -- "HTTP + JWT Bearer\n(ApiResponse / ErrorResponse)" --> API
@@ -83,34 +83,31 @@ FoodRun/
 │       └── src/
 │           ├── FoodRun.Domain/                                   # Enterprise Domain Layer (zero infrastructure lock-in)
 │           │   ├── FoodRun.Domain.csproj
-│           │   ├── Common/
-│           │   │   └── ValueObject.cs                            # Base value object equality contract
 │           │   ├── Entities/
 │           │   │   ├── Address.cs                                # Saved customer delivery address
 │           │   │   ├── Category.cs                               # Food category entity
 │           │   │   ├── Food.cs                                   # Menu dish entity
 │           │   │   ├── Notification.cs                           # User alert / notification entity
-│           │   │   ├── Order.cs                                  # Order aggregate root
+│           │   │   ├── Order.cs                                  # Order entity with shipping & courier snapshot fields
 │           │   │   ├── OrderItem.cs                              # Order line-item entity
 │           │   │   └── Restaurant.cs                             # Partner kitchen entity
-│           │   ├── Enums/
-│           │   │   ├── OrderStatus.cs                            # Pending, Preparing, OutForDelivery, Delivered, Cancelled
-│           │   │   └── PaymentMethod.cs                          # CashOnDelivery, Card, Online
-│           │   └── ValueObjects/
-│           │       ├── CourierInfo.cs                            # Embedded courier details
-│           │       └── ShippingAddress.cs                        # Embedded order delivery snapshot
+│           │   └── Enums/
+│           │       ├── OrderStatus.cs                            # Pending, Preparing, OutForDelivery, Delivered, Cancelled
+│           │       └── PaymentMethod.cs                          # CashOnDelivery, Card, Online
 │           │
 │           ├── FoodRun.Application/                              # Application Layer (Use Cases, DTOs, Validators)
 │           │   ├── FoodRun.Application.csproj
 │           │   ├── DependencyInjection.cs                        # Scoped feature services & FluentValidation setup
 │           │   ├── Common/
 │           │   │   ├── Constants/AppRoles.cs                     # Admin, Customer, Courier role constants
+│           │   │   ├── Exceptions/AppExceptions.cs               # Typed NotFoundException, ForbiddenException, ConflictException
+│           │   │   ├── Helpers/SlugHelper.cs                     # Shared URL slug generator
 │           │   │   ├── Interfaces/
+│           │   │   │   ├── IApplicationDbContext.cs              # EF Core DbContext contract
 │           │   │   │   ├── ICurrentUserService.cs                # Authenticated HTTP user claims accessor
 │           │   │   │   ├── IDateTimeProvider.cs                  # Testable UTC clock abstraction
 │           │   │   │   ├── IIdentityService.cs                   # Identity & role management contract
-│           │   │   │   ├── IJwtTokenGenerator.cs                 # JWT token issuance contract
-│           │   │   │   └── Repositories/                         # IGenericRepository, IUnitOfWork & entity repos
+│           │   │   │   └── IJwtTokenGenerator.cs                 # JWT token issuance contract
 │           │   │   └── Models/
 │           │   │       ├── PagedResult.cs                        # Paginated collection wrapper
 │           │   │       └── PaginationParams.cs                   # PageNumber & PageSize (max 100)
@@ -128,28 +125,23 @@ FoodRun/
 │           │
 │           ├── FoodRun.Infrastructure/                           # Infrastructure Layer (EF Core, Identity, Seeding)
 │           │   ├── FoodRun.Infrastructure.csproj
-│           │   ├── DependencyInjection.cs                        # SQL Server, Identity, JWT Bearer & repositories DI
+│           │   ├── DependencyInjection.cs                        # SQL Server, Identity, JWT Bearer & DbContext DI
 │           │   ├── Authentication/
 │           │   │   ├── JwtSettings.cs                            # JWT issuer, audience, key & expiration config
 │           │   │   └── JwtTokenGenerator.cs                      # HMAC-SHA256 JWT token generator
 │           │   ├── Identity/
-│           │   │   ├── DataSeed/IdentityDataSeeder.cs            # Identity seed helper
 │           │   │   ├── Models/ApplicationUser.cs                 # Extended IdentityUser (FullName, AvatarUrl, IsActive)
-│           │   │   ├── Services/IdentityService.cs               # UserManager / SignInManager & role operations
-│           │   │   └── Settings/AdminSeedSettings.cs             # Default admin configuration options
+│           │   │   └── Services/IdentityService.cs               # UserManager / SignInManager & role operations
 │           │   ├── Migrations/                                   # EF Core SQL Server schema migrations & snapshot
 │           │   ├── Persistence/
-│           │   │   ├── Configurations/OrderConfiguration.cs      # Owned value-object & column precision mappings
-│           │   │   ├── Context/ApplicationDbContext.cs           # EF Core IdentityDbContext
-│           │   │   ├── DataSeed/FoodRunDataSeeder.cs             # Automatic startup roles, catalog, orders & users seeder
-│           │   │   └── Repositories/                             # GenericRepository, UnitOfWork & 6 entity repositories
+│           │   │   ├── Context/ApplicationDbContext.cs           # EF Core IdentityDbContext & IApplicationDbContext
+│           │   │   └── DataSeed/FoodRunDataSeeder.cs             # Automatic startup roles, catalog, orders & users seeder
 │           │   └── Services/
 │           │       ├── CurrentUserService.cs                     # HttpContext user claims resolver
 │           │       └── DateTimeProvider.cs                       # System DateTime.UtcNow implementation
 │           │
 │           └── FoodRun.API/                                      # Presentation Layer (HTTP Controllers & Middleware)
 │               ├── FoodRun.API.csproj
-│               ├── FoodRun.API.http                              # HTTP scratch requests
 │               ├── Program.cs                                    # Pipeline setup, JSON options & auto-seeding
 │               ├── appsettings.json                              # Kestrel, SQL Server, JWT & CORS configuration
 │               ├── appsettings.Development.json

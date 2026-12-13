@@ -9,14 +9,14 @@
  */
 
 import { authService } from '../services/auth-service.js';
-import { resolvePath } from '../utils/helpers.js';
+import { resolvePath, escapeHtml } from '../utils/helpers.js';
 
 /**
  * Initializes or updates admin controls based on current authentication state
  */
 export function initAdminBar() {
   const currentUser = authService.getCurrentUser();
-  const isAdminLoggedIn = currentUser && currentUser.role === 'admin';
+  const isAdminLoggedIn = authService.isAdmin();
 
   let adminTopBar = document.getElementById('adminTopBar');
   let adminFloatingHub = document.getElementById('adminFloatingHub');
@@ -55,7 +55,7 @@ export function initAdminBar() {
     adminTopBar.innerHTML = `
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <span style="background: var(--color-accent); color: #FFF; font-weight: 800; padding: 3px 10px; border-radius: var(--radius-full); font-size: 0.74rem; letter-spacing: 0.04em;">ADMINISTRATOR ACTIVE</span>
-        <span style="color: var(--text-primary); font-weight: 600;">Signed in as <strong>${currentUser.email || 'Admin'}</strong></span>
+        <span style="color: var(--text-primary); font-weight: 600;">Signed in as <strong>${escapeHtml(currentUser.email || 'Admin')}</strong></span>
       </div>
       <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
         <a href="${resolvePath('pages/admin/index.html')}" style="color: var(--color-accent-highlight); font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 4px;">
@@ -145,8 +145,7 @@ export function initAdminBar() {
  * Attaches "Edit Dish" badge to dish cards and "Manage Kitchen" to restaurant cards
  */
 function attachManagementBadges() {
-  const currentUser = authService.getCurrentUser();
-  if (!currentUser || currentUser.role !== 'admin') return;
+  if (!authService.isAdmin()) return;
 
   // Dishes Badges
   document.querySelectorAll('.dish-card').forEach(card => {

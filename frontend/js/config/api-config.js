@@ -16,32 +16,5 @@ function getApiUrl() {
 }
 
 export const APP_CONFIG = {
-  API_BASE_URL: getApiUrl(),
-
-  endpoints: {
-    // Auth
-    login: '/auth/login',
-    register: '/auth/register',
-    me: '/auth/me',
-    logout: '/auth/logout',
-
-    // Core catalog & features
-    categories: '/categories',
-    restaurants: '/restaurants',
-    foods: '/foods',
-    orders: '/orders',
-    addresses: '/addresses',
-    notifications: '/notifications',
-    users: '/users',
-    dashboardStats: '/admin/dashboard-stats'
-  },
-
-  setApiUrl(url) {
-    if (url) {
-      this.API_BASE_URL = url.trim().replace(/\/$/, '');
-      try {
-        localStorage.setItem(STORAGE_KEY, this.API_BASE_URL);
-      } catch {}
-    }
-  }
+  API_BASE_URL: getApiUrl()
 };

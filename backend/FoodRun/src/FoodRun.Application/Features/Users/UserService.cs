@@ -1,4 +1,5 @@
 using FoodRun.Application.Common.Constants;
+using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Features.Authentication.Dtos;
 using FoodRun.Application.Features.Users.Dtos;
@@ -20,60 +21,26 @@ public class UserService : IUserService
 
     public async Task<IReadOnlyList<UserDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated)
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
-
-        if (!_currentUserService.Roles.Contains(AppRoles.Admin))
-        {
-            throw new UnauthorizedAccessException("Only administrators can view the user directory.");
-        }
-
         return await _identityService.GetAllUsersAsync(cancellationToken);
     }
 
     public async Task<UserDto> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
+        EnsureSelfOrAdmin(id, "view");
 
-        var currentUserId = _currentUserService.UserId;
-        var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
-
-        if (!isAdmin && !string.Equals(currentUserId, id, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new UnauthorizedAccessException("You do not have permission to view this profile.");
-        }
-
-        var user = await _identityService.GetUserByIdAsync(id, cancellationToken);
-        if (user is null)
-        {
-            throw new KeyNotFoundException($"User with ID '{id}' was not found.");
-        }
-
-        return user;
+        return await _identityService.GetUserByIdAsync(id, cancellationToken)
+            ?? throw new NotFoundException($"User with ID '{id}' was not found.");
     }
 
     public async Task<UserDto> UpdateAsync(string id, UpdateProfileRequest request, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
+        EnsureSelfOrAdmin(id, "edit");
 
-        var currentUserId = _currentUserService.UserId;
-        var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
-
-        if (!isAdmin && !string.Equals(currentUserId, id, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new UnauthorizedAccessException("You do not have permission to edit this profile.");
-        }
+        var existing = await _identityService.GetUserByIdAsync(id, cancellationToken)
+            ?? throw new NotFoundException($"User with ID '{id}' was not found.");
 
         var (success, error, updatedUser) = await _identityService.UpdateProfileAsync(
-            id, request.FullName, request.Phone, request.AvatarUrl, cancellationToken);
+            existing.Id, request.FullName, request.Phone, request.AvatarUrl, cancellationToken);
 
         if (!success || updatedUser is null)
         {
@@ -85,34 +52,34 @@ public class UserService : IUserService
 
     public async Task<UserDto> UpdateRoleAsync(string id, UpdateUserRoleRequest request, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
+        var currentUserId = _currentUserService.RequireUserId();
 
-        if (!_currentUserService.Roles.Contains(AppRoles.Admin))
-        {
-            throw new UnauthorizedAccessException("Only administrators can change user roles.");
-        }
-
-        if (string.Equals(_currentUserService.UserId, id, StringComparison.OrdinalIgnoreCase) &&
+        if (string.Equals(currentUserId, id, StringComparison.OrdinalIgnoreCase) &&
             !request.Role.Trim().Equals(AppRoles.Admin, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException("You cannot remove your own administrator role.");
         }
 
-        var existing = await _identityService.GetUserByIdAsync(id, cancellationToken);
-        if (existing is null)
-        {
-            throw new KeyNotFoundException($"User with ID '{id}' was not found.");
-        }
+        var existing = await _identityService.GetUserByIdAsync(id, cancellationToken)
+            ?? throw new NotFoundException($"User with ID '{id}' was not found.");
 
-        var (success, error, updatedUser) = await _identityService.UpdateUserRoleAsync(id, request.Role, cancellationToken);
+        var (success, error, updatedUser) = await _identityService.UpdateUserRoleAsync(existing.Id, request.Role, cancellationToken);
         if (!success || updatedUser is null)
         {
             throw new InvalidOperationException(error ?? "Failed to update user role.");
         }
 
         return updatedUser;
+    }
+
+    private void EnsureSelfOrAdmin(string targetUserId, string action)
+    {
+        var currentUserId = _currentUserService.RequireUserId();
+        var isAdmin = _currentUserService.Roles.Contains(AppRoles.Admin);
+
+        if (!isAdmin && !string.Equals(currentUserId, targetUserId, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ForbiddenException($"You do not have permission to {action} this profile.");
+        }
     }
 }

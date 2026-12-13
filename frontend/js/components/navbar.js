@@ -1,4 +1,4 @@
-import { resolvePath, getAvatarHtml } from '../utils/helpers.js';
+import { resolvePath, getAvatarHtml, escapeHtml } from '../utils/helpers.js';
 import { cartService } from '../services/cart-service.js';
 import { authService } from '../services/auth-service.js';
 import { initAdminBar } from './admin-bar.js';
@@ -12,6 +12,7 @@ export function initNavbar(activePageKey = 'home') {
   }
 
   const currentUser = authService.getCurrentUser();
+  const isAdmin = authService.isAdmin();
   const initialCartCount = cartService.getTotalCount();
 
   if (navbarContainer.dataset.dynamic === 'true' || navbarContainer.innerHTML.trim() === '') {
@@ -32,7 +33,7 @@ export function initNavbar(activePageKey = 'home') {
             <li class="nav-link ${activePageKey === 'restaurants' ? 'active' : ''}"><a href="${resolvePath('pages/restaurants/index.html')}">Restaurants</a></li>
             <li class="nav-link ${activePageKey === 'search' || activePageKey === 'food' ? 'active' : ''}"><a href="${resolvePath('pages/food/search.html')}">Search Food</a></li>
             <li class="nav-link ${activePageKey === 'cart' ? 'active' : ''}"><a href="${resolvePath('pages/cart/index.html')}">Order Bag</a></li>
-            <li class="nav-link nav-admin-link" id="navAdminLink" style="display: ${currentUser && currentUser.role === 'admin' ? 'block' : 'none'};"><a href="${resolvePath('pages/admin/index.html')}" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
+            <li class="nav-link nav-admin-link" id="navAdminLink" style="display: ${isAdmin ? 'block' : 'none'};"><a href="${resolvePath('pages/admin/index.html')}" style="color: #34D399; font-weight: 700;">Admin Portal</a></li>
           </ul>
         </nav>
 
@@ -115,25 +116,27 @@ export function initNavbar(activePageKey = 'home') {
 
   function syncAuthState() {
     const user = authService.getCurrentUser();
+    const userIsAdmin = authService.isAdmin();
     const navAuthButton = document.getElementById('navAuthBtn');
     const mobileAuthLink = document.getElementById('mobileAuthLink');
     const adminLinkElements = document.querySelectorAll('.nav-admin-link, #navAdminLink, .mobile-admin-item, #mobileAdminLink');
 
     if (user) {
       if (navAuthButton) {
-        navAuthButton.href = user.role === 'admin' ? resolvePath('pages/admin/index.html') : resolvePath('pages/account/profile.html');
+        navAuthButton.href = userIsAdmin ? resolvePath('pages/admin/index.html') : resolvePath('pages/account/profile.html');
+        const firstName = escapeHtml(user.fullName ? user.fullName.split(' ')[0] : 'Account');
         navAuthButton.innerHTML = `
           <span style="display: flex; align-items: center; gap: 8px;">
             ${getAvatarHtml(user, 22)}
-            <span>${user.fullName ? user.fullName.split(' ')[0] : 'Account'}</span>
+            <span>${firstName}</span>
           </span>
         `;
       }
       if (mobileAuthLink) {
-        mobileAuthLink.href = user.role === 'admin' ? resolvePath('pages/admin/index.html') : resolvePath('pages/account/profile.html');
-        mobileAuthLink.textContent = user.role === 'admin' ? '⚡ Admin Dashboard' : `👤 ${user.fullName || 'My Account'}`;
+        mobileAuthLink.href = userIsAdmin ? resolvePath('pages/admin/index.html') : resolvePath('pages/account/profile.html');
+        mobileAuthLink.textContent = userIsAdmin ? '⚡ Admin Dashboard' : `👤 ${user.fullName || 'My Account'}`;
       }
-      if (user.role === 'admin') {
+      if (userIsAdmin) {
         adminLinkElements.forEach(element => { element.style.display = 'block'; });
       }
     } else {
