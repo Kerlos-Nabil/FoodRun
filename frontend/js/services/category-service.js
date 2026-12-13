@@ -37,8 +37,7 @@ class CategoryService {
   async getAll(options = {}) {
     const query = typeof options === 'boolean' ? { activeOnly: options } : options;
     try {
-      const response = await apiClient.get('/categories', query);
-      const list = Array.isArray(response) ? response : (response?.data || []);
+      const list = await apiClient.get('/categories', query);
       return Array.isArray(list) ? list.map(normalizeCategory) : [];
     } catch (error) {
       console.warn('[CategoryService] Failed to load categories:', error.message);
@@ -55,8 +54,7 @@ class CategoryService {
   async getById(id) {
     if (!id) return null;
     try {
-      const response = await apiClient.get(`/categories/${id}`);
-      const data = response?.data !== undefined ? response.data : response;
+      const data = await apiClient.get(`/categories/${id}`);
       return normalizeCategory(data);
     } catch (error) {
       console.warn(`[CategoryService] Failed to load category with ID "${id}":`, error.message);

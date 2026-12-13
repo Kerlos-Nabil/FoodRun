@@ -1,8 +1,9 @@
 using System.Net;
-using System.Security;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FoodRun.API.Contracts.Responses;
+using FoodRun.Application.Common.Exceptions;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.API.Middleware;
 
@@ -49,37 +50,29 @@ public class GlobalExceptionHandlingMiddleware
     {
         var (statusCode, message) = exception switch
         {
-            KeyNotFoundException notFoundEx => (
+            NotFoundException or KeyNotFoundException => (
                 HttpStatusCode.NotFound,
-                notFoundEx.Message),
+                exception.Message),
 
-            UnauthorizedAccessException unauthorizedAccessEx => (
-                IsForbidden(unauthorizedAccessEx.Message)
-                    ? HttpStatusCode.Forbidden
-                    : HttpStatusCode.Unauthorized,
-                unauthorizedAccessEx.Message),
-
-            SecurityException securityEx => (
+            ForbiddenException => (
                 HttpStatusCode.Forbidden,
-                securityEx.Message),
+                exception.Message),
 
-            ArgumentException argumentEx => (
+            UnauthorizedAccessException => (
+                HttpStatusCode.Unauthorized,
+                exception.Message),
+
+            ConflictException => (
+                HttpStatusCode.Conflict,
+                exception.Message),
+
+            DbUpdateException => (
+                HttpStatusCode.Conflict,
+                "The operation could not be completed because the record is referenced by or conflicts with existing data."),
+
+            ArgumentException or InvalidOperationException or BadHttpRequestException or FormatException => (
                 HttpStatusCode.BadRequest,
-                argumentEx.Message),
-
-            InvalidOperationException invalidOpEx => (
-                IsConflict(invalidOpEx.Message)
-                    ? HttpStatusCode.Conflict
-                    : HttpStatusCode.BadRequest,
-                invalidOpEx.Message),
-
-            BadHttpRequestException badHttpEx => (
-                HttpStatusCode.BadRequest,
-                badHttpEx.Message),
-
-            FormatException formatEx => (
-                HttpStatusCode.BadRequest,
-                formatEx.Message),
+                exception.Message),
 
             _ => (
                 HttpStatusCode.InternalServerError,
@@ -111,20 +104,5 @@ public class GlobalExceptionHandlingMiddleware
 
         var response = ErrorResponse.Create(message);
         await context.Response.WriteAsync(JsonSerializer.Serialize(response, JsonOptions));
-    }
-
-    private static bool IsForbidden(string message)
-    {
-        return message.Contains("permission", StringComparison.OrdinalIgnoreCase)
-            || message.Contains("administrators", StringComparison.OrdinalIgnoreCase)
-            || message.Contains("forbidden", StringComparison.OrdinalIgnoreCase)
-            || message.Contains("couriers", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static bool IsConflict(string message)
-    {
-        return message.Contains("already exists", StringComparison.OrdinalIgnoreCase)
-            || message.Contains("conflict", StringComparison.OrdinalIgnoreCase)
-            || message.Contains("duplicate", StringComparison.OrdinalIgnoreCase);
     }
 }

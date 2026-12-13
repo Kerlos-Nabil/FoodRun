@@ -75,8 +75,13 @@ public class IdentityService : IIdentityService
             return (false, errors, null, null);
         }
 
-        var assignedRole = string.IsNullOrWhiteSpace(role) ? "customer" : role;
-        await _userManager.AddToRoleAsync(user, assignedRole);
+        var assignedRole = string.IsNullOrWhiteSpace(role) ? AppRoles.Customer : role;
+        var roleResult = await _userManager.AddToRoleAsync(user, assignedRole);
+        if (!roleResult.Succeeded)
+        {
+            var errors = string.Join("; ", roleResult.Errors.Select(e => e.Description));
+            return (false, errors, null, null);
+        }
 
         var roles = await _userManager.GetRolesAsync(user);
         var userDto = new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, assignedRole.ToLowerInvariant(), user.IsActive, user.CreatedAtUtc);
@@ -95,12 +100,10 @@ public class IdentityService : IIdentityService
         return new UserDto(user.Id, user.Email!, user.FullName, user.PhoneNumber, user.AvatarUrl, primaryRole, user.IsActive, user.CreatedAtUtc);
     }
 
-    public async Task<IList<string>> GetUserRolesAsync(string userId, CancellationToken cancellationToken = default)
+    public async Task<int> GetActiveCustomerCountAsync(CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userId);
-        if (user is null) return [];
-
-        return await _userManager.GetRolesAsync(user);
+        var customers = await _userManager.GetUsersInRoleAsync(AppRoles.Customer);
+        return customers.Count(u => u.IsActive);
     }
 
     public async Task<IReadOnlyList<UserDto>> GetAllUsersAsync(CancellationToken cancellationToken = default)

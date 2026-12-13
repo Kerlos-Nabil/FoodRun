@@ -5,7 +5,7 @@ namespace FoodRun.Application.Mapping;
 
 public static class FoodMappingExtensions
 {
-    public static FoodDto ToDto(this Food food)
+    public static FoodDto ToDto(this Food food, string? restaurantNameOverride = null)
     {
         return new FoodDto(
             food.Id,
@@ -24,7 +24,7 @@ public static class FoodMappingExtensions
             food.Dietary,
             food.Calories,
             food.Ingredients,
-            food.Restaurant?.Name,
+            food.Restaurant?.Name ?? restaurantNameOverride,
             food.Category?.Name,
             food.Category?.Slug
         );

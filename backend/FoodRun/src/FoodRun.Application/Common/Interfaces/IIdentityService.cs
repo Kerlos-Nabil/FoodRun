@@ -11,7 +11,7 @@ public interface IIdentityService
         string email, string password, string fullName, string? phone = null, string? role = null, CancellationToken cancellationToken = default);
 
     Task<UserDto?> GetUserByIdAsync(string userId, CancellationToken cancellationToken = default);
-    Task<IList<string>> GetUserRolesAsync(string userId, CancellationToken cancellationToken = default);
+    Task<int> GetActiveCustomerCountAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<UserDto>> GetAllUsersAsync(CancellationToken cancellationToken = default);
     Task<(bool Success, string? Error, UserDto? User)> UpdateProfileAsync(
         string userId, string fullName, string? phone, string? avatarUrl = null, CancellationToken cancellationToken = default);

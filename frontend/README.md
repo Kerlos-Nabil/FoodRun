@@ -37,8 +37,7 @@ frontend/
 ├── js/
 │   ├── main.js                                   # Homepage initialization, category tabs, cart drawer & dish loading
 │   ├── config/
-│   │   ├── api-config.js                         # Centralized API_BASE_URL & endpoint map
-│   │   └── app-config.js                         # Backward-compatible re-export
+│   │   └── api-config.js                         # Centralized API_BASE_URL configuration
 │   ├── services/
 │   │   ├── api-client.js                         # Fetch client (JWT header, ApiResponse unwrap, ErrorResponse parser)
 │   │   ├── auth-service.js                       # Login, register, session persistence & normalizeUser()
@@ -55,7 +54,7 @@ frontend/
 │   │   ├── admin-bar.js                          # Floating admin quick-access bar
 │   │   └── toast.js                              # Toast feedback alerts
 │   └── utils/
-│       ├── helpers.js                            # resolvePath(), query params, debounce() & getAvatarHtml()
+│       ├── helpers.js                            # resolvePath(), escapeHtml(), initPasswordToggles(), debounce(), getAvatarHtml()
 │       ├── formatters.js                         # Currency, dates & OrderStatus pill mapping
 │       ├── storage.js                            # Safe JSON localStorage wrapper (foodrun_ prefix)
 │       └── wishlist.js                           # Shared favorites toggle & storage utility

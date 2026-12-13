@@ -1,4 +1,3 @@
-using FoodRun.Application.Features.Foods.Dtos;
 using FoodRun.Application.Features.Restaurants.Dtos;
 using FoodRun.Domain.Entities;
 
@@ -30,26 +29,7 @@ public static class RestaurantMappingExtensions
 
     public static RestaurantDto ToDto(this Restaurant restaurant)
     {
-        var foods = restaurant.Foods?.Select(f => new FoodDto(
-            f.Id,
-            f.RestaurantId,
-            f.CategoryId,
-            f.Name,
-            f.Slug,
-            f.Description,
-            f.Price,
-            f.ImageUrl,
-            f.Rating,
-            f.ReviewCount,
-            f.PreparationTime,
-            f.IsAvailable,
-            f.IsPopular,
-            f.Dietary,
-            f.Calories,
-            f.Ingredients,
-            restaurant.Name,
-            f.Category?.Name
-        )).ToList() ?? [];
+        var foods = restaurant.Foods?.Select(f => f.ToDto(restaurant.Name)).ToList() ?? [];
 
         return new RestaurantDto(
             restaurant.Id,

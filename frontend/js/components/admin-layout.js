@@ -1,10 +1,10 @@
-import { resolvePath, getAvatarHtml } from '../utils/helpers.js';
+import { resolvePath, getAvatarHtml, escapeHtml } from '../utils/helpers.js';
 import { authService } from '../services/auth-service.js';
 
 export function initAdminLayout(activeMenuKey = 'dashboard') {
   const currentUser = authService.getCurrentUser();
 
-  if (!currentUser || currentUser.role !== 'admin') {
+  if (!authService.isAdmin()) {
     window.location.href = resolvePath('pages/auth/login.html');
     return false;
   }
@@ -48,8 +48,8 @@ export function initAdminLayout(activeMenuKey = 'dashboard') {
       <div class="admin-sidebar-profile" style="padding: var(--space-md); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; margin-top: auto;">
         ${getAvatarHtml(currentUser, 36)}
         <div style="flex-grow: 1; overflow: hidden;">
-          <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">${currentUser.fullName || 'Administrator'}</div>
-          <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">${currentUser.email || 'Admin'}</div>
+          <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(currentUser.fullName || 'Administrator')}</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(currentUser.email || 'Admin')}</div>
         </div>
         <button id="adminSidebarLogout" type="button" title="Sign out of admin" style="background: rgba(248,113,113,0.15); border: 1px solid rgba(248,113,113,0.3); color: #F87171; border-radius: var(--radius-sm); padding: 4px 8px; font-size: 0.76rem; cursor: pointer;">
           🚪

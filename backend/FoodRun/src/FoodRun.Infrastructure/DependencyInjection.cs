@@ -1,13 +1,10 @@
 using System.Text;
 using FoodRun.Application.Common.Interfaces;
-using FoodRun.Application.Common.Interfaces.Repositories;
 using FoodRun.Infrastructure.Authentication;
-using FoodRun.Infrastructure.Identity.DataSeed;
 using FoodRun.Infrastructure.Identity.Models;
 using FoodRun.Infrastructure.Identity.Services;
-using FoodRun.Infrastructure.Identity.Settings;
 using FoodRun.Infrastructure.Persistence.Context;
-using FoodRun.Infrastructure.Persistence.Repositories;
+using FoodRun.Infrastructure.Persistence.DataSeed;
 using FoodRun.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -26,7 +23,6 @@ public static class DependencyInjection
     {
         // 1. Settings Configuration
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
-        services.Configure<AdminSeedSettings>(configuration.GetSection(AdminSeedSettings.SectionName));
 
         // 2. DbContext & SQL Server
         var connectionString = configuration.GetConnectionString("DefaultConnection")
@@ -76,33 +72,16 @@ public static class DependencyInjection
             };
         });
 
-        // 5. Repositories & Unit of Work
-        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-        services.AddScoped<ICategoryRepository, CategoryRepository>();
-        services.AddScoped<IRestaurantRepository, RestaurantRepository>();
-        services.AddScoped<IFoodRepository, FoodRepository>();
-        services.AddScoped<IOrderRepository, OrderRepository>();
-        services.AddScoped<IAddressRepository, AddressRepository>();
-        services.AddScoped<INotificationRepository, NotificationRepository>();
-        services.AddScoped<IUnitOfWork, UnitOfWork>();
-
-        // 6. Identity & Infrastructure Services
+        // 5. Application DbContext & Identity Services
+        services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
-        services.AddScoped<IdentityDataSeeder>();
-        services.AddScoped<FoodRun.Infrastructure.Persistence.DataSeed.FoodRunDataSeeder>();
+        services.AddScoped<FoodRunDataSeeder>();
 
         services.AddHttpContextAccessor();
 
         return services;
-    }
-
-    public static async Task SeedIdentityDataAsync(this IServiceProvider serviceProvider)
-    {
-        using var scope = serviceProvider.CreateScope();
-        var seeder = scope.ServiceProvider.GetRequiredService<IdentityDataSeeder>();
-        await seeder.SeedAsync();
     }
 }

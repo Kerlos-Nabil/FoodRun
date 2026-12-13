@@ -1,3 +1,4 @@
+using FoodRun.Application.Common.Exceptions;
 using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Features.Authentication.Dtos;
 
@@ -40,6 +41,11 @@ public class AuthenticationService : IAuthenticationService
 
         if (!success || user is null || roles is null)
         {
+            if (error is not null && error.Contains("already exists", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ConflictException(error);
+            }
+
             throw new InvalidOperationException(error ?? "Registration failed.");
         }
 
@@ -49,17 +55,9 @@ public class AuthenticationService : IAuthenticationService
 
     public async Task<UserDto> GetCurrentUserAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserService.IsAuthenticated || string.IsNullOrWhiteSpace(_currentUserService.UserId))
-        {
-            throw new UnauthorizedAccessException("User is not authenticated.");
-        }
+        var userId = _currentUserService.RequireUserId();
 
-        var user = await _identityService.GetUserByIdAsync(_currentUserService.UserId, cancellationToken);
-        if (user is null)
-        {
-            throw new KeyNotFoundException("User was not found.");
-        }
-
-        return user;
+        return await _identityService.GetUserByIdAsync(userId, cancellationToken)
+            ?? throw new NotFoundException("User was not found.");
     }
 }

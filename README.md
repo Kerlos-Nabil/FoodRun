@@ -100,12 +100,14 @@ FoodRun/
 │           │   ├── DependencyInjection.cs                        # Scoped feature services & FluentValidation setup
 │           │   ├── Common/
 │           │   │   ├── Constants/AppRoles.cs                     # Admin, Customer, Courier role constants
+│           │   │   ├── Exceptions/AppExceptions.cs               # Typed NotFoundException, ForbiddenException, ConflictException
+│           │   │   ├── Helpers/SlugHelper.cs                     # Shared URL slug generator
 │           │   │   ├── Interfaces/
+│           │   │   │   ├── IApplicationDbContext.cs              # EF Core DbContext contract
 │           │   │   │   ├── ICurrentUserService.cs                # Authenticated HTTP user claims accessor
 │           │   │   │   ├── IDateTimeProvider.cs                  # Testable UTC clock abstraction
 │           │   │   │   ├── IIdentityService.cs                   # Identity & role management contract
-│           │   │   │   ├── IJwtTokenGenerator.cs                 # JWT token issuance contract
-│           │   │   │   └── Repositories/                         # IGenericRepository, IUnitOfWork & entity repos
+│           │   │   │   └── IJwtTokenGenerator.cs                 # JWT token issuance contract
 │           │   │   └── Models/
 │           │   │       ├── PagedResult.cs                        # Paginated collection wrapper
 │           │   │       └── PaginationParams.cs                   # PageNumber & PageSize (max 100)
@@ -123,27 +125,23 @@ FoodRun/
 │           │
 │           ├── FoodRun.Infrastructure/                           # Infrastructure Layer (EF Core, Identity, Seeding)
 │           │   ├── FoodRun.Infrastructure.csproj
-│           │   ├── DependencyInjection.cs                        # SQL Server, Identity, JWT Bearer & repositories DI
+│           │   ├── DependencyInjection.cs                        # SQL Server, Identity, JWT Bearer & DbContext DI
 │           │   ├── Authentication/
 │           │   │   ├── JwtSettings.cs                            # JWT issuer, audience, key & expiration config
 │           │   │   └── JwtTokenGenerator.cs                      # HMAC-SHA256 JWT token generator
 │           │   ├── Identity/
-│           │   │   ├── DataSeed/IdentityDataSeeder.cs            # Identity seed helper
 │           │   │   ├── Models/ApplicationUser.cs                 # Extended IdentityUser (FullName, AvatarUrl, IsActive)
-│           │   │   ├── Services/IdentityService.cs               # UserManager / SignInManager & role operations
-│           │   │   └── Settings/AdminSeedSettings.cs             # Default admin configuration options
+│           │   │   └── Services/IdentityService.cs               # UserManager / SignInManager & role operations
 │           │   ├── Migrations/                                   # EF Core SQL Server schema migrations & snapshot
 │           │   ├── Persistence/
-│           │   │   ├── Context/ApplicationDbContext.cs           # EF Core IdentityDbContext
-│           │   │   ├── DataSeed/FoodRunDataSeeder.cs             # Automatic startup roles, catalog, orders & users seeder
-│           │   │   └── Repositories/                             # GenericRepository, UnitOfWork & 6 entity repositories
+│           │   │   ├── Context/ApplicationDbContext.cs           # EF Core IdentityDbContext & IApplicationDbContext
+│           │   │   └── DataSeed/FoodRunDataSeeder.cs             # Automatic startup roles, catalog, orders & users seeder
 │           │   └── Services/
 │           │       ├── CurrentUserService.cs                     # HttpContext user claims resolver
 │           │       └── DateTimeProvider.cs                       # System DateTime.UtcNow implementation
 │           │
 │           └── FoodRun.API/                                      # Presentation Layer (HTTP Controllers & Middleware)
 │               ├── FoodRun.API.csproj
-│               ├── FoodRun.API.http                              # HTTP scratch requests
 │               ├── Program.cs                                    # Pipeline setup, JSON options & auto-seeding
 │               ├── appsettings.json                              # Kestrel, SQL Server, JWT & CORS configuration
 │               ├── appsettings.Development.json

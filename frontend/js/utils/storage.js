@@ -31,6 +31,7 @@ export const storage = {
   get(key, defaultValue = null) {
     try {
       const fullKey = getPrefixedKey(key);
+      if (!fullKey) return defaultValue;
       const rawStringValue = localStorage.getItem(fullKey);
 
       if (rawStringValue === null) {
@@ -72,29 +73,11 @@ export const storage = {
   remove(key) {
     try {
       const fullKey = getPrefixedKey(key);
+      if (!fullKey) return false;
       localStorage.removeItem(fullKey);
       return true;
     } catch (error) {
       console.warn(`[Storage] Could not delete key "${key}":`, error);
-      return false;
-    }
-  },
-
-  /**
-   * Clear all FoodRun data from localStorage without affecting other sites
-   * @returns {boolean}
-   */
-  clearAll() {
-    try {
-      const allStorageKeys = Object.keys(localStorage);
-      allStorageKeys.forEach(currentKey => {
-        if (currentKey.startsWith(STORAGE_KEY_PREFIX)) {
-          localStorage.removeItem(currentKey);
-        }
-      });
-      return true;
-    } catch (error) {
-      console.warn('[Storage] Could not clear FoodRun items:', error);
       return false;
     }
   }

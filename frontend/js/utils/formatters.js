@@ -66,14 +66,3 @@ export function formatOrderStatus(rawStatus) {
   const match = statusLookup[normalizedKey] || { label: rawStatus || 'Unknown', className: 'status-pill' };
   return { ...match, cssClass: match.className };
 }
-
-/**
- * Format delivery duration into a readable range.
- * Example: 25 -> "25–35 min"
- * @param {number} minutes 
- * @returns {string}
- */
-export function formatDeliveryTime(minutes) {
-  if (!minutes) return '20–30 min';
-  return `${minutes}–${minutes + 10} min`;
-}

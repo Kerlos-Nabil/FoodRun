@@ -50,20 +50,4 @@ public static class OrderMappingExtensions
             item.TotalPrice
         );
     }
-
-    public static OrderSummaryDto ToSummaryDto(this Order order)
-    {
-        return new OrderSummaryDto(
-            order.Id,
-            order.OrderNumber,
-            order.UserId,
-            order.RestaurantId,
-            order.RestaurantName,
-            order.Total,
-            order.Items?.Count ?? 0,
-            order.Status,
-            order.PaymentMethod,
-            order.CreatedAtUtc
-        );
-    }
 }

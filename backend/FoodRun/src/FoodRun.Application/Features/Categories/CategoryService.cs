@@ -1,65 +1,69 @@
-using System.Text.RegularExpressions;
-using FoodRun.Application.Common.Interfaces.Repositories;
+using FoodRun.Application.Common.Exceptions;
+using FoodRun.Application.Common.Helpers;
+using FoodRun.Application.Common.Interfaces;
 using FoodRun.Application.Features.Categories.Dtos;
 using FoodRun.Application.Mapping;
 using FoodRun.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodRun.Application.Features.Categories;
 
 public class CategoryService : ICategoryService
 {
-    private readonly ICategoryRepository _categoryRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IApplicationDbContext _dbContext;
 
-    public CategoryService(ICategoryRepository categoryRepository, IUnitOfWork unitOfWork)
+    public CategoryService(IApplicationDbContext dbContext)
     {
-        _categoryRepository = categoryRepository;
-        _unitOfWork = unitOfWork;
+        _dbContext = dbContext;
     }
 
     public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(bool activeOnly = false, CancellationToken cancellationToken = default)
     {
-        var categories = activeOnly
-            ? await _categoryRepository.ListAsync(c => c.IsActive, cancellationToken)
-            : await _categoryRepository.ListAllAsync(cancellationToken);
+        var query = _dbContext.Categories.AsNoTracking();
+        if (activeOnly)
+        {
+            query = query.Where(c => c.IsActive);
+        }
 
-        return categories
+        var items = await query
             .OrderBy(c => c.DisplayOrder)
             .ThenBy(c => c.Name)
-            .Select(c => c.ToDto())
-            .ToList();
+            .Select(c => new { Category = c, FoodCount = c.Foods.Count })
+            .ToListAsync(cancellationToken);
+
+        return items.Select(x => x.Category.ToDto(x.FoodCount)).ToList();
     }
 
     public async Task<CategoryDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
-        if (category is null)
-        {
-            throw new KeyNotFoundException($"Category with ID '{id}' was not found.");
-        }
+        var item = await _dbContext.Categories
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new { Category = c, FoodCount = c.Foods.Count })
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new NotFoundException($"Category with ID '{id}' was not found.");
 
-        return category.ToDto();
+        return item.Category.ToDto(item.FoodCount);
     }
 
     public async Task<CategoryDto> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
     {
-        var category = await _categoryRepository.GetBySlugAsync(slug, cancellationToken);
-        if (category is null)
-        {
-            throw new KeyNotFoundException($"Category with slug '{slug}' was not found.");
-        }
+        var normalized = slug.Trim().ToLower();
+        var item = await _dbContext.Categories
+            .AsNoTracking()
+            .Where(c => c.Slug.ToLower() == normalized)
+            .Select(c => new { Category = c, FoodCount = c.Foods.Count })
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new NotFoundException($"Category with slug '{slug}' was not found.");
 
-        return category.ToDto();
+        return item.Category.ToDto(item.FoodCount);
     }
 
     public async Task<CategoryDto> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken = default)
     {
-        var slug = string.IsNullOrWhiteSpace(request.Slug)
-            ? Slugify(request.Name)
-            : Slugify(request.Slug);
+        var slug = SlugHelper.Slugify(string.IsNullOrWhiteSpace(request.Slug) ? request.Name : request.Slug, "category");
 
-        var slugExists = await _categoryRepository.ExistsAsync(c => c.Slug == slug, cancellationToken);
-        if (slugExists)
+        if (await _dbContext.Categories.AnyAsync(c => c.Slug == slug, cancellationToken))
         {
             slug = $"{slug}-{Guid.NewGuid().ToString()[..6]}";
         }
@@ -75,30 +79,23 @@ public class CategoryService : ICategoryService
             IsActive = true
         };
 
-        await _categoryRepository.AddAsync(category, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        _dbContext.Categories.Add(category);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
         return category.ToDto();
     }
 
     public async Task<CategoryDto> UpdateAsync(int id, UpdateCategoryRequest request, CancellationToken cancellationToken = default)
     {
-        var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
-        if (category is null)
-        {
-            throw new KeyNotFoundException($"Category with ID '{id}' was not found.");
-        }
+        var category = await _dbContext.Categories.FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Category with ID '{id}' was not found.");
 
-        var slug = string.IsNullOrWhiteSpace(request.Slug)
-            ? Slugify(request.Name)
-            : Slugify(request.Slug);
-
+        var slug = SlugHelper.Slugify(string.IsNullOrWhiteSpace(request.Slug) ? request.Name : request.Slug, "category");
         if (slug != category.Slug)
         {
-            var slugExists = await _categoryRepository.ExistsAsync(c => c.Slug == slug && c.Id != id, cancellationToken);
-            if (slugExists)
+            if (await _dbContext.Categories.AnyAsync(c => c.Slug == slug && c.Id != id, cancellationToken))
             {
-                throw new InvalidOperationException($"Category with slug '{slug}' already exists.");
+                throw new ConflictException($"Category with slug '{slug}' already exists.");
             }
             category.Slug = slug;
         }
@@ -110,29 +107,23 @@ public class CategoryService : ICategoryService
         category.DisplayOrder = request.DisplayOrder;
         category.IsActive = request.IsActive;
 
-        await _categoryRepository.UpdateAsync(category, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
-        return category.ToDto();
+        var foodCount = await _dbContext.Foods.CountAsync(f => f.CategoryId == id, cancellationToken);
+        return category.ToDto(foodCount);
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
-        if (category is null)
+        var category = await _dbContext.Categories.FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+            ?? throw new NotFoundException($"Category with ID '{id}' was not found.");
+
+        if (await _dbContext.Foods.AnyAsync(f => f.CategoryId == id, cancellationToken))
         {
-            throw new KeyNotFoundException($"Category with ID '{id}' was not found.");
+            throw new ConflictException($"Cannot delete category '{category.Name}' because dishes are still assigned to it.");
         }
 
-        await _categoryRepository.DeleteAsync(category, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-    }
-
-    private static string Slugify(string text)
-    {
-        var slug = text.Trim().ToLowerInvariant();
-        slug = Regex.Replace(slug, @"[^a-z0-9\s-]", "");
-        slug = Regex.Replace(slug, @"\s+", "-").Trim('-');
-        return string.IsNullOrEmpty(slug) ? "category" : slug;
+        _dbContext.Categories.Remove(category);
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

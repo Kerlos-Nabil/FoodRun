@@ -43,7 +43,6 @@ import { APP_CONFIG } from './config/api-config.js';
 
     // 3. Setup individual interactive features
     setupCartDrawer();
-    setupMobileNav();
     setupCategoryTabs();
     setupSearchInteractions();
     setupPromoCoupon();
@@ -64,7 +63,6 @@ import { APP_CONFIG } from './config/api-config.js';
     const checkoutButton = document.getElementById('checkoutBtn');
     const cartItemsWrap = document.getElementById('cartItemsWrap');
     const cartTotalAmount = document.getElementById('cartTotalAmount');
-    const cartBadge = document.getElementById('cartBadge');
 
     /**
      * Re-renders the list of items inside the slide-out cart drawer
@@ -72,14 +70,6 @@ import { APP_CONFIG } from './config/api-config.js';
     function renderCartDrawer() {
       const items = cartService.getItems();
       const totals = cartService.getTotals();
-
-      // Update badge count with a subtle pulse animation
-      if (cartBadge) {
-        cartBadge.textContent = totals.itemCount;
-        cartBadge.classList.remove('bump');
-        void cartBadge.offsetWidth; // Trigger DOM reflow to restart CSS animation
-        cartBadge.classList.add('bump');
-      }
 
       // Update subtotal price
       if (cartTotalAmount) {
@@ -163,6 +153,9 @@ import { APP_CONFIG } from './config/api-config.js';
     if (cartButton) cartButton.addEventListener('click', openCart);
     if (cartCloseButton) cartCloseButton.addEventListener('click', closeCart);
     if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeCart();
+    });
 
     // Listen for custom events dispatched when cart updates on any page
     window.addEventListener('foodrun:cart-updated', renderCartDrawer);
@@ -184,76 +177,7 @@ import { APP_CONFIG } from './config/api-config.js';
   }
 
   // ============================================================================
-  // SECTION 3: Mobile Navigation Drawer
-  // ============================================================================
-  function setupMobileNav() {
-    const mobileToggle = document.getElementById('mobileToggle');
-    const mobileNav = document.getElementById('mobileNav');
-    const mobileNavClose = document.getElementById('mobileNavClose');
-    const mobileNavOverlay = document.getElementById('mobileNavOverlay');
-
-    function openMobileNav() {
-      if (mobileNav && mobileNavOverlay) {
-        mobileNav.classList.add('active');
-        mobileNavOverlay.classList.add('active');
-        document.body.style.overflow = 'hidden';
-      }
-    }
-
-    function closeMobileNav() {
-      if (mobileNav && mobileNavOverlay) {
-        mobileNav.classList.remove('active');
-        mobileNavOverlay.classList.remove('active');
-        document.body.style.overflow = '';
-      }
-    }
-
-    if (mobileToggle) {
-      mobileToggle.addEventListener('click', (event) => {
-        if (event && event.preventDefault) event.preventDefault();
-        openMobileNav();
-      });
-    }
-
-    if (mobileNavClose) {
-      mobileNavClose.addEventListener('click', (event) => {
-        if (event && event.preventDefault) event.preventDefault();
-        closeMobileNav();
-      });
-    }
-
-    if (mobileNavOverlay) {
-      mobileNavOverlay.addEventListener('click', (event) => {
-        if (event && event.preventDefault) event.preventDefault();
-        closeMobileNav();
-      });
-    }
-
-    // When clicking any link inside the mobile drawer, close the drawer smoothly
-    if (mobileNav) {
-      mobileNav.addEventListener('click', (event) => {
-        const clickedLink = event.target.closest('a');
-        if (clickedLink) {
-          closeMobileNav();
-        }
-      });
-    }
-
-    // Close drawers on Escape key
-    window.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        closeMobileNav();
-        const cartDrawer = document.getElementById('cartDrawer');
-        const cartOverlay = document.getElementById('cartOverlay');
-        if (cartDrawer) cartDrawer.classList.remove('active');
-        if (cartOverlay) cartOverlay.classList.remove('active');
-        document.body.style.overflow = '';
-      }
-    });
-  }
-
-  // ============================================================================
-  // SECTION 4: Category Filtering Tabs
+  // SECTION 3: Category Filtering Tabs
   // ============================================================================
   function setupCategoryTabs() {
     const categoryButtons = document.querySelectorAll('.category-item');
